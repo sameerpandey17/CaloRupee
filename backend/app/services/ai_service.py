@@ -32,6 +32,8 @@ JSON:{"user_ingredients_used":[{"item":"","qty":0}],"meal_plan":[{"name":"","typ
 
 
 
+from fastapi import HTTPException
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Public entry point
 # ──────────────────────────────────────────────────────────────────────────────
@@ -40,6 +42,12 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
     Generate meal plan using Groq (primary) or Gemini (secondary).
     Falls back to a static mock if both APIs fail.
     """
+    if not any([settings.openrouter_api_key, settings.groq_api_key, settings.gemini_api_key]):
+        raise HTTPException(
+            status_code=503,
+            detail="AI services are not configured. Please add an API key (OpenRouter, Groq, or Gemini) in the Railway dashboard."
+        )
+
     prompt = _build_user_prompt(request)
 
     # 1. Try OpenRouter (Primary)
@@ -75,10 +83,10 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
         except Exception as e:
             print(f"⚠️ Gemini API error: {e}")
 
-    # 3. If both failed, raise an error instead of using static fallback
-    error_msg = "❌ Both Groq and Gemini AI services failed to generate a meal plan. Please check the logs for specific API errors."
-    print(error_msg)
-    raise ValueError(error_msg)
+    # 3. If everything failed, raise an HTTPException
+    error_msg = "All configured AI services failed to generate a meal plan. The providers might be busy or rate-limited."
+    print(f"❌ {error_msg}")
+    raise HTTPException(status_code=503, detail=error_msg)
 
 
 # ──────────────────────────────────────────────────────────────────────────────

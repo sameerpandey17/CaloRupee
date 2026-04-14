@@ -60,6 +60,7 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:8080",
     "https://nutri-mind-pi.vercel.app",
     "https://nutrimind-production-467f.up.railway.app", # Allow self-reference
+    "https://nutrimind-production.up.railway.app",      # Generic railway domain
 ]
 
 # Add production Vercel URL from env var (set this in Railway)
@@ -82,6 +83,52 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ── Error Handlers (With CORS Support) ───────────────────────────────────────────
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Catch-all for internal server errors — ensures CORS headers are present"""
+    print(f"🔥 CRITICAL ERROR: {exc}")
+    
+    # Extract origin from request
+    origin = request.headers.get("origin")
+    
+    # Create response
+    response_content = {
+        "detail": "Internal Server Error",
+        "message": "The backend encountered an unexpected error. Please check Railway logs.",
+        "debug_info": str(exc) if settings.debug else "Production Mode"
+    }
+    
+    response = JSONResponse(status_code=500, content=response_content)
+    
+    # Manually add CORS headers if the origin is trusted
+    if origin in ALLOWED_ORIGINS:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+        
+    return response
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """Handles standard HTTP exceptions with CORS support"""
+    origin = request.headers.get("origin")
+    response = JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail}
+    )
+    if origin in ALLOWED_ORIGINS:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+    return response
+
 
 # ── Routes ─────────────────────────────────────────────────────────────────────
 app.include_router(api_router)
