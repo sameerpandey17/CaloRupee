@@ -7,7 +7,7 @@ from datetime import datetime, date
 
 
 # Default ingredients
-DEFAULT_INGREDIENTS = ["onion", "tomato", "potato", "garlic", "rice", "wheat flour", "moong dal", "eggs", "milk", "apples"]
+DEFAULT_INGREDIENTS = []
 
 
 class NutritionGoals(BaseModel):
