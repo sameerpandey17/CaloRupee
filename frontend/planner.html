@@ -184,14 +184,13 @@
             z-index: 1;
         }
 
-        /* Bottom fade into page */
+        /* Bottom straight edge transition */
         .planner-hero::after {
             content: '';
             position: absolute;
-            bottom: -2px; left: 0; right: 0;
-            height: 80px;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
             background: #f2f9ea;
-            clip-path: ellipse(55% 100% at 50% 100%);
             z-index: 5;
             pointer-events: none;
         }
