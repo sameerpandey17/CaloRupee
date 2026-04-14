@@ -48,11 +48,18 @@ async def get_current_user(
         # Check token header to provide better debug info if it fails
         unverified_header = jwt.get_unverified_header(token)
         token_alg = unverified_header.get("alg")
+        
+        allowed_algs = ["HS256", "HS384", "HS512"]
+        if token_alg not in allowed_algs:
+            raise HTTPException(
+                status_code=401, 
+                detail=f"Unsupported algorithm: Token uses {token_alg}, but backend only allows HS256/384/512."
+            )
 
         payload = jwt.decode(
             token,
             jwt_secret,
-            algorithms=["HS256", "HS384", "HS512", "ES256"],
+            algorithms=[token_alg],
             options={"verify_aud": False},
         )
         user_id = payload.get("sub")
@@ -70,7 +77,7 @@ async def get_current_user(
             status_code=401, 
             detail=f"Security mismatch: Token uses {token_alg}, but backend only allows HS256/384/512. Check your JWT Secret."
         )
-    except jwt.InvalidTokenError as e:
+    except (jwt.InvalidTokenError, ValueError) as e:
         raise HTTPException(
             status_code=401,
             detail=f"Invalid credentials: {str(e)} (Hint: Check if your Railway JWT Secret matches Supabase Secret)",
