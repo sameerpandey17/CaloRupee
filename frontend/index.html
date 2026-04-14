@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html class="light scroll-smooth" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>NutriMind - Your Personal Nutrition Sanctuary</title>
+  <meta name="description"
+    content="NutriMind: AI-powered meal planning with real-time nutrition tracking. Set your goals, track your meals, and cultivate a healthier lifestyle." />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&amp;family=Be+Vietnam+Pro:wght@300;400;500;600&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/@phosphor-icons/web@8.0.1"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#fdc825", "tertiary-container": "#fdc825", "inverse-primary": "#86f898", "outline": "#72796d", "primary-container": "#86f898", "background": "#f2f9ea", "surface-bright": "#f2f9ea", "on-secondary": "#ffefeb", "on-background": "#2a3127", "on-primary-fixed-variant": "#00682a", "secondary-dim": "#65493f", "on-tertiary-container": "#584300", "outline-variant": "#a8afa2", "primary-fixed": "#86f898", "on-tertiary-fixed-variant": "#634c00", "inverse-surface": "#0a1008", "on-secondary-fixed-variant": "#6a4e44", "on-primary": "#cfffcf", "on-surface": "#2a3127", "secondary-container": "#f6cfc2", "on-primary-fixed": "#00481b", "on-surface-variant": "#575e52", "secondary-fixed": "#f6cfc2", "on-primary-container": "#005d25", "surface-variant": "#d6e0cd", "surface-container": "#e2ebda", "on-error-container": "#520c00", "inverse-on-surface": "#989f92", "error-container": "#f95630", "tertiary-fixed-dim": "#edba10", "surface-container-high": "#dce6d4", "tertiary-dim": "#644c00", "on-error": "#ffefec", "on-tertiary": "#fff1d8", "primary-fixed-dim": "#78e98b", "primary": "#006a2b", "on-secondary-fixed": "#4b3229", "surface-dim": "#ccd8c4", "surface-container-low": "#ebf3e3", "primary-dim": "#005d24", "surface": "#f2f9ea", "error-dim": "#b92902", "secondary": "#72554b", "surface-tint": "#006a2b", "surface-container-lowest": "#ffffff", "secondary-fixed-dim": "#e7c1b4", "on-secondary-container": "#5f453b", "on-tertiary-fixed": "#403000", "tertiary": "#725800", "surface-container-highest": "#d6e0cd", "error": "#b02500"
+          },
+          "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+          "fontFamily": { "headline": ["Plus Jakarta Sans"], "body": ["Be Vietnam Pro"], "label": ["Plus Jakarta Sans"] }
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    .headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass:hover {
+      transform: translateY(-6px);
+      background: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 20px 40px -12px rgba(0, 106, 43, 0.15);
+    }
+
+    .glass-static {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .glass-hero {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .recipe-sprout {
+      position: relative;
+    }
+
+    .recipe-sprout::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 24px;
+      bottom: 0;
+      width: 2px;
+      background-color: #86f898;
+    }
+
+    .organic-bg {
+      background-color: #f2f9ea;
+      background-image:
+        radial-gradient(at 0% 0%, hsla(140, 72%, 85%, 1) 0, transparent 50%),
+        radial-gradient(at 50% 0%, hsla(45, 93%, 90%, 1) 0, transparent 50%),
+        radial-gradient(at 100% 0%, hsla(160, 72%, 85%, 1) 0, transparent 50%),
+        radial-gradient(at 0% 100%, hsla(140, 72%, 85%, 1) 0, transparent 50%),
+        radial-gradient(at 50% 100%, hsla(45, 93%, 90%, 1) 0, transparent 50%),
+        radial-gradient(at 100% 100%, hsla(160, 72%, 85%, 1) 0, transparent 50%),
+        radial-gradient(circle, rgba(0, 106, 43, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px;
+      background-attachment: fixed;
+    }
+
+    #hero-container {
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+      will-change: transform, opacity;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #86f898;
+      border-radius: 10px;
+    }
+
+    /* Checklist styles */
+    .meal-row {
+      transition: all 0.3s ease;
+    }
+
+    .meal-row.checked {
+      background: rgba(134, 248, 152, 0.2) !important;
+    }
+
+    .meal-row.checked .meal-name {
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+
+    .meal-row.checked .meal-nums {
+      opacity: 0.45;
+    }
+
+    .check-circle {
+      cursor: pointer;
+      transition: all 0.25s ease;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid #a8afa2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-circle.done {
+      background: #006a2b;
+      border-color: #006a2b;
+    }
+
+    .check-icon {
+      font-size: 18px;
+      color: #cfffcf;
+      display: none;
+    }
+
+    .check-circle.done .check-icon {
+      display: block;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+
+<body class="organic-bg text-on-surface min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- TopNavBar -->
+  <header class="fixed top-0 w-full z-[70] glass-static border-none shadow-[0px_20px_40px_rgba(42,49,39,0.06)]">
+    <div class="flex justify-between items-center px-8 py-4 max-w-screen-2xl mx-auto">
+      <div class="text-2xl font-bold text-emerald-900 italic font-headline tracking-tight">NutriMind</div>
+      <nav class="hidden md:flex items-center space-x-8">
+
+        <a class="text-emerald-700 font-extrabold border-b-2 border-emerald-600 hover:scale-105 transition-all"
+          href="#dashboard">Dashboard</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all"
+          href="calculator.html">Calculator</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all"
+          href="planner.html">Plan Meal</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all"
+          href="my_meals.html">My Meals</a>
+      </nav>
+      <div class="flex items-center gap-4">
+        <a href="planner.html"
+          class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2 rounded-full font-bold hover:scale-105 duration-150 ease-in-out shadow-lg">Plan
+          Meal</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <div class="relative z-50 h-[150vh]" id="hero">
+    <section class="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden" id="hero-viewport">
+      <div class="absolute inset-0 z-0">
+        <img alt="Hero Background - lush green nature" class="w-full h-full object-cover"
+          src="https://lh3.googleusercontent.com/aida/ADBb0ugmWgTs4QPdHLSd-SBn3dRBuHgMMvDAkxM6xCbO6yXXwilpKdCV3Vl6P7hQBiXbBdOSaDfdLIqNOD_8YIHFWBPVVy1mNOUytSo8oOgJKGh4syQ0hDsofl09B86V5OViZp8Ec7XoEZX_ltZr2P9HkwVmfmhxO0xvVSwgMLUzZ-ubWIoWVU2tbA3s7a42kjsPFQXaD7Dqz7mnANJpzNDqtYVqU8yfIgrluvu6tt9GG1M8s3-ILpnTwTPOeLKczdCt42dJL65Cws_0XA" />
+        <div class="absolute inset-0 bg-black/15 backdrop-blur-[2px]"></div>
+      </div>
+      <div class="relative z-10 text-center px-4 max-w-4xl" id="hero-container">
+        <div class="glass-hero p-12 md:p-20 rounded-[3rem] shadow-2xl">
+          <span class="text-emerald-900 font-bold tracking-[0.3em] text-sm uppercase mb-6 block drop-shadow-sm">Welcome
+            to NutriMind</span>
+          <h1 class="text-5xl md:text-7xl font-extrabold text-emerald-950 tracking-tighter leading-tight mb-8">Your
+            Wellness Journey<br />Starts Here</h1>
+          <p class="text-xl text-emerald-900/80 mb-10 max-w-2xl mx-auto font-medium">Cultivate your health with the
+            precision of nature and the wisdom of AI. Your sanctuary for vibrant nutrition awaits.</p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a class="bg-primary text-on-primary px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-xl flex items-center justify-center gap-2"
+              href="#dashboard">
+              View Dashboard
+              <span class="material-symbols-outlined">arrow_downward</span>
+            </a>
+            <a href="planner.html"
+              class="glass border-emerald-900/20 text-emerald-950 px-10 py-4 rounded-full font-bold text-lg hover:bg-white/40 transition-all shadow-xl">Plan
+              My Meals</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Philosophy Section -->
+  <section class="relative z-10 py-32 bg-transparent overflow-hidden">
+    <div class="max-w-screen-2xl mx-auto px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+        <div class="space-y-8">
+          <span class="text-primary font-bold tracking-[0.3em] text-sm uppercase">THE NUTRIMIND METHOD</span>
+          <h2 class="text-5xl md:text-6xl font-extrabold text-emerald-950 leading-[1.1]">Where AI <br /><span
+              class="text-primary">Meets Nourishment</span></h2>
+          <p class="text-xl text-on-surface-variant font-medium leading-relaxed">We believe in the harmony of smart data
+            and organic nourishment. NutriMind doesn't just track calories; it cultivates a sustainable lifestyle
+            designed for longevity.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-6">
+          <div class="glass p-8 rounded-3xl">
+            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">auto_awesome</span>
+            <h4 class="font-bold text-xl mb-2">AI Meal Plans</h4>
+            <p class="text-sm text-on-surface-variant">Gemini-powered plans tailored to your fridge, goals, and budget.
+            </p>
+          </div>
+          <div class="glass p-8 rounded-3xl mt-8">
+            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">potted_plant</span>
+            <h4 class="font-bold text-xl mb-2">Live Tracking</h4>
+            <p class="text-sm text-on-surface-variant">Check off meals as you eat and watch your stats update in
+              real-time.</p>
+          </div>
+          <div class="glass p-8 rounded-3xl">
+            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">target</span>
+            <h4 class="font-bold text-xl mb-2">Goal Sync</h4>
+            <p class="text-sm text-on-surface-variant">Set your calorie and protein targets and see the dashboard adapt
+              instantly.</p>
+          </div>
+          <div class="glass p-8 rounded-3xl mt-8">
+            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">savings</span>
+            <h4 class="font-bold text-xl mb-2">Budget Aware</h4>
+            <p class="text-sm text-on-surface-variant">Every plan is priced for your city so you always eat well without
+              overspending.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Section -->
+  <main class="flex-grow max-w-screen-2xl mx-auto w-full px-8 py-24 relative z-10 space-y-10" id="dashboard">
+
+    <!-- Dashboard Header -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="space-y-2">
+        <span class="text-primary font-bold tracking-[0.2em] text-xs uppercase block">DAILY OVERVIEW</span>
+        <h2 class="text-4xl md:text-5xl font-extrabold text-on-surface tracking-tight">Today's Progress</h2>
+      </div>
+      <div class="flex gap-3">
+        <div class="glass px-6 py-3 rounded-2xl flex items-center gap-2 shadow-sm">
+          <span class="material-symbols-outlined text-primary">calendar_today</span>
+          <span class="font-bold" id="todayDate">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOALS SETUP PANEL -->
+    <section class="glass-static p-6 rounded-[2rem] shadow-xl flex flex-wrap items-center justify-between gap-6">
+      <div class="flex flex-wrap items-center gap-8 grow">
+        <div class="flex flex-col gap-1.5 grow sm:grow-0">
+          <label class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-wider px-1">Calories
+            Goal</label>
+          <div class="relative">
+            <input id="goalCalories"
+              class="bg-white/80 border-none rounded-lg border-b-2 border-surface-dim focus:border-primary focus:ring-0 w-full sm:w-44 font-body text-lg font-semibold py-2.5 pl-4 pr-14 transition-all outline-none shadow-sm"
+              type="number" value="2000" min="500" max="6000" />
+            <span
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-sm font-medium">kcal</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5 grow sm:grow-0">
+          <label class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-wider px-1">Protein
+            Goal</label>
+          <div class="relative">
+            <input id="goalProtein"
+              class="bg-white/80 border-none rounded-lg border-b-2 border-surface-dim focus:border-primary focus:ring-0 w-full sm:w-44 font-body text-lg font-semibold py-2.5 pl-4 pr-10 transition-all outline-none shadow-sm"
+              type="number" value="150" min="20" max="400" />
+            <span
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-sm font-medium">g</span>
+          </div>
+        </div>
+      </div>
+      <button id="setGoalsBtn"
+        class="bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold py-3.5 px-10 rounded-full hover:scale-105 transition-transform duration-200 active:opacity-80 shadow-lg flex items-center gap-2">
+        <span class="material-symbols-outlined text-xl">check_circle</span>
+        Set Goals
+      </button>
+    </section>
+
+    <!-- BENTO GRID: CHECKLIST + STATS -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+
+      <!-- Left col: Meal Checklist -->
+      <section class="md:col-span-8 glass-static rounded-[2.5rem] p-10 shadow-xl">
+        <div class="flex items-center justify-between mb-8">
+          <div>
+            <span class="text-primary font-bold tracking-widest text-xs uppercase block mb-1">TRACK YOUR DAY</span>
+            <h3 class="text-2xl font-extrabold font-headline text-on-surface">Today's Meals Checklist</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="checklist-badge"
+              class="bg-surface-container-high px-4 py-1.5 rounded-full text-xs font-bold text-on-surface-variant font-headline uppercase">0
+              of 5 Complete</span>
+            <a href="planner.html"
+              class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-4 py-2 rounded-full text-xs font-bold shadow-md hover:scale-105 transition-all flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">add</span>New Plan
+            </a>
+          </div>
+        </div>
+
+        <!-- Add custom meal row -->
+        <div class="flex gap-3 mb-6">
+          <input id="addMealName"
+            class="flex-grow bg-white/70 rounded-full py-2 px-5 text-sm border-2 border-transparent focus:border-primary outline-none transition-all"
+            placeholder="Add a meal (e.g. Grilled Chicken, 350 kcal, 35g protein)" type="text" />
+          <button id="addMealBtn"
+            class="bg-surface-container-high text-on-surface px-5 py-2 rounded-full font-bold text-sm hover:bg-primary hover:text-white transition-all flex items-center gap-1">
+            <span class="material-symbols-outlined text-base">add_circle</span>Add
+          </button>
+        </div>
+
+        <!-- Meal rows -->
+        <div id="mealChecklist" class="space-y-3">
+          <!-- Inserted by JS -->
+        </div>
+
+        <p class="text-center text-on-surface-variant text-sm mt-6 opacity-70" id="emptyChecklist"
+          style="display:none;">
+          No meals yet. <a href="planner.html" class="text-primary font-bold hover:underline">Generate a meal plan</a>
+          or add meals above.
+        </p>
+      </section>
+
+      <!-- Right col: Stats -->
+      <aside class="md:col-span-4 flex flex-col gap-8">
+
+        <!-- Calories Ring Card -->
+        <div class="glass-static rounded-[2.5rem] p-10 shadow-xl flex flex-col items-center text-center">
+          <div class="w-14 h-14 bg-primary-container/30 rounded-2xl flex items-center justify-center mb-6">
+            <span class="material-symbols-outlined text-primary text-3xl">local_fire_department</span>
+          </div>
+          <span class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-widest mb-6">Calories
+            Today</span>
+          <div class="relative w-48 h-48 mb-4">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+              <circle class="text-white/40" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor"
+                stroke-width="10" />
+              <circle id="cal-ring" class="text-primary transition-all duration-700" cx="50" cy="50" fill="transparent"
+                r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round"
+                stroke-width="10" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-3xl font-black font-headline text-on-surface" id="calConsumed">0</span>
+              <span class="text-xs font-body text-on-surface-variant font-bold">kcal eaten</span>
+            </div>
+          </div>
+          <div class="text-sm font-bold text-on-surface-variant">Goal: <span id="calGoalDisplay"
+              class="text-primary">2000</span> kcal</div>
+          <div class="mt-2 text-xs font-body text-on-surface-variant opacity-75" id="calRemMsg">2000 kcal remaining
+          </div>
+        </div>
+
+        <!-- Protein Bar Card -->
+        <div class="glass-static rounded-[2.5rem] p-10 shadow-xl">
+          <div class="flex justify-between items-center mb-8">
+            <div>
+              <span
+                class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-widest block mb-1">Protein
+                Progress</span>
+              <h3 class="font-extrabold text-xl font-headline tracking-tight">Daily Intake</h3>
+            </div>
+            <span id="protein-badge"
+              class="bg-secondary text-on-secondary px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest">TRACKING</span>
+          </div>
+          <div class="space-y-6">
+            <div>
+              <div class="flex justify-between text-sm mb-3">
+                <span class="font-bold text-on-surface-variant">Daily Progress</span>
+                <span class="font-black text-primary"><span id="protConsumed">0</span>g / <span
+                    id="protGoalDisplay">150</span>g</span>
+              </div>
+              <div class="h-5 bg-white/40 rounded-full overflow-hidden p-1">
+                <div id="prot-bar"
+                  class="h-full bg-gradient-to-r from-primary to-primary-container rounded-full shadow-inner transition-all duration-700"
+                  style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 pt-2">
+              <div class="bg-white/30 backdrop-blur-md p-5 rounded-[1.5rem] text-center shadow-sm">
+                <span
+                  class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Consumed</span>
+                <span class="block font-black text-xl" id="protConsumedLarge">0g</span>
+              </div>
+              <div class="bg-white/30 backdrop-blur-md p-5 rounded-[1.5rem] text-center shadow-sm">
+                <span
+                  class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Remaining</span>
+                <span class="block font-black text-xl" id="protRemaining">150g</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Bottom: Recent Nourishment (from stitch design) -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div class="md:col-span-8 glass-static rounded-[2.5rem] p-10 shadow-xl">
+        <div class="flex justify-between items-center mb-10">
+          <h3 class="text-2xl font-extrabold font-headline tracking-tight">Recent Nourishment</h3>
+          <a href="planner.html" class="text-primary font-bold flex items-center gap-1 hover:underline">
+            Plan Now <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </div>
+        <div class="space-y-8">
+          <div class="flex items-center gap-8 group cursor-pointer"
+            onclick="addDefaultMeal('Autumn Harvest Bowl', 420, 28, '🍲')">
+            <div
+              class="w-24 h-24 rounded-3xl overflow-hidden shadow-lg flex-shrink-0 transition-transform group-hover:scale-105 duration-300 bg-primary-container/30 flex items-center justify-center text-4xl">
+              🍲</div>
+            <div class="flex-grow">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-black text-xl text-emerald-950">Autumn Harvest Bowl</h4>
+                  <p class="text-on-surface-variant font-medium mt-1">Quinoa, Roasted Squash, Kale, Tahini</p>
+                </div>
+                <span class="text-primary font-black text-xl">420 kcal</span>
+              </div>
+              <div class="flex gap-2 mt-3">
+                <span
+                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">VEGAN</span>
+                <span
+                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">HI-FIBER</span>
+                <span
+                  class="px-3 py-1 bg-primary-container/30 text-[10px] font-bold rounded-lg uppercase tracking-wider text-primary">+
+                  Add to Today</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-8 group cursor-pointer"
+            onclick="addDefaultMeal('Morning Green Glow', 185, 12, '🥗')">
+            <div
+              class="w-24 h-24 rounded-3xl overflow-hidden shadow-lg flex-shrink-0 transition-transform group-hover:scale-105 duration-300 bg-primary-container/30 flex items-center justify-center text-4xl">
+              🥗</div>
+            <div class="flex-grow">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-black text-xl text-emerald-950">Morning Green Glow</h4>
+                  <p class="text-on-surface-variant font-medium mt-1">Spinach, Green Apple, Ginger, Lemon</p>
+                </div>
+                <span class="text-primary font-black text-xl">185 kcal</span>
+              </div>
+              <div class="flex gap-2 mt-3">
+                <span
+                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">DETOX</span>
+                <span
+                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">NO-SUGAR</span>
+                <span
+                  class="px-3 py-1 bg-primary-container/30 text-[10px] font-bold rounded-lg uppercase tracking-wider text-primary">+
+                  Add to Today</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="md:col-span-4 glass-static rounded-[2.5rem] p-10 shadow-xl relative overflow-hidden">
+        <div class="flex items-center gap-3 mb-10">
+          <span class="material-symbols-outlined text-primary">task_alt</span>
+          <h3 class="font-extrabold text-2xl font-headline tracking-tight">Daily Milestones</h3>
+        </div>
+        <div class="space-y-10 recipe-sprout">
+          <div class="relative pl-12">
+            <div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-primary ring-8 ring-primary-container shadow-sm">
+            </div>
+            <h4 class="font-black leading-none mb-2 text-emerald-950">Set Your Goals</h4>
+            <p class="text-sm text-on-surface-variant font-medium">Enter calorie & protein targets above</p>
+            <span class="text-[10px] font-black text-primary tracking-widest uppercase mt-3 block">GET STARTED</span>
+          </div>
+          <div class="relative pl-12">
+            <div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-primary ring-8 ring-primary-container shadow-sm">
+            </div>
+            <h4 class="font-black leading-none mb-2 text-emerald-950">Generate Meal Plan</h4>
+            <p class="text-sm text-on-surface-variant font-medium">Use AI to create your perfect day</p>
+            <a href="planner.html"
+              class="text-[10px] font-black text-primary tracking-widest uppercase mt-3 block hover:underline">PLAN NOW
+              →</a>
+          </div>
+          <div class="relative pl-12">
+            <div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-outline-variant/50"></div>
+            <h4 class="font-black leading-none mb-2 text-on-surface-variant/80">Track Your Meals</h4>
+            <p class="text-sm text-on-surface-variant/60 font-medium">Check off meals as you eat them</p>
+            <span
+              class="text-[10px] font-black text-on-surface-variant/60 tracking-widest uppercase mt-3 block">UPCOMING</span>
+          </div>
+        </div>
+        <div class="absolute -bottom-10 -right-10 opacity-5">
+          <span class="material-symbols-outlined text-[15rem]">eco</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full mt-auto bg-white/30 backdrop-blur-xl border-t border-white/20 text-sm">
+    <div class="flex flex-col md:flex-row justify-between items-center px-12 py-10 w-full max-w-screen-2xl mx-auto">
+      <div class="text-2xl font-black text-emerald-900 mb-6 md:mb-0 italic font-headline">NutriMind</div>
+      <div class="flex flex-wrap justify-center gap-10 text-emerald-900 font-bold mb-8 md:mb-0">
+        <a class="hover:text-emerald-600 transition-colors" href="#">Privacy Policy</a>
+        <a class="hover:text-emerald-600 transition-colors" href="#">Terms of Service</a>
+        <a class="hover:text-emerald-600 transition-colors" href="planner.html">Plan Meals</a>
+        <a class="hover:text-emerald-600 transition-colors" href="#">Contact</a>
+      </div>
+      <div class="text-emerald-900 opacity-60 font-medium">© 2026 NutriMind. Cultivate Your Health.</div>
+    </div>
+  </footer>
+
+  <script>
+    // ─── Today's date ───
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+    // ─── Hero scroll parallax ───
+    window.addEventListener('scroll', () => {
+      const heroSection = document.getElementById('hero');
+      const heroContainer = document.getElementById('hero-container');
+      const progress = Math.min(window.scrollY / (heroSection.offsetHeight * 0.5), 1);
+      if (progress >= 0 && progress <= 1) {
+        heroContainer.style.transform = `scale(${1 - progress * 0.3}) translateY(${progress * -150}px)`;
+        heroContainer.style.opacity = 1 - progress;
+      } else { heroContainer.style.opacity = 0; }
+    });
+
+    // ─── Goals & Stats State ───
+    let goalCalories = 2000, goalProtein = 150;
+    let meals = []; // { id, name, kcal, protein, emoji, checked }
+
+    function loadState() {
+      const saved = localStorage.getItem('nutrimind_state');
+      if (saved) {
+        const s = JSON.parse(saved);
+        goalCalories = s.goalCal || 2000;
+        goalProtein = s.goalProt || 150;
+        meals = s.meals || [];
+        document.getElementById('goalCalories').value = goalCalories;
+        document.getElementById('goalProtein').value = goalProtein;
+      }
+      renderAll();
+    }
+
+    function saveState() {
+      localStorage.setItem('nutrimind_state', JSON.stringify({ goalCal: goalCalories, goalProt: goalProtein, meals }));
+    }
+
+    // ─── Goals set ───
+    document.getElementById('setGoalsBtn').addEventListener('click', () => {
+      goalCalories = parseInt(document.getElementById('goalCalories').value) || 2000;
+      goalProtein = parseInt(document.getElementById('goalProtein').value) || 150;
+      saveState();
+      renderStats();
+      // Pulse animation on stats
+      document.getElementById('cal-ring').style.transition = 'stroke-dashoffset 1s ease';
+      document.getElementById('prot-bar').style.transition = 'width 1s ease';
+    });
+
+    // ─── Add meal button ───
+    document.getElementById('addMealBtn').addEventListener('click', addMealFromInput);
+    document.getElementById('addMealName').addEventListener('keydown', e => { if (e.key === 'Enter') addMealFromInput(); });
+
+    function addMealFromInput() {
+      const raw = document.getElementById('addMealName').value.trim();
+      if (!raw) return;
+      // Try to parse "name, 350 kcal, 30g protein" style or just use name
+      let name = raw, kcal = 0, protein = 0, emoji = '🍽️';
+      const kcalMatch = raw.match(/(\d+)\s*kcal/i);
+      const protMatch = raw.match(/(\d+)\s*g?\s*protein/i);
+      if (kcalMatch) kcal = parseInt(kcalMatch[1]);
+      if (protMatch) protein = parseInt(protMatch[1]);
+      name = raw.replace(/,?\s*\d+\s*kcal/i, '').replace(/,?\s*\d+\s*g?\s*protein/i, '').trim();
+      const emojis = ['🍽️', '🥗', '🍳', '🥩', '🍜', '🍲', '🥘', '🌮', '🥙', '🧆', '🍛'];
+      emoji = emojis[Math.floor(Math.random() * emojis.length)];
+      addMeal(name, kcal, protein, emoji);
+      document.getElementById('addMealName').value = '';
+    }
+
+    function addDefaultMeal(name, kcal, protein, emoji) {
+      addMeal(name, kcal, protein, emoji);
+      document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function addMeal(name, kcal, protein, emoji) {
+      meals.push({ id: Date.now(), name, kcal, protein, emoji, checked: false });
+      saveState();
+      renderAll();
+    }
+
+    // ─── Render checklist ───
+    function renderAll() {
+      renderChecklist();
+      renderStats();
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('mealChecklist');
+      const empty = document.getElementById('emptyChecklist');
+      container.innerHTML = '';
+      if (meals.length === 0) { empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      const done = meals.filter(m => m.checked).length;
+      document.getElementById('checklist-badge').textContent = `${done} of ${meals.length} Complete`;
+      meals.forEach(meal => {
+        const row = document.createElement('div');
+        row.className = `meal-row flex items-center gap-4 p-4 rounded-2xl bg-white/50 ${meal.checked ? 'checked' : ''}`;
+        row.innerHTML = `
+        <div class="check-circle ${meal.checked ? 'done' : ''}" data-id="${meal.id}" onclick="toggleMeal(${meal.id})">
+          <span class="material-symbols-outlined check-icon">check</span>
+        </div>
+        <span class="text-2xl flex-shrink-0">${meal.emoji}</span>
+        <div class="flex-grow min-w-0">
+          <div class="meal-name font-black text-base text-emerald-950 truncate">${meal.name}</div>
+          <div class="meal-nums text-xs font-body text-on-surface-variant mt-0.5">${meal.kcal > 0 ? meal.kcal + ' kcal' : '? kcal'} · ${meal.protein > 0 ? meal.protein + 'g protein' : '? protein'}</div>
+        </div>
+        <button onclick="removeMeal(${meal.id})" class="text-on-surface-variant/40 hover:text-red-400 transition-colors ml-2 flex-shrink-0">
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleMeal(id) {
+      meals = meals.map(m => m.id === id ? { ...m, checked: !m.checked } : m);
+      saveState();
+      renderAll();
+    }
+
+    function removeMeal(id) {
+      meals = meals.filter(m => m.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // ─── Render live stats ───
+    function renderStats() {
+      const consumed = meals.filter(m => m.checked);
+      const totalCal = consumed.reduce((s, m) => s + (m.kcal || 0), 0);
+      const totalProt = consumed.reduce((s, m) => s + (m.protein || 0), 0);
+      const calPct = Math.min(totalCal / goalCalories, 1);
+      const protPct = Math.min(totalProt / goalProtein, 1);
+      const circumference = 251.2;
+
+      document.getElementById('calConsumed').textContent = totalCal.toLocaleString();
+      document.getElementById('calGoalDisplay').textContent = goalCalories.toLocaleString();
+      document.getElementById('calRemMsg').textContent = `${Math.max(0, goalCalories - totalCal).toLocaleString()} kcal remaining`;
+      document.getElementById('cal-ring').style.strokeDashoffset = circumference - (calPct * circumference);
+
+      document.getElementById('protConsumed').textContent = totalProt;
+      document.getElementById('protGoalDisplay').textContent = goalProtein;
+      document.getElementById('protConsumedLarge').textContent = totalProt + 'g';
+      document.getElementById('protRemaining').textContent = Math.max(0, goalProtein - totalProt) + 'g';
+      document.getElementById('prot-bar').style.width = (protPct * 100) + '%';
+
+      // Update badge text
+      const badge = document.getElementById('protein-badge');
+      if (protPct >= 1) { badge.textContent = 'GOAL MET ✓'; badge.className = badge.className.replace('bg-secondary', 'bg-primary'); }
+      else { badge.textContent = 'TRACKING'; }
+    }
+
+    // ─── Auto-apply goals from calculator URL params ───
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const cal = parseInt(params.get('cal'));
+      const prot = parseInt(params.get('prot'));
+      if (cal && prot && !isNaN(cal) && !isNaN(prot)) {
+        goalCalories = cal;
+        goalProtein = prot;
+        // Update the inputs in the Goals Setup Panel
+        document.getElementById('goalCalories').value = cal;
+        document.getElementById('goalProtein').value = prot;
+        // Save & re-render EVERYTHING so stats reflect the new goals
+        saveState();
+        renderAll();
+        // Show a toast notification
+        const toast = document.createElement('div');
+        toast.style.cssText = 'transition: opacity 0.5s ease;';
+        toast.className = 'fixed top-24 left-1/2 -translate-x-1/2 z-[200] bg-primary text-on-primary px-6 py-3 rounded-full font-bold text-sm shadow-2xl flex items-center gap-2';
+        toast.innerHTML = '<span class="material-symbols-outlined text-base">check_circle</span>&nbsp;Goals applied from Calculator! 🎯';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.style.opacity = '0', 2800);
+        setTimeout(() => toast.remove(), 3400);
+        // Clean URL without reload
+        window.history.replaceState({}, '', window.location.pathname);
+        // Scroll to dashboard section
+        setTimeout(() => document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' }), 200);
+      }
+    }
+
+    // Init
+    loadState();
+    applyUrlParams();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>NutriMind | Sign In</title>
+  <meta name="description" content="Sign in to your NutriMind account and continue your personal nutrition journey." />
+
+  <!-- Supabase JS v2 (CDN — must load before auth.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <!-- App config + auth (order matters) -->
+  <script src="js/config.js"></script>
+
+  <!-- Tailwind + Fonts (same as all other pages) -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "inverse-surface":"#0a1008","on-secondary-container":"#5f453b","on-tertiary-container":"#584300",
+            "primary-fixed-dim":"#78e98b","tertiary":"#725800","secondary-dim":"#65493f",
+            "on-secondary-fixed-variant":"#6a4e44","surface-variant":"#d6e0cd","surface-dim":"#ccd8c4",
+            "background":"#f2f9ea","primary":"#006a2b","on-primary-fixed":"#00481b",
+            "on-tertiary-fixed":"#403000","on-primary-container":"#005d25","surface-container-low":"#ebf3e3",
+            "secondary-container":"#f6cfc2","on-error-container":"#520c00","tertiary-container":"#fdc825",
+            "surface-container-high":"#dce6d4","on-surface":"#2a3127","primary-dim":"#005d24",
+            "inverse-on-surface":"#989f92","on-tertiary":"#fff1d8","error":"#b02500",
+            "surface-container":"#e2ebda","secondary-fixed":"#f6cfc2","on-background":"#2a3127",
+            "tertiary-dim":"#644c00","surface-container-lowest":"#ffffff","outline-variant":"#a8afa2",
+            "tertiary-fixed-dim":"#edba10","error-dim":"#b92902","on-primary-fixed-variant":"#00682a",
+            "on-error":"#ffefec","on-surface-variant":"#575e52","surface-bright":"#f2f9ea",
+            "tertiary-fixed":"#fdc825","primary-fixed":"#86f898","inverse-primary":"#86f898",
+            "on-primary":"#cfffcf","primary-container":"#86f898","surface-container-highest":"#d6e0cd",
+            "surface":"#f2f9ea","secondary":"#72554b","on-tertiary-fixed-variant":"#634c00",
+            "on-secondary-fixed":"#4b3229","on-secondary":"#ffefeb","secondary-fixed-dim":"#e7c1b4",
+            "outline":"#72796d","error-container":"#f95630","surface-tint":"#006a2b"
+          },
+          borderRadius: { DEFAULT: "1rem", lg: "2rem", xl: "3rem", full: "9999px" },
+          fontFamily: { headline: ["Plus Jakarta Sans"], body: ["Be Vietnam Pro"], label: ["Plus Jakarta Sans"] }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Be Vietnam Pro', sans-serif; }
+    h1,h2,h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .glass-panel {
+      background: rgba(255,255,255,0.45);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .dot-pattern {
+      background-image: radial-gradient(#006a2b 0.5px, transparent 0.5px);
+      background-size: 24px 24px;
+      opacity: 0.1;
+    }
+    .input-shelf {
+      border: 1.5px solid #ccd8c4;
+      transition: all 0.3s ease;
+    }
+    .input-shelf:focus-within {
+      border-color: #006a2b;
+      box-shadow: 0 4px 12px -4px rgba(0,106,43,0.2);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+    }
+
+    /* Card slide-up entrance */
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(24px) scale(0.97); }
+      to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .slide-up { animation: slideUp 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+    /* Error shake */
+    @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+    .shake { animation: shake 0.35s ease; }
+
+    /* Spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.8s linear infinite; }
+  </style>
+</head>
+
+<body class="bg-background font-body text-on-surface selection:bg-primary-container selection:text-primary overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- ─── Hero Background ─── -->
+  <div class="fixed inset-0 z-0">
+    <img class="w-full h-full object-cover" alt="Sun-drenched greenhouse interior with lush tropical plants"
+      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV24KbgJBUeUsniAu2iQBxdHLuxPMO7uwbB76Axd6Lz1YXZbCzUQeacFZ7r1N8FUMtkucspSEN7QWjulPAOe4kLMHZ9P44CifIgUtGsmLIf4Y0iMPYaBtB5h26qwAvdkxlcWKbzRFi1Wvt7W6om_O_VaP7wowXXEL1n5JtdEIXi-VEts8IA2uGQzupNPTS8lP3i-2JBA2iLfG_NaIjOulPpnIPBTso1Txh0M8Pw1n3brChY62pjxhxmmg0SoYV_02yf1sMpXC0azc" />
+    <div class="absolute inset-0 bg-gradient-to-tr from-surface/80 via-transparent to-surface/20"></div>
+    <div class="absolute inset-0 dot-pattern"></div>
+  </div>
+
+  <!-- ─── Brand header ─── -->
+  <header class="w-full top-0 absolute z-50 flex justify-between items-center px-6 py-8 md:px-12">
+    <div class="text-2xl font-black text-green-800 font-headline tracking-tight italic">NutriMind</div>
+    <span class="hidden md:block text-primary font-label text-sm uppercase tracking-widest font-bold">Digital Sanctuary</span>
+  </header>
+
+  <!-- ─── Main ─── -->
+  <main class="flex-grow flex items-center justify-center p-6 relative z-10 md:pt-24 md:pb-12">
+    <div class="w-full max-w-[1100px] grid md:grid-cols-2 gap-0 overflow-hidden bg-transparent rounded-xl shadow-2xl shadow-on-surface/5 slide-up">
+
+      <!-- Left: Branding side -->
+      <div class="hidden md:flex flex-col justify-center p-16 relative overflow-hidden bg-primary/10 backdrop-blur-sm rounded-l-xl">
+        <div class="relative z-20">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-primary-container/40 text-on-primary-container text-xs font-bold font-label uppercase tracking-widest mb-6">Welcome Back</span>
+          <h1 class="text-5xl lg:text-6xl font-black font-headline text-primary leading-[1.1] mb-6 tracking-tight">
+            Cultivate your<br />vitality.
+          </h1>
+          <p class="text-on-surface text-lg max-w-md leading-relaxed font-medium">
+            Step back into your personal conservatory of wellness. Your journey to balanced nutrition and mindful eating continues here.
+          </p>
+          <!-- Stats -->
+          <div class="mt-12 grid grid-cols-2 gap-4">
+            <div class="glass-panel p-6 rounded-lg">
+              <div class="text-primary font-black text-2xl">12k+</div>
+              <div class="text-on-surface font-bold text-xs font-label uppercase mt-1">Active Gardeners</div>
+            </div>
+            <div class="glass-panel p-6 rounded-lg">
+              <div class="text-primary font-black text-2xl">850+</div>
+              <div class="text-on-surface font-bold text-xs font-label uppercase mt-1">Meals Planned</div>
+            </div>
+          </div>
+        </div>
+        <!-- Decorative blobs -->
+        <div class="absolute top-[-10%] right-[-10%] w-64 h-64 bg-primary-container/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-[-5%] left-[-5%] w-48 h-48 bg-secondary-container/20 rounded-full blur-2xl pointer-events-none"></div>
+      </div>
+
+      <!-- Right: Form side -->
+      <div class="glass-panel relative p-8 md:p-16 rounded-xl md:rounded-none md:rounded-r-xl">
+        <div class="relative z-10">
+          <!-- Mobile logo -->
+          <div class="md:hidden flex justify-center mb-10">
+            <span class="text-3xl font-black text-primary font-headline italic">NutriMind</span>
+          </div>
+
+          <!-- Tab switcher: Sign In / Sign Up -->
+          <div class="flex gap-1 bg-surface-container rounded-full p-1 mb-8">
+            <button id="tab-signin" onclick="switchTab('signin')"
+              class="flex-1 py-2 rounded-full text-sm font-bold transition-all bg-surface text-primary shadow-sm">Sign In</button>
+            <button id="tab-signup" onclick="switchTab('signup')"
+              class="flex-1 py-2 rounded-full text-sm font-bold transition-all text-on-surface-variant">Create Account</button>
+          </div>
+
+          <!-- Error message -->
+          <div id="authError" class="hidden mb-6 px-4 py-3 rounded-xl bg-error-container/20 border border-error/30 text-error text-sm font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">error</span>
+            <span id="authErrorMsg"></span>
+          </div>
+
+          <!-- Success message -->
+          <div id="authSuccess" class="hidden mb-6 px-4 py-3 rounded-xl bg-primary-container/40 border border-primary/30 text-primary text-sm font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            <span id="authSuccessMsg"></span>
+          </div>
+
+          <!-- ── Sign In Form ── -->
+          <form id="signinForm" class="space-y-6" onsubmit="handleSignIn(event)">
+            <div class="mb-4 text-center md:text-left">
+              <h2 class="text-3xl font-extrabold font-headline text-primary tracking-tight mb-1">Sign In</h2>
+              <p class="text-on-surface-variant text-sm">Manage your nutritional growth</p>
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label class="block text-xs font-bold font-label text-primary uppercase tracking-widest mb-2 ml-1">Email Address</label>
+              <div class="input-shelf flex items-center bg-surface-container-lowest/60 rounded-full px-6 py-3">
+                <span class="material-symbols-outlined text-primary mr-3 text-xl">alternate_email</span>
+                <input id="si-email" type="email" required
+                  class="bg-transparent border-none focus:ring-0 w-full text-on-surface placeholder:text-outline-variant font-body text-sm"
+                  placeholder="hello@growth.com" />
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <div class="flex justify-between items-center mb-2 ml-1">
+                <label class="text-xs font-bold font-label text-primary uppercase tracking-widest">Password</label>
+                <button type="button" onclick="handleForgotPassword()" class="text-xs font-label text-secondary font-semibold hover:text-primary transition-colors">Forgot Password?</button>
+              </div>
+              <div class="input-shelf flex items-center bg-surface-container-lowest/60 rounded-full px-6 py-3">
+                <span class="material-symbols-outlined text-primary mr-3 text-xl">lock</span>
+                <input id="si-password" type="password" required
+                  class="bg-transparent border-none focus:ring-0 w-full text-on-surface placeholder:text-outline-variant font-body text-sm"
+                  placeholder="••••••••" />
+                <button type="button" onclick="togglePassword('si-password', this)" class="material-symbols-outlined text-outline text-xl ml-2 bg-transparent border-none cursor-pointer">visibility</button>
+              </div>
+            </div>
+
+            <!-- Remember me -->
+            <div class="flex items-center gap-3 ml-1">
+              <input id="remember" type="checkbox" class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20 bg-surface-container-lowest" />
+              <label for="remember" class="text-sm text-on-surface font-bold">Keep me signed in</label>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" id="si-btn"
+              class="w-full py-4 bg-gradient-to-r from-primary to-secondary text-on-primary font-bold font-headline rounded-full shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 tracking-wide uppercase text-sm flex items-center justify-center gap-2">
+              <span id="si-btn-text">Sign In to NutriMind</span>
+              <span id="si-spinner" class="hidden material-symbols-outlined text-base spin">progress_activity</span>
+            </button>
+          </form>
+
+          <!-- ── Sign Up Form (hidden by default) ── -->
+          <form id="signupForm" class="space-y-5 hidden" onsubmit="handleSignUp(event)">
+            <div class="mb-4 text-center md:text-left">
+              <h2 class="text-3xl font-extrabold font-headline text-primary tracking-tight mb-1">Create Account</h2>
+              <p class="text-on-surface-variant text-sm">Join your wellness conservatory</p>
+            </div>
+
+            <!-- Name -->
+            <div>
+              <label class="block text-xs font-bold font-label text-primary uppercase tracking-widest mb-2 ml-1">Display Name</label>
+              <div class="input-shelf flex items-center bg-surface-container-lowest/60 rounded-full px-6 py-3">
+                <span class="material-symbols-outlined text-primary mr-3 text-xl">person</span>
+                <input id="su-name" type="text" required
+                  class="bg-transparent border-none focus:ring-0 w-full text-on-surface placeholder:text-outline-variant font-body text-sm"
+                  placeholder="Your name" />
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label class="block text-xs font-bold font-label text-primary uppercase tracking-widest mb-2 ml-1">Email Address</label>
+              <div class="input-shelf flex items-center bg-surface-container-lowest/60 rounded-full px-6 py-3">
+                <span class="material-symbols-outlined text-primary mr-3 text-xl">alternate_email</span>
+                <input id="su-email" type="email" required
+                  class="bg-transparent border-none focus:ring-0 w-full text-on-surface placeholder:text-outline-variant font-body text-sm"
+                  placeholder="hello@growth.com" />
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label class="block text-xs font-bold font-label text-primary uppercase tracking-widest mb-2 ml-1">Password</label>
+              <div class="input-shelf flex items-center bg-surface-container-lowest/60 rounded-full px-6 py-3">
+                <span class="material-symbols-outlined text-primary mr-3 text-xl">lock</span>
+                <input id="su-password" type="password" required minlength="8"
+                  class="bg-transparent border-none focus:ring-0 w-full text-on-surface placeholder:text-outline-variant font-body text-sm"
+                  placeholder="Min. 8 characters" />
+                <button type="button" onclick="togglePassword('su-password', this)" class="material-symbols-outlined text-outline text-xl ml-2 bg-transparent border-none cursor-pointer">visibility</button>
+              </div>
+              <!-- Password strength -->
+              <div class="flex gap-1.5 mt-2 ml-1" id="strengthDots">
+                <div class="h-1 flex-1 rounded-full bg-surface-dim" id="sd1"></div>
+                <div class="h-1 flex-1 rounded-full bg-surface-dim" id="sd2"></div>
+                <div class="h-1 flex-1 rounded-full bg-surface-dim" id="sd3"></div>
+                <div class="h-1 flex-1 rounded-full bg-surface-dim" id="sd4"></div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" id="su-btn"
+              class="w-full py-4 bg-gradient-to-r from-primary to-secondary text-on-primary font-bold font-headline rounded-full shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 tracking-wide uppercase text-sm flex items-center justify-center gap-2">
+              <span id="su-btn-text">Create My Account</span>
+              <span id="su-spinner" class="hidden material-symbols-outlined text-base spin">progress_activity</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ─── Footer ─── -->
+  <footer class="w-full relative z-10 bg-emerald-50/30 backdrop-blur-md flex flex-col md:flex-row justify-between items-center px-8 py-6 gap-4 font-body text-sm tracking-wide text-green-900">
+    <div class="font-bold">© 2026 NutriMind. Grow your potential.</div>
+    <div class="flex gap-6 font-bold">
+      <a href="#" class="hover:text-green-600 transition-colors">Privacy Policy</a>
+      <a href="#" class="hover:text-green-600 transition-colors">Terms of Service</a>
+    </div>
+  </footer>
+
+  <script>
+    /* ── Tab switching ── */
+    function switchTab(tab) {
+      const signin = document.getElementById('signinForm');
+      const signup = document.getElementById('signupForm');
+      const tabSI  = document.getElementById('tab-signin');
+      const tabSU  = document.getElementById('tab-signup');
+      clearMessages();
+      if (tab === 'signin') {
+        signin.classList.remove('hidden'); signup.classList.add('hidden');
+        tabSI.classList.add('bg-surface','text-primary','shadow-sm');
+        tabSI.classList.remove('text-on-surface-variant');
+        tabSU.classList.remove('bg-surface','text-primary','shadow-sm');
+        tabSU.classList.add('text-on-surface-variant');
+      } else {
+        signup.classList.remove('hidden'); signin.classList.add('hidden');
+        tabSU.classList.add('bg-surface','text-primary','shadow-sm');
+        tabSU.classList.remove('text-on-surface-variant');
+        tabSI.classList.remove('bg-surface','text-primary','shadow-sm');
+        tabSI.classList.add('text-on-surface-variant');
+      }
+    }
+
+    /* ── Toggle password visibility ── */
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isText = input.type === 'text';
+      input.type = isText ? 'password' : 'text';
+      btn.textContent = isText ? 'visibility' : 'visibility_off';
+    }
+
+    /* ── Password strength meter ── */
+    document.getElementById('su-password')?.addEventListener('input', e => {
+      const val = e.target.value;
+      const score =
+        (val.length >= 8 ? 1 : 0) +
+        (/[A-Z]/.test(val) ? 1 : 0) +
+        (/[0-9]/.test(val) ? 1 : 0) +
+        (/[^A-Za-z0-9]/.test(val) ? 1 : 0);
+      const colors = ['','bg-error','bg-tertiary','bg-primary-fixed','bg-primary'];
+      for (let i = 1; i <= 4; i++) {
+        const d = document.getElementById('sd' + i);
+        d.className = 'h-1 flex-1 rounded-full ' + (i <= score ? colors[score] : 'bg-surface-dim');
+      }
+    });
+
+    /* ── Message helpers ── */
+    function showError(msg) {
+      const el = document.getElementById('authError');
+      document.getElementById('authErrorMsg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('shake');
+      setTimeout(() => el.classList.remove('shake'), 400);
+    }
+    function showSuccess(msg) {
+      document.getElementById('authSuccess').classList.remove('hidden');
+      document.getElementById('authSuccessMsg').textContent = msg;
+    }
+    function clearMessages() {
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authSuccess').classList.add('hidden');
+    }
+
+    /* ── Loading state ── */
+    function setLoading(prefix, loading) {
+      document.getElementById(`${prefix}-btn`).disabled = loading;
+      document.getElementById(`${prefix}-btn-text`).textContent = loading
+        ? (prefix === 'si' ? 'Signing In…' : 'Creating Account…')
+        : (prefix === 'si' ? 'Sign In to NutriMind' : 'Create My Account');
+      document.getElementById(`${prefix}-spinner`).classList.toggle('hidden', !loading);
+    }
+
+    /* ── Sign In ── */
+    async function handleSignIn(e) {
+      e.preventDefault();
+      clearMessages();
+      setLoading('si', true);
+      const { createClient } = supabase;
+      const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('si-email').value.trim(),
+        password: document.getElementById('si-password').value,
+      });
+      setLoading('si', false);
+      if (error) { showError(error.message); return; }
+      window.location.href = 'index.html';
+    }
+
+    /* ── Sign Up ── */
+    async function handleSignUp(e) {
+      e.preventDefault();
+      clearMessages();
+      setLoading('su', true);
+      const { createClient } = supabase;
+      const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      const { data, error } = await sb.auth.signUp({
+        email: document.getElementById('su-email').value.trim(),
+        password: document.getElementById('su-password').value,
+        options: { data: { display_name: document.getElementById('su-name').value.trim() } }
+      });
+      setLoading('su', false);
+      if (error) { showError(error.message); return; }
+      showSuccess('Account created! Check your email to confirm, then sign in.');
+      switchTab('signin');
+    }
+
+    /* ── Forgot Password ── */
+    async function handleForgotPassword() {
+      const email = document.getElementById('si-email').value.trim();
+      if (!email) { showError('Enter your email first, then click Forgot Password.'); return; }
+      const { createClient } = supabase;
+      const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/frontend/login.html'
+      });
+      if (error) { showError(error.message); return; }
+      showSuccess('Password reset email sent! Check your inbox.');
+    }
+
+    /* ── Auto-redirect if already logged in ── */
+    (async () => {
+      const { createClient } = supabase;
+      const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) window.location.href = 'index.html';
+    })();
+  </script>
+</body>
+</html>

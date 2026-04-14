@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>My Saved Meals — NutriMind</title>
+  <meta name="description" content="Browse, search and manage your personal meal collection in NutriMind." />
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web@8.0.1"></script>
+  <!-- Tailwind (same setup as index.html) -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed":"#fdc825","tertiary-container":"#fdc825","inverse-primary":"#86f898","outline":"#72796d","primary-container":"#86f898","background":"#f2f9ea","surface-bright":"#f2f9ea","on-secondary":"#ffefeb","on-background":"#2a3127","on-primary-fixed-variant":"#00682a","secondary-dim":"#65493f","on-tertiary-container":"#584300","outline-variant":"#a8afa2","primary-fixed":"#86f898","on-tertiary-fixed-variant":"#634c00","inverse-surface":"#0a1008","on-secondary-fixed-variant":"#6a4e44","on-primary":"#cfffcf","on-surface":"#2a3127","secondary-container":"#f6cfc2","on-primary-fixed":"#00481b","on-surface-variant":"#575e52","secondary-fixed":"#f6cfc2","on-primary-container":"#005d25","surface-variant":"#d6e0cd","surface-container":"#e2ebda","on-error-container":"#520c00","inverse-on-surface":"#989f92","error-container":"#f95630","tertiary-fixed-dim":"#edba10","surface-container-high":"#dce6d4","tertiary-dim":"#644c00","on-error":"#ffefec","on-tertiary":"#fff1d8","primary-fixed-dim":"#78e98b","primary":"#006a2b","on-secondary-fixed":"#4b3229","surface-dim":"#ccd8c4","surface-container-low":"#ebf3e3","primary-dim":"#005d24","surface":"#f2f9ea","error-dim":"#b92902","secondary":"#72554b","surface-tint":"#006a2b","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#e7c1b4","on-secondary-container":"#5f453b","on-tertiary-fixed":"#403000","tertiary":"#725800","surface-container-highest":"#d6e0cd","error":"#b02500"
+          },
+          "borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},
+          "fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Plus Jakarta Sans"]}
+        },
+      },
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Be Vietnam Pro', sans-serif; }
+    h1,h2,h3,h4,h5,.headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    /* ─── Organic multi-gradient bg (matches index.html exactly) ─── */
+    .organic-bg {
+      background-color: #f2f9ea;
+      background-image:
+        radial-gradient(at 0% 0%, hsla(140,72%,85%,1) 0, transparent 50%),
+        radial-gradient(at 50% 0%, hsla(45,93%,90%,1) 0, transparent 50%),
+        radial-gradient(at 100% 0%, hsla(160,72%,85%,1) 0, transparent 50%),
+        radial-gradient(at 0% 100%, hsla(140,72%,85%,1) 0, transparent 50%),
+        radial-gradient(at 50% 100%, hsla(45,93%,90%,1) 0, transparent 50%),
+        radial-gradient(at 100% 100%, hsla(160,72%,85%,1) 0, transparent 50%),
+        radial-gradient(circle, rgba(0,106,43,0.08) 1px, transparent 1px);
+      background-size: 100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,36px 36px;
+      background-attachment: fixed;
+    }
+
+    /* Glassmorphism layers matching index.html */
+    .glass {
+      background: rgba(255,255,255,0.40);
+      backdrop-filter: blur(12px) saturate(180%);
+      -webkit-backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.30);
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .glass:hover {
+      transform: translateY(-6px);
+      background: rgba(255,255,255,0.52);
+      box-shadow: 0 20px 40px -12px rgba(0,106,43,0.15);
+    }
+    .glass-static {
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.30);
+    }
+
+    /* Meal card with entrance animation */
+    .meal-card {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .meal-card.visible { opacity: 1; transform: translateY(0); }
+
+    /* Emoji zoom on card hover */
+    .meal-card:hover .card-emoji { transform: scale(1.15) rotate(-4deg); }
+    .card-emoji { transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); display: inline-block; }
+
+    /* Progress bar for calorie fill */
+    .cal-bar-fill { transition: width 0.9s cubic-bezier(0.16,1,0.3,1); }
+
+    /* Filter chips */
+    .chip {
+      border: 1.5px solid rgba(0,106,43,0.18);
+      background: rgba(255,255,255,0.55);
+      color: #575e52;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 9999px;
+      padding: 0.3rem 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .chip:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,106,43,0.1); }
+    .chip.active { background: #006a2b; border-color: #006a2b; color: #cfffcf; box-shadow: 0 4px 16px rgba(0,106,43,0.25); }
+
+    /* Macro pill */
+    .macro-pill {
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 0.8rem;
+      padding: 0.4rem 0.3rem;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .macro-pill:hover { transform: scale(1.06); box-shadow: 0 4px 12px rgba(0,106,43,0.08); }
+
+    /* Skeleton shimmer */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.4) 25%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0.4) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 1.25rem;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+    /* Floating bob for empty state */
+    @keyframes floatBob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+    .float-bob { animation: floatBob 3s ease-in-out infinite; }
+
+    /* Add-to-dashboard btn pulse */
+    @keyframes successPop { 0%{transform:scale(1);} 50%{transform:scale(1.12);} 100%{transform:scale(1);} }
+    .success-pop { animation: successPop 0.3s ease; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 999;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Custom modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(42,49,39,0.35);
+      backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px) saturate(200%);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 1.5rem;
+      padding: 2rem;
+      width: min(400px,90vw);
+      box-shadow: 0 24px 60px rgba(42,49,39,0.15);
+      transform: scale(0.92) translateY(16px);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+    .modal-input {
+      width: 100%;
+      background: rgba(255,255,255,0.8);
+      border: 2px solid transparent;
+      border-radius: 0.75rem;
+      padding: 0.7rem 1rem;
+      color: #2a3127;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .modal-input:focus { border-color: #006a2b; box-shadow: 0 0 0 3px rgba(0,106,43,0.12); }
+
+    /* Scrollbar matching index.html */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #86f898; border-radius: 10px; }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+    }
+  </style>
+</head>
+
+<body class="organic-bg text-on-surface min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- ─── TopNavBar (matches index.html) ─── -->
+  <header class="fixed top-0 w-full z-[70] glass-static border-none shadow-[0px_20px_40px_rgba(42,49,39,0.06)]">
+    <div class="flex justify-between items-center px-8 py-4 max-w-screen-2xl mx-auto">
+      <a href="index.html" class="text-2xl font-bold text-emerald-900 italic font-headline tracking-tight">NutriMind</a>
+      <nav class="hidden md:flex items-center space-x-8">
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="index.html#dashboard">Dashboard</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="calculator.html">Calculator</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="planner.html">Plan Meal</a>
+        <a class="text-emerald-700 font-extrabold border-b-2 border-emerald-600 hover:scale-105 transition-all" href="my_meals.html">My Meals</a>
+      </nav>
+      <div class="flex items-center gap-4">
+        <a href="planner.html" class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2 rounded-full font-bold hover:scale-105 duration-150 ease-in-out shadow-lg">New Plan</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Main ─── -->
+  <main class="flex-grow max-w-screen-2xl mx-auto w-full px-8 pt-32 pb-24 relative z-10">
+
+    <!-- Hero / Page Header -->
+    <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <span class="text-primary font-bold tracking-[0.2em] text-xs uppercase block mb-2">Personal Collection</span>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-on-surface tracking-tight">Your Culinary <span class="text-primary italic">Library</span></h1>
+      </div>
+      <!-- Stats pills -->
+      <div class="flex flex-wrap gap-3" id="statsBar">
+        <div class="glass px-4 py-2 rounded-2xl flex items-center gap-2 shadow-sm text-sm">
+          <span class="material-symbols-outlined text-primary text-base">restaurant</span>
+          <span class="font-bold" id="totalMeals">0</span><span class="text-on-surface-variant">meals saved</span>
+        </div>
+        <div class="glass px-4 py-2 rounded-2xl flex items-center gap-2 shadow-sm text-sm">
+          <span class="material-symbols-outlined text-primary text-base">local_fire_department</span>
+          <span class="text-on-surface-variant">avg</span><span class="font-bold" id="avgKcal">0</span><span class="text-on-surface-variant">kcal</span>
+        </div>
+        <div class="glass px-4 py-2 rounded-2xl flex items-center gap-2 shadow-sm text-sm">
+          <span class="material-symbols-outlined text-primary text-base">fitness_center</span>
+          <span class="font-bold" id="topProtein">0</span><span class="text-on-surface-variant">g best protein</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search + Filters row -->
+    <div class="glass-static rounded-[2rem] p-5 mb-8 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4">
+      <!-- Search -->
+      <div class="relative flex-grow max-w-sm">
+        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+        <input id="searchMeals" type="text" autocomplete="off"
+          class="w-full bg-white/70 rounded-full py-2.5 pl-11 pr-5 text-sm border-2 border-transparent focus:border-primary outline-none transition-all"
+          placeholder="Search your meals…" oninput="renderMyMeals()" />
+      </div>
+      <!-- Filter chips -->
+      <div class="flex flex-wrap gap-2" id="filterRow">
+        <button class="chip active"  data-filter="all">All</button>
+        <button class="chip" data-filter="low-cal">Low Calorie</button>
+        <button class="chip" data-filter="high-protein">High Protein</button>
+        <button class="chip" data-filter="recent">Recent</button>
+      </div>
+    </div>
+
+    <!-- Meals Grid -->
+    <div id="myMealsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7">
+      <!-- Skeleton placeholders -->
+      <div class="skeleton h-[360px]"></div>
+      <div class="skeleton h-[360px]"></div>
+      <div class="skeleton h-[360px]"></div>
+    </div>
+
+  </main>
+
+  <!-- ─── Footer (matches index.html) ─── -->
+  <footer class="w-full mt-auto bg-white/30 backdrop-blur-xl border-t border-white/20 text-sm">
+    <div class="flex flex-col md:flex-row justify-between items-center px-12 py-8 w-full max-w-screen-2xl mx-auto">
+      <div class="text-xl font-black text-emerald-900 mb-4 md:mb-0 italic font-headline">NutriMind</div>
+      <div class="text-emerald-900 opacity-60 font-medium">© 2026 NutriMind. Cultivate Your Health.</div>
+    </div>
+  </footer>
+
+  <!-- ─── Rename Modal ─── -->
+  <div class="modal-overlay" id="renameModal">
+    <div class="modal-box">
+      <h3 class="font-extrabold text-xl font-headline text-on-surface mb-5 flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">edit</span> Rename Meal
+      </h3>
+      <input class="modal-input mb-5" id="renameInput" type="text" placeholder="Enter new name…" />
+      <div class="flex gap-3">
+        <button onclick="closeModal()" class="flex-1 py-2.5 rounded-full border border-outline-variant text-on-surface-variant font-bold text-sm hover:bg-surface-container transition-all">Cancel</button>
+        <button onclick="confirmRename()" class="flex-1 py-2.5 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-bold text-sm hover:scale-105 transition-transform shadow-md">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Toast ─── -->
+  <div id="toast" class="glass-static px-6 py-3 rounded-full shadow-xl text-sm font-bold text-on-surface flex items-center gap-2"></div>
+
+  <script>
+    /* ═══ Config ═══ */
+    const KEY = 'nutrimind_my_meals';
+    const DASH_KEY = 'nutrimind_state';
+    const IMG_HUE = ['bg-primary-container/20','bg-secondary-container/20','bg-tertiary-container/20','bg-surface-container/30'];
+    let currentFilter = 'all';
+    let renameTargetId = null;
+
+    /* ═══ Seed ═══ */
+    function seedIfEmpty() {
+      if (!localStorage.getItem(KEY)) {
+        localStorage.setItem(KEY, JSON.stringify([
+          { id: 1, name: "Autumn Harvest Bowl",  kcal: 420, protein: 28, carbs: 52, fat: 11, emoji: "🍲", savedAt: Date.now() - 86400000*3 },
+          { id: 2, name: "Morning Green Glow",   kcal: 185, protein: 12, carbs: 22, fat:  5, emoji: "🥗", savedAt: Date.now() - 86400000 },
+          { id: 3, name: "Spiced Lentil Dal",    kcal: 310, protein: 18, carbs: 45, fat:  7, emoji: "🍛", savedAt: Date.now() - 86400000*5 },
+          { id: 4, name: "Protein Power Wrap",   kcal: 490, protein: 42, carbs: 38, fat: 14, emoji: "🌯", savedAt: Date.now() - 3600000 },
+        ]));
+      }
+    }
+
+    /* ═══ Stats ═══ */
+    function updateStats(meals) {
+      document.getElementById('totalMeals').textContent = meals.length;
+      const avg = meals.length ? Math.round(meals.reduce((s,m)=>s+(m.kcal||0),0)/meals.length) : 0;
+      document.getElementById('avgKcal').textContent = avg;
+      const top = meals.length ? Math.max(...meals.map(m=>m.protein||0)) : 0;
+      document.getElementById('topProtein').textContent = top;
+    }
+
+    /* ═══ Check if already on dashboard ═══ */
+    function isOnDashboard(name) {
+      const state = JSON.parse(localStorage.getItem(DASH_KEY)||'{"meals":[]}');
+      return (state.meals||[]).some(m => m.name === name);
+    }
+
+    /* ═══ Render ═══ */
+    function renderMyMeals() {
+      const container = document.getElementById('myMealsContainer');
+      const search = document.getElementById('searchMeals').value.toLowerCase().trim();
+      let all = JSON.parse(localStorage.getItem(KEY)||'[]');
+
+      updateStats(all);
+
+      let filtered = all.filter(m => m.name.toLowerCase().includes(search));
+      if (currentFilter === 'low-cal')      filtered = filtered.filter(m=>(m.kcal||0)<350);
+      if (currentFilter === 'high-protein') filtered = filtered.filter(m=>(m.protein||0)>=25);
+      if (currentFilter === 'recent')       filtered = [...filtered].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)).slice(0,6);
+
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center py-24 text-center">
+            <span class="text-7xl float-bob mb-6 block">🍽️</span>
+            <h3 class="text-2xl font-extrabold font-headline mb-2">Nothing here yet</h3>
+            <p class="text-on-surface-variant mb-6">No meals match your search. Try a different filter or go plan a meal.</p>
+            <a href="planner.html" class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-3 rounded-full font-bold shadow-lg hover:scale-105 transition-transform flex items-center gap-2">
+              <span class="material-symbols-outlined text-base">auto_awesome</span> Plan a Meal
+            </a>
+          </div>`;
+        return;
+      }
+
+      filtered.forEach((meal, i) => {
+        const hueBg = IMG_HUE[i % IMG_HUE.length];
+        const barW = Math.min(100, Math.round(((meal.kcal||0)/800)*100));
+        const onDash = isOnDashboard(meal.name);
+
+        const card = document.createElement('div');
+        card.className = `meal-card glass rounded-[1.5rem] overflow-hidden flex flex-col`;
+        card.innerHTML = `
+          <!-- Image area -->
+          <div class="h-44 ${hueBg} flex items-center justify-center relative overflow-hidden">
+            <span class="text-8xl opacity-10 absolute scale-150 blur-sm select-none">${meal.emoji||'🍽️'}</span>
+            <span class="card-emoji text-5xl relative z-10 drop-shadow-lg select-none">${meal.emoji||'🍽️'}</span>
+            <span class="absolute top-3 right-3 bg-white/50 backdrop-blur-sm text-xs font-black text-primary px-3 py-1 rounded-full">${meal.kcal||0} kcal</span>
+          </div>
+          <!-- Body -->
+          <div class="p-6 flex flex-col flex-grow">
+            <h3 class="font-headline font-extrabold text-lg text-on-surface mb-4 truncate group-hover:text-primary">${escHtml(meal.name)}</h3>
+            <!-- Macros -->
+            <div class="grid grid-cols-4 gap-2 mb-4">
+              <div class="macro-pill">
+                <span class="block text-[8px] font-black text-amber-600 uppercase tracking-widest mb-0.5">Cals</span>
+                <span class="block font-black text-sm text-on-surface">${meal.kcal||0}</span>
+              </div>
+              <div class="macro-pill">
+                <span class="block text-[8px] font-black text-primary uppercase tracking-widest mb-0.5">Prot</span>
+                <span class="block font-black text-sm text-on-surface">${meal.protein||0}g</span>
+              </div>
+              <div class="macro-pill">
+                <span class="block text-[8px] font-black text-cyan-600 uppercase tracking-widest mb-0.5">Carb</span>
+                <span class="block font-black text-sm text-on-surface">${meal.carbs||0}g</span>
+              </div>
+              <div class="macro-pill">
+                <span class="block text-[8px] font-black text-violet-600 uppercase tracking-widest mb-0.5">Fat</span>
+                <span class="block font-black text-sm text-on-surface">${meal.fat||0}g</span>
+              </div>
+            </div>
+            <!-- Calorie bar -->
+            <div class="mb-5">
+              <div class="flex justify-between text-[10px] text-on-surface-variant font-bold mb-1.5">
+                <span>Calorie balance</span><span>${barW}% of 800</span>
+              </div>
+              <div class="h-2 bg-white/40 rounded-full overflow-hidden">
+                <div class="cal-bar-fill h-full bg-gradient-to-r from-primary to-primary-container rounded-full shadow-inner" style="width:0%" data-target="${barW}%"></div>
+              </div>
+            </div>
+            <!-- Actions -->
+            <div class="mt-auto flex gap-2">
+              <!-- Add to Dashboard -->
+              <button
+                id="dash-btn-${meal.id}"
+                onclick="addMealToDashboard(${meal.id}, '${escAttr(meal.name)}', ${meal.kcal||0}, ${meal.protein||0}, '${meal.emoji||'🍽️'}', this)"
+                class="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-bold transition-all border
+                  ${onDash
+                    ? 'bg-primary-container/40 text-primary-dim border-primary/20 cursor-default opacity-70'
+                    : 'bg-primary-container/30 text-primary border-primary/20 hover:bg-primary hover:text-on-primary hover:scale-[1.03] hover:shadow-md'}"
+                ${onDash ? 'disabled' : ''}>
+                <span class="material-symbols-outlined text-sm">${onDash ? 'check_circle' : 'add_circle'}</span>
+                ${onDash ? 'On Dashboard' : 'Add to Dashboard'}
+              </button>
+              <!-- Rename -->
+              <button onclick="openRenameModal(${meal.id})"
+                class="w-10 h-10 flex items-center justify-center rounded-full bg-secondary-container/40 text-secondary border border-secondary/20 hover:scale-110 hover:shadow-md transition-all text-sm">
+                <span class="material-symbols-outlined text-base">edit</span>
+              </button>
+              <!-- Delete -->
+              <button onclick="deleteMyMeal(${meal.id})"
+                class="w-10 h-10 flex items-center justify-center rounded-full bg-error-container/10 text-error border border-error/20 hover:bg-error/10 hover:scale-110 hover:shadow-md transition-all text-sm">
+                <span class="material-symbols-outlined text-base">delete</span>
+              </button>
+            </div>
+          </div>`;
+
+        container.appendChild(card);
+
+        /* Stagger entrance */
+        setTimeout(() => {
+          card.classList.add('visible');
+          /* Animate calorie bar */
+          setTimeout(() => {
+            const bar = card.querySelector('.cal-bar-fill');
+            if (bar) bar.style.width = bar.dataset.target;
+          }, 200);
+        }, i * 80);
+      });
+    }
+
+    /* ═══ Add to Dashboard ═══ */
+    function addMealToDashboard(id, name, kcal, protein, emoji, btn) {
+      try {
+        const state = JSON.parse(localStorage.getItem(DASH_KEY)||'{"goalCal":2000,"goalProt":150,"meals":[]}');
+        if (!state.meals) state.meals = [];
+        if (state.meals.some(m => m.name === name)) {
+          showToast('⚠️ Already on your dashboard today');
+          return;
+        }
+        state.meals.push({ id: Date.now(), name, kcal, protein, emoji, checked: false });
+        localStorage.setItem(DASH_KEY, JSON.stringify(state));
+
+        /* Update button state */
+        btn.innerHTML = '<span class="material-symbols-outlined text-sm">check_circle</span> On Dashboard';
+        btn.className = btn.className
+          .replace('hover:bg-primary hover:text-on-primary hover:scale-[1.03] hover:shadow-md','')
+          .replace('bg-primary-container/30 text-primary','bg-primary-container/40 text-primary-dim opacity-70 cursor-default');
+        btn.disabled = true;
+        btn.classList.add('success-pop');
+        setTimeout(()=>btn.classList.remove('success-pop'),350);
+
+        showToast(`✅ "${name}" added to Today's Dashboard!`);
+      } catch(e) {
+        showToast('❌ Could not add to dashboard');
+      }
+    }
+
+    /* ═══ Rename Modal ═══ */
+    function openRenameModal(id) {
+      renameTargetId = id;
+      const meals = JSON.parse(localStorage.getItem(KEY)||'[]');
+      const meal = meals.find(m=>m.id===id);
+      if (!meal) return;
+      document.getElementById('renameInput').value = meal.name;
+      document.getElementById('renameModal').classList.add('open');
+      setTimeout(()=>document.getElementById('renameInput').focus(),200);
+    }
+    function closeModal() {
+      document.getElementById('renameModal').classList.remove('open');
+      renameTargetId = null;
+    }
+    function confirmRename() {
+      const newName = document.getElementById('renameInput').value.trim();
+      if (!newName || renameTargetId===null) return;
+      let meals = JSON.parse(localStorage.getItem(KEY)||'[]');
+      const meal = meals.find(m=>m.id===renameTargetId);
+      if (meal) {
+        meal.name = newName;
+        localStorage.setItem(KEY, JSON.stringify(meals));
+        closeModal();
+        renderMyMeals();
+        showToast('✅ Meal renamed');
+      }
+    }
+
+    /* ═══ Delete ═══ */
+    function deleteMyMeal(id) {
+      /* Find card by finding button with this id inside it */
+      const allCards = [...document.querySelectorAll('.meal-card')];
+      const card = allCards.find(c => c.querySelector(`[onclick="deleteMyMeal(${id})"]`));
+      if (card) {
+        card.style.transition = 'transform 0.3s ease,opacity 0.3s ease';
+        card.style.transform = 'scale(0.88)';
+        card.style.opacity = '0';
+        setTimeout(()=>{
+          let meals = JSON.parse(localStorage.getItem(KEY)||'[]');
+          meals = meals.filter(m=>m.id!==id);
+          localStorage.setItem(KEY, JSON.stringify(meals));
+          renderMyMeals();
+          showToast('🗑️ Meal removed');
+        },280);
+      }
+    }
+
+    /* ═══ Toast ═══ */
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerHTML = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>t.classList.remove('show'),3000);
+    }
+
+    /* ═══ Filter chips ═══ */
+    document.querySelectorAll('.chip').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderMyMeals();
+      });
+    });
+
+    /* ═══ Modal keyboard ═══ */
+    document.addEventListener('DOMContentLoaded',()=>{
+      document.getElementById('renameInput').addEventListener('keydown',e=>{
+        if(e.key==='Enter') confirmRename();
+        if(e.key==='Escape') closeModal();
+      });
+      document.getElementById('renameModal').addEventListener('click',e=>{
+        if(e.target===e.currentTarget) closeModal();
+      });
+    });
+
+    /* ═══ Helpers ═══ */
+    function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function escAttr(s){ return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+
+    /* ═══ Init ═══ */
+    window.addEventListener('DOMContentLoaded',()=>{
+      seedIfEmpty();
+      /* Remove skeleton loaders after short delay */
+      setTimeout(()=>{ renderMyMeals(); }, 350);
+    });
+  </script>
+</body>
+</html>

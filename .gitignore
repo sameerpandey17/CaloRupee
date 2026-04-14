@@ -1,0 +1,107 @@
+# ─── Secrets & Credentials ─────────────────────────────────
+.env
+.env.local
+.env.*.local
+.env.production
+.env.staging
+backend/.env
+*.pem
+*.key
+credentials.json
+secrets.json
+api_keys.txt
+
+# ─── Databases ─────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+mealmind.db
+backend/mealmind.db
+
+# ─── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ─── Virtual Environments ──────────────────────────────────
+venv/
+ENV/
+env/
+.venv/
+.venv
+
+# ─── Node / Frontend ───────────────────────────────────────
+node_modules/
+.npm
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ─── Logs & Reports ────────────────────────────────────────
+*.log
+logs/
+verification.log
+*.report.txt
+
+# ─── IDE & Editor ──────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── OS ────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# ─── Test & Verification scripts ───────────────────────────
+backend/test_api.py
+backend/test_api_connection.py
+backend/test_api_local.py
+backend/verify_gemini_upgrade.py
+backend/verification.log
+
+*.tmp
+*.temp
+.cache/
+dist/
+out/
+
+# ─── Stitch design assets (large ZIPs not needed in repo) ──
+stitch designs/
+"stitch designs"/
+
+# ─── Unused framework files ─────────────────────────────────
+frontend/components/
+
+# ─── Virtual env (alternate paths) ──────────────────────────
+.venv/
+../.venv/
+../../.venv/

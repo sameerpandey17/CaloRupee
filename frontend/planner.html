@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>NutriMind - Meal Planner</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700;1,800&amp;family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://unpkg.com/@phosphor-icons/web@8.0.1"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#fdc825",
+                        "tertiary-container": "#fdc825",
+                        "inverse-primary": "#86f898",
+                        "outline": "#72796d",
+                        "primary-container": "#86f898",
+                        "background": "#f2f9ea",
+                        "surface-bright": "#f2f9ea",
+                        "on-secondary": "#ffefeb",
+                        "on-background": "#2a3127",
+                        "on-primary-fixed-variant": "#00682a",
+                        "secondary-dim": "#65493f",
+                        "on-tertiary-container": "#584300",
+                        "outline-variant": "#a8afa2",
+                        "primary-fixed": "#86f898",
+                        "on-tertiary-fixed-variant": "#634c00",
+                        "inverse-surface": "#0a1008",
+                        "on-secondary-fixed-variant": "#6a4e44",
+                        "on-primary": "#cfffcf",
+                        "on-surface": "#2a3127",
+                        "secondary-container": "#f6cfc2",
+                        "on-primary-fixed": "#00481b",
+                        "on-surface-variant": "#575e52",
+                        "secondary-fixed": "#f6cfc2",
+                        "on-primary-container": "#005d25",
+                        "surface-variant": "#d6e0cd",
+                        "surface-container": "#e2ebda",
+                        "on-error-container": "#520c00",
+                        "inverse-on-surface": "#989f92",
+                        "error-container": "#f95630",
+                        "tertiary-fixed-dim": "#edba10",
+                        "surface-container-high": "#dce6d4",
+                        "tertiary-dim": "#644c00",
+                        "on-error": "#ffefec",
+                        "on-tertiary": "#fff1d8",
+                        "primary-fixed-dim": "#78e98b",
+                        "primary": "#006a2b",
+                        "on-secondary-fixed": "#4b3229",
+                        "surface-dim": "#ccd8c4",
+                        "surface-container-low": "#ebf3e3",
+                        "primary-dim": "#005d24",
+                        "surface": "#f2f9ea",
+                        "error-dim": "#b92902",
+                        "secondary": "#72554b",
+                        "surface-tint": "#006a2b",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#e7c1b4",
+                        "on-secondary-container": "#5f453b",
+                        "on-tertiary-fixed": "#403000",
+                        "tertiary": "#725800",
+                        "surface-container-highest": "#d6e0cd",
+                        "error": "#b02500"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Be Vietnam Pro"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        /* 3D Dotted Background Pattern */
+        .dotted-bg {
+            background-color: #f2f9ea;
+            background-image: radial-gradient(#d6e0cd 1.5px, transparent 1.5px);
+            background-size: 32px 32px;
+        }
+
+        .input-focus {
+            @apply border-primary ring-0 outline-none transition-all;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0, 106, 43, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Premium Gradient Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg,
+                    #f2f9ea 0%,
+                    rgba(134, 248, 152, 0.08) 30%,
+                    rgba(0, 106, 43, 0.06) 60%,
+                    #f2f9ea 100%);
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        /* Premium Button Interactions & Animations */
+        button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 106, 43, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Form Input Focus Animation */
+        input:focus {
+            box-shadow: 0 0 0 3px rgba(0, 106, 43, 0.1);
+        }
+
+        /* Dietary Option Hover Animation */
+        .cursor-pointer {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="dotted-bg text-on-surface font-body min-h-screen flex flex-col overflow-x-hidden">
+    <!-- Top Navigation -->
+    <nav
+        class="sticky top-0 w-full z-10 bg-white/60 dark:bg-emerald-950/60 backdrop-blur-xl shadow-[0px_20px_40px_rgba(42,49,39,0.06)]">
+        <div class="flex justify-between items-center px-8 py-4 max-w-screen-2xl mx-auto">
+            <a href="index.html"
+                class="text-2xl font-bold text-emerald-900 dark:text-emerald-100 italic font-headline tracking-tight">NutriMind</a>
+            <div class="hidden md:flex items-center gap-8">
+                <a class="text-emerald-900/70 dark:text-emerald-100/70 font-medium font-label hover:scale-105 hover:text-emerald-600 transition-all"
+                    href="index.html#dashboard">Dashboard</a>
+                <a class="text-emerald-900/70 dark:text-emerald-100/70 font-medium font-label hover:scale-105 hover:text-emerald-600 transition-all"
+                    href="calculator.html">Calculator</a>
+                <a class="text-emerald-900/70 dark:text-emerald-100/70 font-medium font-label hover:scale-105 hover:text-emerald-600 transition-all"
+                    href="my_meals.html">My Meals</a>
+            </div>
+            <div class="flex items-center gap-6">
+                <button
+                    class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2.5 rounded-full font-label font-bold text-sm hover:scale-105 transition-all shadow-lg"
+                    onclick="location.reload();">New Plan</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col items-center justify-center relative p-6 md:p-12" style="z-index: 1;">
+        <!-- Background Decorative Elements -->
+        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-40">
+            <div class="absolute -top-[10%] -left-[5%] w-[40%] h-[60%] rounded-xl rotate-12 bg-cover bg-center"
+                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAGgzfnm7YO0gIhQQEgQjKqUpnSdGvnkFCNMLf79WVA_F6pdW4vS3wdSwVIKcK1gwe8MkaVk8Gd6n36pgNkX5i4LQXP2lornxG48R1UFfGUDZYVSiIWVrgV5G6_mfLPq2ViEdNqjfv-BcvXRsht5_piCkb_4H-GvoiWGZGS0HtEWZny8f2YkxKXjx2NfU7npzr1-Y7rgLej4ug3rV_NHs0CeOcjpIhsnsEMjtL8nPlt4bEluEAR6crrn54kxdtFBK5Ay0Tm6kPn3wc'); filter: blur(40px);">
+            </div>
+            <div class="absolute -bottom-[15%] -right-[5%] w-[45%] h-[65%] rounded-xl -rotate-12 bg-cover bg-center"
+                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD3VrUeyswx-LLjDPsNngy23HglJbMGUgP8Jg7hf85OU6R-EHBRVB-ETiwXJsxaEul5S3-lTC5WuthUV6OQCCT0csVQLY-mUkG9RcKfr0yJQSyCUFN0Uyfi9H6QrKXztqw7Pis3zYEj7C8T7k7Qt_SSXeNW-H-_BSPVdhXXbKenxBYQCYy82ACOYkjdv3CM6W0gNi0D9sZYI5kDaQODavIFihEBgW6NAFhIOTfsPN5iCRwdkFYXvSHD_qJJInLE2fIIeO4OWa35fz8'); filter: blur(40px);">
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <section
+            class="relative z-10 w-full max-w-4xl glass-panel rounded-xl shadow-2xl p-8 md:p-14 border border-white/60 mb-8"
+            id="newplan">
+            <!-- Header -->
+            <div class="mb-10 text-center">
+                <h1
+                    class="text-4xl md:text-5xl font-headline font-extrabold text-on-surface tracking-tight leading-tight">
+                    Design your perfect <span class="text-primary">healthy day.</span>
+                </h1>
+                <p class="mt-4 text-on-surface-variant max-w-xl mx-auto font-body">Tell our AI what's in your fridge,
+                    your macro goals, and we'll craft a delicious, optimized meal plan instantly.</p>
+            </div>
+
+            <form id="mealPlanForm" class="space-y-10">
+                <!-- Section 1: What do you have? -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 text-primary font-bold">
+                        <span class="material-symbols-outlined fill-1">potted_plant</span>
+                        <h2 class="font-headline text-lg">What do you have?</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="md:col-span-2 flex flex-col gap-2">
+                            <label
+                                class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">Available
+                                Ingredients (comma separated)</label>
+                            <textarea id="customIngredients"
+                                class="w-full h-32 bg-surface-container-low/50 rounded-lg p-4 text-sm border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all resize-none"
+                                placeholder="chicken, rice, apples, tomatoes, onions, eggs, milk, bread"></textarea>
+                        </div>
+                        <div class="flex flex-col gap-4">
+                            <div class="flex flex-col gap-2">
+                                <div class="flex flex-col gap-2">
+                                    <label
+                                        class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1 flex items-center gap-1"
+                                        title="Required to get accurate local pricing for ingredients">City/Location
+                                        <span class="text-error font-black text-sm"
+                                            aria-label="Required">*</span></label>
+                                    <div class="relative flex items-center">
+                                        <span class="absolute left-4 text-primary pointer-events-none">
+                                            <span class="material-symbols-outlined text-lg">location_on</span>
+                                        </span>
+                                        <input id="location"
+                                            class="w-full bg-surface-container-low/70 rounded-lg py-3 pl-11 pr-24 text-sm font-bold border-2 border-outline-variant/30 focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                            value="Mumbai" placeholder="City or Street" type="text" required />
+                                        <button type="button" onclick="detectLocation()"
+                                            class="absolute right-2 px-3 py-1.5 bg-primary/10 text-primary rounded-md text-[10px] font-black uppercase tracking-wider hover:bg-primary hover:text-white transition-all flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-sm">my_location</span>
+                                            Detect
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <label
+                                    class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">Daily
+                                    Budget (₹)</label>
+                                <div class="relative">
+                                    <span
+                                        class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">₹</span>
+                                    <input id="budget"
+                                        class="w-full bg-surface-container-low/50 rounded-lg py-3 pl-8 pr-4 text-sm border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                        value="200" placeholder="200" type="number" required />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Daily Targets -->
+                <div class="space-y-4 pt-4 border-t border-outline-variant/20">
+                    <div class="flex items-center gap-2 text-primary font-bold">
+                        <span class="material-symbols-outlined fill-1">target</span>
+                        <h2 class="font-headline text-lg">Daily Targets</h2>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-bold text-on-surface-variant flex items-center gap-1">
+                                <span
+                                    class="material-symbols-outlined text-sm text-primary">local_fire_department</span>
+                                Calories
+                            </label>
+                            <input id="calories"
+                                class="w-full bg-surface-container-low/50 rounded-lg p-3 text-sm font-bold border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                value="2000" placeholder="2000" type="number" required />
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-bold text-on-surface-variant flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-primary">fitness_center</span>
+                                Protein (g)
+                            </label>
+                            <input id="protein"
+                                class="w-full bg-surface-container-low/50 rounded-lg p-3 text-sm font-bold border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                value="150" placeholder="150" type="number" required />
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-bold text-on-surface-variant flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-primary">bakery_dining</span> Carbs
+                                (g)
+                            </label>
+                            <input id="carbs"
+                                class="w-full bg-surface-container-low/50 rounded-lg p-3 text-sm font-bold border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                value="200" placeholder="200" type="number" required />
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-bold text-on-surface-variant flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-primary">water_drop</span> Omega-3
+                                (g)
+                            </label>
+                            <input id="omega3"
+                                class="w-full bg-surface-container-low/50 rounded-lg p-3 text-sm font-bold border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                value="2" placeholder="Optional" type="number" />
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-bold text-on-surface-variant flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-primary">lens</span> Fat (g)
+                            </label>
+                            <input id="fat"
+                                class="w-full bg-surface-container-low/50 rounded-lg p-3 text-sm font-bold border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                value="65" placeholder="65" type="number" />
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-bold text-on-surface-variant flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm text-primary">grass</span> Fiber (g)
+                            </label>
+                            <input id="fiber"
+                                class="w-full bg-surface-container-low/50 rounded-lg p-3 text-sm font-bold border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all"
+                                value="30" placeholder="30" type="number" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden Elements for compatibility -->
+                <div id="ingredientsCheckbox" style="display:none;"></div>
+                <input type="date" id="planDate" style="display:none;">
+                <input class="form-check-input" type="checkbox" id="willBuyNew" style="display:none;" checked />
+
+                <!-- Section 3: Dietary Preference -->
+                <div class="space-y-4 pt-4 border-t border-outline-variant/20">
+                    <h2 class="font-headline text-lg font-bold">Dietary Preference</h2>
+                    <div class="grid grid-cols-3 gap-4" id="dietaryOptions">
+                        <label
+                            class="cursor-pointer group flex flex-col items-center justify-center p-4 rounded-xl border-2 border-transparent bg-surface-container-low/50 hover:bg-white hover:shadow-md transition-all has-[:checked]:border-primary has-[:checked]:bg-white has-[:checked]:shadow-lg"
+                            tabindex="0">
+                            <input type="radio" name="dietary" value="veg" class="sr-only" checked>
+                            <span class="text-3xl mb-2 group-hover:scale-110 transition-transform"><i
+                                    class="ph ph-leaf"></i></span>
+                            <span
+                                class="text-xs font-bold text-on-surface-variant group-has-[:checked]:text-primary">Vegetarian</span>
+                        </label>
+                        <label
+                            class="cursor-pointer group flex flex-col items-center justify-center p-4 rounded-xl border-2 border-transparent bg-surface-container-low/50 hover:bg-white hover:shadow-md transition-all has-[:checked]:border-primary has-[:checked]:bg-white has-[:checked]:shadow-lg"
+                            tabindex="0">
+                            <input type="radio" name="dietary" value="non-veg" class="sr-only">
+                            <span class="text-3xl mb-2 group-hover:scale-110 transition-transform"><i
+                                    class="ph ph-forks-knife"></i></span>
+                            <span
+                                class="text-xs font-bold text-on-surface-variant group-has-[:checked]:text-primary">Non-Veg</span>
+                        </label>
+                        <label
+                            class="cursor-pointer group flex flex-col items-center justify-center p-4 rounded-xl border-2 border-transparent bg-surface-container-low/50 hover:bg-white hover:shadow-md transition-all has-[:checked]:border-primary has-[:checked]:bg-white has-[:checked]:shadow-lg"
+                            tabindex="0">
+                            <input type="radio" name="dietary" value="vegan" class="sr-only">
+                            <span class="text-3xl mb-2 group-hover:scale-110 transition-transform"><i
+                                    class="ph ph-sprout"></i></span>
+                            <span
+                                class="text-xs font-bold text-on-surface-variant group-has-[:checked]:text-primary">Vegan</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="pt-6">
+                    <button
+                        class="w-full bg-gradient-to-r from-primary via-[#008034] to-primary-container text-on-primary py-5 rounded-xl font-headline font-bold text-lg hover:shadow-2xl hover:shadow-primary/30 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                        type="submit">
+                        <span class="material-symbols-outlined">auto_awesome</span>
+                        Create My Meal Plan
+                    </button>
+                    <div class="mt-6 flex items-center justify-center gap-2 text-sm text-on-surface-variant opacity-70">
+                        <span class="material-symbols-outlined text-sm">verified_user</span>
+                        All calculations are handled securely and locally
+                    </div>
+                </div>
+            </form>
+
+            <!-- Signature Sprout Ornament -->
+            <div class="hidden md:flex absolute -right-1.5 top-1/2 -translate-y-1/2 h-48 w-1.5 flex-col items-center">
+                <div class="w-full flex-grow bg-primary-container/30 rounded-full relative">
+                    <div class="absolute top-0 w-full h-1/2 bg-primary rounded-full"></div>
+                    <div
+                        class="absolute top-1/2 -left-2 w-5 h-5 bg-primary rounded-full border-4 border-surface shadow-md">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" style="display: none;"
+            class="w-full max-w-4xl glass-panel rounded-xl shadow-2xl p-8 mb-8 text-center flex-col items-center">
+            <div class="spinner mx-auto mb-4" style="border-top-color: #006a2b;"></div>
+            <p class="font-bold text-lg text-emerald-900">Generating your perfect meal plan with AI...</p>
+        </div>
+
+        <!-- Result Section (Initially hidden) -->
+        <section id="mealPlanSection" style="display: none;"
+            class="relative z-10 w-full max-w-5xl glass-panel rounded-xl shadow-2xl p-8 md:p-14 border border-white/60">
+            <div id="successMessage"
+                class="mb-4 p-4 rounded-lg bg-primary-container/30 text-primary-fixed border border-primary font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined">check_circle</span>
+                Amazing! Your personalized meal plan is ready!
+            </div>
+
+            <div class="mb-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div>
+                    <span class="text-primary font-bold tracking-[0.2em] text-xs uppercase block mb-1">NUTRITION
+                        SUMMARY</span>
+                    <h2 class="text-4xl font-extrabold text-on-surface font-headline">Your AI Meal Plan</h2>
+                </div>
+                <div class="flex gap-4">
+                    <button
+                        class="bg-primary text-white px-6 py-2 rounded-full font-bold shadow-md hover:scale-105 transition"
+                        id="acceptPlanBtn">Save Plan</button>
+                    <button
+                        class="bg-white text-emerald-900 border border-emerald-900/20 px-6 py-2 rounded-full font-bold shadow-sm hover:scale-105 transition"
+                        onclick="resetForm()">Start Over</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Content injected here by app.js -->
+            <div id="summaryContainer" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"></div>
+            <div id="mealsCardContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            <div id="mealsTableBody" style="display:none;"></div>
+        </section>
+
+        <div id="historyContainer" style="display: none;"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-50/50 w-full mt-auto" style="z-index: 10;">
+        <div class="flex flex-col md:flex-row justify-between items-center px-12 py-8 w-full max-w-screen-2xl mx-auto">
+            <div class="mb-6 md:mb-0">
+                <div class="text-lg font-bold text-emerald-800 font-headline">NutriMind</div>
+                <p class="text-xs font-body text-emerald-900/60 mt-1">© 2026 NutriMind. Cultivate Your Health.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-8 font-label text-xs text-emerald-900/80">
+                <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+                <a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

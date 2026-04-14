@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NutriMind - Nutrition Blueprint Calculator</title>
+<meta name="description" content="Calculate your perfect daily calorie and protein targets using AI-driven precision based on your body metrics and fitness goals."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "primary-container": "#86f898","surface-tint": "#006a2b","primary-fixed": "#86f898","on-primary-fixed": "#00481b","on-error-container": "#520c00","on-surface": "#2a3127","tertiary-container": "#fdc825","surface-container-high": "#dce6d4","surface-container-highest": "#d6e0cd","outline-variant": "#a8afa2","on-primary-fixed-variant": "#00682a","inverse-primary": "#86f898","primary-fixed-dim": "#78e98b","on-secondary-container": "#5f453b","on-background": "#2a3127","secondary": "#72554b","tertiary-fixed": "#fdc825","on-secondary": "#ffefeb","inverse-on-surface": "#989f92","surface-variant": "#d6e0cd","error-dim": "#b92902","inverse-surface": "#0a1008","on-tertiary-container": "#584300","background": "#f2f9ea","secondary-dim": "#65493f","surface-container-lowest": "#ffffff","outline": "#72796d","on-primary-container": "#005d25","error-container": "#f95630","on-tertiary-fixed-variant": "#634c00","secondary-container": "#f6cfc2","surface-container": "#e2ebda","tertiary": "#725800","on-error": "#ffefec","tertiary-dim": "#644c00","on-secondary-fixed-variant": "#6a4e44","secondary-fixed": "#f6cfc2","secondary-fixed-dim": "#e7c1b4","surface-bright": "#f2f9ea","surface": "#f2f9ea","error": "#b02500","surface-container-low": "#ebf3e3","primary-dim": "#005d24","on-secondary-fixed": "#4b3229","primary": "#006a2b","on-tertiary": "#fff1d8","tertiary-fixed-dim": "#edba10","on-tertiary-fixed": "#403000","on-primary": "#cfffcf","on-surface-variant": "#575e52","surface-dim": "#ccd8c4"
+        },
+        "borderRadius": {"DEFAULT": "1rem","lg": "2rem","xl": "3rem","full": "9999px"},
+        "fontFamily": {"headline": ["Plus Jakarta Sans"],"body": ["Be Vietnam Pro"],"label": ["Plus Jakarta Sans"]}
+      },
+    },
+  }
+</script>
+<style>
+  body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #f2f9ea; background-image: radial-gradient(circle, rgba(0,106,43,0.07) 1px, transparent 1px); background-size: 32px 32px; }
+  h1,h2,h3,h4,.headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .glass-panel { background: rgba(255,255,255,0.62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .bg-gradient-primary { background: linear-gradient(135deg, #006a2b 0%, #86f898 100%); }
+  .activity-btn { cursor: pointer; transition: all 0.2s ease; }
+  .activity-btn.selected { background: #86f898 !important; border-color: #006a2b !important; transform: scale(1.04); box-shadow: 0 8px 24px rgba(0,106,43,0.2); }
+  .activity-btn.selected h3 { color: #005d25; }
+  .activity-btn.selected p { color: #00682a; }
+  .goal-label input[type=radio]:checked ~ span { color: #005d25; font-weight: 800; }
+  .goal-label:has(input:checked) { background: #e2ebda; border: 2px solid #86f898; }
+  .restriction-chip { cursor: pointer; user-select: none; transition: all 0.2s ease; }
+  .restriction-chip.active { background: #86f898 !important; color: #005d25 !important; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .result-num { font-size: 2.25rem; font-weight: 900; font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1; }
+  #resultsPanel { transition: opacity 0.5s ease, transform 0.5s ease; }
+  #resultsPanel.hidden-state { opacity: 0; pointer-events: none; }
+  .spinner { width: 40px; height: 40px; border: 4px solid rgba(0,106,43,0.2); border-top-color: #006a2b; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tip-box { background: linear-gradient(135deg, rgba(134,248,152,0.15) 0%, rgba(253,200,37,0.12) 100%); border-left: 3px solid #006a2b; }
+</style>
+</head>
+<body class="text-on-surface antialiased min-h-screen">
+
+<!-- Navigation -->
+<nav class="fixed top-0 w-full z-50 bg-[#f2f9ea]/80 backdrop-blur-xl shadow-[0px_4px_24px_rgba(42,49,39,0.06)]">
+  <div class="flex justify-between items-center w-full px-8 py-4 max-w-screen-2xl mx-auto">
+    <a href="index.html" class="text-2xl font-black text-green-900 tracking-tighter font-headline italic">NutriMind</a>
+    <div class="hidden md:flex gap-8 items-center font-headline text-sm font-semibold tracking-tight">
+      <a class="text-green-700/70 hover:text-green-900 transition-colors" href="index.html">Dashboard</a>
+      <a class="text-green-900 border-b-2 border-green-700 pb-1" href="#">Calculator</a>
+      <a class="text-green-700/70 hover:text-green-900 transition-colors" href="planner.html">Planner</a>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="planner.html" class="bg-gradient-primary text-on-primary px-6 py-2.5 rounded-full font-headline font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all">Plan Meal</a>
+    </div>
+  </div>
+</nav>
+
+<main class="pt-32 pb-20 px-6 max-w-screen-2xl mx-auto">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+    <!-- LEFT: Input Form -->
+    <div class="lg:col-span-7 space-y-12">
+      <header class="space-y-3">
+        <span class="text-primary font-headline text-sm font-bold uppercase tracking-widest block">NutriMind Calculator</span>
+        <h1 class="text-5xl md:text-6xl font-headline font-extrabold text-on-surface tracking-tight leading-[1.1]">Design Your <br/><span class="text-primary">Nutrition Blueprint</span></h1>
+        <p class="text-on-surface-variant text-lg max-w-xl">Enter your body metrics and fitness goal — we'll calculate your exact daily calorie and protein targets using the Mifflin-St Jeor equation.</p>
+      </header>
+
+      <form id="calcForm" class="space-y-10" onsubmit="return false;">
+
+        <!-- Personal Info -->
+        <section class="space-y-6">
+          <h2 class="text-2xl font-headline font-bold flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">person</span>
+            Personal Information
+          </h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="space-y-2">
+              <label class="text-xs font-headline font-bold text-on-surface-variant uppercase ml-2" for="inputAge">Age</label>
+              <div class="relative flex items-center">
+                <button type="button" onclick="this.nextElementSibling.stepDown(); this.nextElementSibling.dispatchEvent(new Event('change'))" class="absolute left-2 text-primary hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">remove</span></button>
+                <input id="inputAge" class="w-full bg-surface-container-lowest rounded-t-sm border-b-2 border-surface-dim focus:border-primary px-10 py-3 focus:ring-0 transition-colors font-semibold outline-none text-center" placeholder="25" type="number" min="10" max="100" inputmode="numeric" required/>
+                <button type="button" onclick="this.previousElementSibling.stepUp(); this.previousElementSibling.dispatchEvent(new Event('change'))" class="absolute right-2 text-primary hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">add</span></button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-headline font-bold text-on-surface-variant uppercase ml-2" for="inputGender">Gender</label>
+              <select id="inputGender" class="w-full bg-surface-container-lowest rounded-t-sm border-b-2 border-surface-dim focus:border-primary px-4 py-3 focus:ring-0 transition-colors font-semibold outline-none appearance-none">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-headline font-bold text-on-surface-variant uppercase ml-2" for="inputHeight">Height (cm)</label>
+              <div class="relative flex items-center">
+                <button type="button" onclick="this.nextElementSibling.stepDown(); this.nextElementSibling.dispatchEvent(new Event('change'))" class="absolute left-2 text-primary hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">remove</span></button>
+                <input id="inputHeight" class="w-full bg-surface-container-lowest rounded-t-sm border-b-2 border-surface-dim focus:border-primary px-10 py-3 focus:ring-0 transition-colors font-semibold outline-none text-center" placeholder="175" type="number" min="50" max="300" inputmode="numeric" required/>
+                <button type="button" onclick="this.previousElementSibling.stepUp(); this.previousElementSibling.dispatchEvent(new Event('change'))" class="absolute right-2 text-primary hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">add</span></button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-headline font-bold text-on-surface-variant uppercase ml-2" for="inputWeight">Weight (kg)</label>
+              <div class="relative flex items-center">
+                <button type="button" onclick="this.nextElementSibling.stepDown(); this.nextElementSibling.dispatchEvent(new Event('change'))" class="absolute left-2 text-primary hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">remove</span></button>
+                <input id="inputWeight" class="w-full bg-surface-container-lowest rounded-t-sm border-b-2 border-surface-dim focus:border-primary px-10 py-3 focus:ring-0 transition-colors font-semibold outline-none text-center" placeholder="70" type="number" min="20" max="500" inputmode="numeric" required/>
+                <button type="button" onclick="this.previousElementSibling.stepUp(); this.previousElementSibling.dispatchEvent(new Event('change'))" class="absolute right-2 text-primary hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">add</span></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Activity Level -->
+        <section class="space-y-6">
+          <h2 class="text-2xl font-headline font-bold flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">bolt</span>
+            Activity Level
+          </h2>
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-4" id="activityGrid">
+            <button class="activity-btn group p-5 rounded-lg bg-surface-container-lowest border-2 border-transparent text-left" data-value="sedentary" type="button">
+              <div class="text-primary mb-3"><span class="material-symbols-outlined text-3xl">airline_seat_recline_extra</span></div>
+              <h3 class="font-headline font-bold text-on-surface">Sedentary</h3>
+              <p class="text-xs text-on-surface-variant mt-1">Office job, little exercise.</p>
+            </button>
+            <button class="activity-btn selected group p-5 rounded-lg bg-surface-container-lowest border-2 border-transparent text-left" data-value="moderately_active" type="button">
+              <div class="text-primary mb-3"><span class="material-symbols-outlined text-3xl" style="font-variation-settings:'FILL' 1">directions_walk</span></div>
+              <h3 class="font-headline font-bold text-on-surface">Moderate</h3>
+              <p class="text-xs text-on-surface-variant mt-1">Exercise 3-5× a week.</p>
+            </button>
+            <button class="activity-btn group p-5 rounded-lg bg-surface-container-lowest border-2 border-transparent text-left" data-value="very_active" type="button">
+              <div class="text-primary mb-3"><span class="material-symbols-outlined text-3xl">fitness_center</span></div>
+              <h3 class="font-headline font-bold text-on-surface">Active</h3>
+              <p class="text-xs text-on-surface-variant mt-1">Daily intense training.</p>
+            </button>
+            <button class="activity-btn group p-5 rounded-lg bg-surface-container-lowest border-2 border-transparent text-left" data-value="extremely_active" type="button">
+              <div class="text-primary mb-3"><span class="material-symbols-outlined text-3xl">speed</span></div>
+              <h3 class="font-headline font-bold text-on-surface">Athlete</h3>
+              <p class="text-xs text-on-surface-variant mt-1">Physical job & elite sport.</p>
+            </button>
+          </div>
+          <input type="hidden" id="activityLevel" value="moderately_active"/>
+        </section>
+
+        <!-- Fitness Goal -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <section class="space-y-6">
+            <h2 class="text-2xl font-headline font-bold flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">target</span>
+              Fitness Goal
+            </h2>
+            <div class="space-y-3">
+              <label class="goal-label flex items-center gap-4 p-4 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container border-2 border-transparent transition-all">
+                <input class="w-5 h-5 text-primary focus:ring-primary border-outline-variant" name="goal" type="radio" value="weight_loss"/>
+                <div>
+                  <span class="font-headline font-semibold block">Weight Loss</span>
+                  <span class="text-xs text-on-surface-variant">20% caloric deficit</span>
+                </div>
+              </label>
+              <label class="goal-label flex items-center gap-4 p-4 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container border-2 border-transparent transition-all">
+                <input checked class="w-5 h-5 text-primary focus:ring-primary border-outline-variant" name="goal" type="radio" value="maintenance"/>
+                <div>
+                  <span class="font-headline font-semibold block">Maintenance</span>
+                  <span class="text-xs text-on-surface-variant">Eat at TDEE</span>
+                </div>
+              </label>
+              <label class="goal-label flex items-center gap-4 p-4 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container border-2 border-transparent transition-all">
+                <input class="w-5 h-5 text-primary focus:ring-primary border-outline-variant" name="goal" type="radio" value="muscle_gain"/>
+                <div>
+                  <span class="font-headline font-semibold block">Muscle Gain</span>
+                  <span class="text-xs text-on-surface-variant">10% caloric surplus</span>
+                </div>
+              </label>
+            </div>
+          </section>
+          <section class="space-y-6">
+            <h2 class="text-2xl font-headline font-bold flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">restaurant_menu</span>
+              Dietary Tags
+            </h2>
+            <div class="flex flex-wrap gap-2">
+              <span class="restriction-chip px-4 py-2 rounded-full bg-surface-container-high text-on-surface font-headline font-semibold text-sm">Vegan</span>
+              <span class="restriction-chip px-4 py-2 rounded-full bg-surface-container-high text-on-surface font-headline font-semibold text-sm">Keto</span>
+              <span class="restriction-chip px-4 py-2 rounded-full bg-surface-container-high text-on-surface font-headline font-semibold text-sm">Gluten-Free</span>
+              <span class="restriction-chip px-4 py-2 rounded-full bg-surface-container-high text-on-surface font-headline font-semibold text-sm">Paleo</span>
+              <span class="restriction-chip px-4 py-2 rounded-full bg-surface-container-high text-on-surface font-headline font-semibold text-sm">Vegetarian</span>
+              <span class="restriction-chip px-4 py-2 rounded-full bg-surface-container-high text-on-surface font-headline font-semibold text-sm">Pescatarian</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Submit -->
+        <button id="calcBtn" class="w-full bg-gradient-primary text-on-primary py-5 rounded-full font-headline font-extrabold text-xl shadow-[0px_20px_40px_rgba(0,106,43,0.15)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-3" type="submit">
+          <span class="material-symbols-outlined text-2xl">calculate</span>
+          Calculate My Blueprint
+        </button>
+        <div id="calcError" class="text-red-600 text-sm text-center font-semibold hidden"></div>
+      </form>
+    </div>
+
+    <!-- RIGHT: Results Panel -->
+    <div class="lg:col-span-5 sticky top-32">
+      <!-- Loading state -->
+      <div id="loadingPanel" class="hidden glass-panel rounded-xl p-10 flex flex-col items-center justify-center gap-4 text-center" style="min-height:320px;">
+        <div class="spinner mx-auto"></div>
+        <p class="font-headline font-bold text-primary mt-4">Calculating your blueprint…</p>
+      </div>
+
+      <!-- Empty placeholder -->
+      <div id="emptyPanel" class="glass-panel rounded-xl p-10 border border-white/40 shadow-[0px_20px_40px_rgba(42,49,39,0.06)] flex flex-col items-center justify-center gap-6 text-center" style="min-height:420px;">
+        <div class="w-24 h-24 rounded-full bg-primary-container/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-5xl text-primary">calculate</span>
+        </div>
+        <div>
+          <h3 class="text-xl font-headline font-bold text-on-surface mb-2">Your Results Appear Here</h3>
+          <p class="text-on-surface-variant text-sm max-w-xs mx-auto">Fill in your metrics on the left and click "Calculate My Blueprint" to see your personalised daily targets.</p>
+        </div>
+      </div>
+
+      <!-- Results Panel (hidden until calculated) -->
+      <div id="resultsPanel" class="glass-panel rounded-xl p-8 border border-white/40 shadow-[0px_20px_40px_rgba(42,49,39,0.06)] overflow-hidden relative hidden">
+        <!-- Botanical accent -->
+        <div class="absolute -top-10 -right-10 opacity-10 pointer-events-none">
+          <span class="material-symbols-outlined text-[12rem] text-primary rotate-45">eco</span>
+        </div>
+
+        <div class="relative z-10 space-y-8">
+          <header class="text-center space-y-1">
+            <span class="text-primary font-headline text-xs font-bold uppercase tracking-widest">Analysis Complete</span>
+            <h2 class="text-3xl font-headline font-extrabold text-on-surface tracking-tight">Your Nutrition Blueprint</h2>
+          </header>
+
+          <!-- Main 4 numbers -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-surface-container-lowest p-6 rounded-lg text-center space-y-1 shadow-sm">
+              <span class="text-on-surface-variant font-headline text-xs font-bold uppercase tracking-widest">Daily Calories</span>
+              <div class="result-num text-primary" id="rCals">—</div>
+              <span class="text-[10px] text-on-surface-variant" id="rCalsLabel">TDEE Maintenance</span>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-lg text-center space-y-1 shadow-sm">
+              <span class="text-on-surface-variant font-headline text-xs font-bold uppercase tracking-widest">Protein Goal</span>
+              <div class="result-num text-secondary" id="rProtein">—</div>
+              <span class="text-[10px] text-on-surface-variant" id="rProteinLabel">per day</span>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-lg text-center space-y-1 shadow-sm">
+              <span class="text-on-surface-variant font-headline text-xs font-bold uppercase tracking-widest">Carbohydrates</span>
+              <div class="result-num text-on-surface" id="rCarbs">—</div>
+              <span class="text-[10px] text-on-surface-variant">Energy Source</span>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-lg text-center space-y-1 shadow-sm">
+              <span class="text-on-surface-variant font-headline text-xs font-bold uppercase tracking-widest">Healthy Fats</span>
+              <div class="result-num text-tertiary" id="rFats">—</div>
+              <span class="text-[10px] text-on-surface-variant">Hormonal Balance</span>
+            </div>
+          </div>
+
+          <!-- Metabolic Velocity -->
+          <div class="bg-surface-container-highest/40 p-6 rounded-lg space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-headline font-bold text-on-surface">Metabolic Velocity</h3>
+              <span class="material-symbols-outlined text-primary">insights</span>
+            </div>
+            <div class="space-y-3">
+              <div class="flex justify-between text-sm">
+                <span class="text-on-surface-variant">BMR (Basal Metabolic Rate)</span>
+                <span class="font-bold" id="rBMR">—</span>
+              </div>
+              <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                <div class="h-full bg-primary transition-all duration-700" id="rBMRBar" style="width:0%"></div>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-on-surface-variant">Activity Expenditure</span>
+                <span class="font-bold" id="rActivity">—</span>
+              </div>
+              <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                <div class="h-full bg-secondary transition-all duration-700" id="rActivityBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bulk/Cut tip box — THE KEY FEATURE -->
+          <div class="tip-box rounded-lg p-5 space-y-2">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="material-symbols-outlined text-primary text-lg">tips_and_updates</span>
+              <span class="font-headline font-bold text-sm text-primary uppercase tracking-wide">Goal Adjustment Tips</span>
+            </div>
+            <p class="text-sm text-on-surface font-semibold">Your maintenance is <span id="tipTDEE" class="text-primary font-black">—</span> kcal/day.</p>
+            <div class="flex flex-col gap-1.5 mt-2">
+              <div class="flex items-center gap-2 text-sm">
+                <span class="material-symbols-outlined text-[18px] text-emerald-600">trending_up</span>
+                <span class="text-on-surface"><strong>Bulking (muscle gain):</strong> Eat <span class="text-emerald-700 font-bold">200–500 kcal more</span> per day (<span id="tipBulkLow" class="font-bold">—</span>–<span id="tipBulkHigh" class="font-bold">—</span> kcal)</span>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <span class="material-symbols-outlined text-[18px] text-amber-600">trending_down</span>
+                <span class="text-on-surface"><strong>Cutting (weight loss):</strong> Eat <span class="text-amber-700 font-bold">200–300 kcal less</span> per day (<span id="tipCutLow" class="font-bold">—</span>–<span id="tipCutHigh" class="font-bold">—</span> kcal)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA buttons -->
+          <div class="space-y-3">
+            <a id="applyGoalsBtn" href="index.html" class="w-full bg-on-surface text-surface py-4 rounded-full font-headline font-bold text-sm flex items-center justify-center gap-3 group hover:opacity-90 transition-all">
+              Apply to Dashboard
+              <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </a>
+            <a href="planner.html" id="plannerBtn" class="w-full border-2 border-outline-variant/20 py-4 rounded-full font-headline font-bold text-sm text-on-surface hover:bg-surface transition-colors flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-primary">restaurant</span>
+              Generate Meal Plan With These Goals
+            </a>
+          </div>
+
+          <!-- Food image -->
+          <div class="rounded-lg overflow-hidden h-40 relative group">
+            <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNGWlSuoKuurxVwusvs7zFZTK-_0vPezSZaAq3417O6ldhoiv1ntd8E7QvrlR2FRBl26dohE0ru-2Uy1sVuT0tVQjlM4EUl2udD_n02xlakNjwmMA_vYI1RVCVfwumNnYkeHcjaZAeCDFpcip1SmfKlEXZWuZW5EnAvoYEYTAUycQcCMLgSLP5nQkO_4YYRacHaI8UfW-eQkL_V3IjFvZhZGPI26-ezroYcZ2w3JJhJgRNtu0OrqBYxNdyXcpfBNByknwuIaYhZxM" alt="Vibrant healthy salad bowl"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 to-transparent flex items-end p-4">
+              <p class="text-surface font-headline font-bold text-sm italic">"Fuel is the foundation of every masterpiece."</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="w-full rounded-t-[3rem] mt-20 bg-[#ebf3e3] text-green-800">
+  <div class="flex flex-col md:flex-row justify-between items-center w-full px-12 py-12 gap-8 max-w-screen-2xl mx-auto">
+    <div class="text-lg font-bold text-green-900 font-headline italic">NutriMind</div>
+    <div class="flex flex-wrap justify-center gap-8 font-label text-xs uppercase tracking-widest">
+      <a class="text-green-700/60 hover:text-green-900 transition-all" href="index.html">Dashboard</a>
+      <a class="text-green-700/60 hover:text-green-900 transition-all" href="planner.html">Planner</a>
+      <a class="text-green-700/60 hover:text-green-900 transition-all" href="#">Privacy Policy</a>
+    </div>
+    <p class="font-label text-[10px] uppercase tracking-[0.2em] text-green-700/60">© 2026 NutriMind. Cultivating wellness through AI.</p>
+  </div>
+</footer>
+
+<script>
+  const API_BASE = 'http://127.0.0.1:8000';
+
+  // ──── Activity button selection ────
+  document.querySelectorAll('.activity-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('activityLevel').value = btn.dataset.value;
+    });
+  });
+
+  // ──── Restriction chip toggle ────
+  document.querySelectorAll('.restriction-chip').forEach(chip => {
+    chip.addEventListener('click', () => chip.classList.toggle('active'));
+  });
+
+  // ──── Form submission ────
+  document.getElementById('calcBtn').addEventListener('click', async () => {
+    const age = parseInt(document.getElementById('inputAge').value);
+    const gender = document.getElementById('inputGender').value;
+    const height = parseFloat(document.getElementById('inputHeight').value);
+    const weight = parseFloat(document.getElementById('inputWeight').value);
+    const activity = document.getElementById('activityLevel').value;
+    const goalEl = document.querySelector('input[name="goal"]:checked');
+    const goal = goalEl ? goalEl.value : 'maintenance';
+
+    const errEl = document.getElementById('calcError');
+    errEl.classList.add('hidden');
+
+    if (!age || !height || !weight || age < 10 || height < 50 || weight < 20) {
+      errEl.textContent = 'Please fill in all fields with valid values.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    // Show loading
+    document.getElementById('emptyPanel').classList.add('hidden');
+    document.getElementById('resultsPanel').classList.add('hidden');
+    document.getElementById('loadingPanel').classList.remove('hidden');
+
+    try {
+      const resp = await fetch(`${API_BASE}/api/calculator/requirements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          age, gender, height_cm: height, weight_kg: weight,
+          activity_level: activity, fitness_goal: goal
+        })
+      });
+
+      if (!resp.ok) throw new Error(`Server error ${resp.status}`);
+      const data = await resp.json();
+      renderResults(data);
+
+    } catch (err) {
+      // Fallback: calculate locally if backend is down
+      const data = localCalculate(age, gender, height, weight, activity, goal);
+      renderResults(data);
+    }
+  });
+
+  function renderResults(data) {
+    document.getElementById('loadingPanel').classList.add('hidden');
+    document.getElementById('resultsPanel').classList.remove('hidden');
+
+    const tdee = Math.round(data.tdee);
+    const cals = Math.round(data.recommended_calories);
+    const prot = Math.round(data.protein_grams);
+    const carbs = Math.round(data.carbs_grams);
+    const fat = Math.round(data.fat_grams);
+    const bmr = Math.round(data.bmr);
+    const activity = Math.round(data.activity_expenditure || (tdee - bmr));
+
+    document.getElementById('rCals').textContent = cals.toLocaleString();
+    document.getElementById('rProtein').textContent = prot + 'g';
+    document.getElementById('rCarbs').textContent = carbs + 'g';
+    document.getElementById('rFats').textContent = fat + 'g';
+    document.getElementById('rBMR').textContent = bmr.toLocaleString() + ' kcal';
+    document.getElementById('rActivity').textContent = activity.toLocaleString() + ' kcal';
+
+    // Goal label
+    const goalLabels = { weight_loss: 'Weight Loss (−20%)', maintenance: 'TDEE Maintenance', muscle_gain: 'Muscle Gain (+10%)' };
+    document.getElementById('rCalsLabel').textContent = goalLabels[data.fitness_goal] || 'Target';
+    document.getElementById('rProteinLabel').textContent = data.fitness_goal === 'muscle_gain' ? 'Building Phase' : 'Daily Target';
+
+    // Progress bars
+    const bmrPct = Math.min((bmr / tdee) * 100, 100);
+    const actPct = Math.min((activity / tdee) * 100, 100);
+    setTimeout(() => {
+      document.getElementById('rBMRBar').style.width = bmrPct + '%';
+      document.getElementById('rActivityBar').style.width = actPct + '%';
+    }, 100);
+
+    // Tip box — always uses maintenance (TDEE)
+    document.getElementById('tipTDEE').textContent = tdee.toLocaleString();
+    document.getElementById('tipBulkLow').textContent = (tdee + 200).toLocaleString();
+    document.getElementById('tipBulkHigh').textContent = (tdee + 500).toLocaleString();
+    document.getElementById('tipCutHigh').textContent = (tdee - 200).toLocaleString();
+    document.getElementById('tipCutLow').textContent = (tdee - 300).toLocaleString();
+
+    // "Apply to Dashboard" — pass goals via URL params to index page
+    const params = new URLSearchParams({ cal: cals, prot });
+    document.getElementById('applyGoalsBtn').href = `index.html?cal=${cals}&prot=${prot}`;
+
+    // Scroll results into view on mobile
+    if (window.innerWidth < 1024) {
+      document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // ──── Local fallback calculator (Mifflin-St Jeor) ────
+  function localCalculate(age, gender, height, weight, activity, goal) {
+    const base = (10 * weight) + (6.25 * height) - (5 * age);
+    const bmr = gender === 'female' ? base - 161 : base + 5;
+    const mults = { sedentary: 1.2, lightly_active: 1.375, moderately_active: 1.55, very_active: 1.725, extremely_active: 1.9 };
+    const tdee = bmr * (mults[activity] || 1.55);
+    let cals = tdee, protPerKg = 1.6;
+    if (goal === 'weight_loss') { cals = tdee * 0.80; protPerKg = 2.0; }
+    else if (goal === 'muscle_gain') { cals = tdee * 1.10; protPerKg = 2.2; }
+    const prot = weight * protPerKg;
+    const rem = cals - prot * 4;
+    return {
+      bmr, tdee, recommended_calories: cals, protein_grams: prot,
+      carbs_grams: Math.max(rem * 0.55 / 4, 50), fat_grams: Math.max(rem * 0.45 / 9, 20),
+      activity_expenditure: tdee - bmr, fitness_goal: goal
+    };
+  }
+
+  // ──── Auto-apply goals from URL params on index page ────
+  // (handled on index.html via URL param check)
+</script>
+</body>
+</html>
