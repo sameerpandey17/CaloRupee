@@ -45,23 +45,30 @@ async def get_current_user(
         return AuthenticatedUser(user_id="dev-user", email="dev@local.com")
 
     try:
-        # Check token header to provide better debug info if it fails
+        # Check token header
         unverified_header = jwt.get_unverified_header(token)
-        token_alg = unverified_header.get("alg")
-        
-        allowed_algs = ["HS256", "HS384", "HS512"]
-        if token_alg not in allowed_algs:
-            raise HTTPException(
-                status_code=401, 
-                detail=f"Unsupported algorithm: Token uses {token_alg}, but backend only allows HS256/384/512."
+        token_alg = unverified_header.get("alg", "HS256")
+
+        if token_alg.startswith("HS"):
+            payload = jwt.decode(
+                token,
+                jwt_secret,
+                algorithms=[token_alg],
+                options={"verify_aud": False},
+            )
+        else:
+            # For ES256 or RS256, use the public key from the JWKS endpoint
+            supabase_url = os.environ.get("SUPABASE_URL", "https://wiavhbzbqqngofakwsay.supabase.co").rstrip("/")
+            jwks_url = f"{supabase_url}/auth/v1/.well-known/jwks.json"
+            jwks_client = jwt.PyJWKClient(jwks_url)
+            signing_key = jwks_client.get_signing_key_from_jwt(token)
+            payload = jwt.decode(
+                token,
+                signing_key.key,
+                algorithms=[token_alg],
+                options={"verify_aud": False},
             )
 
-        payload = jwt.decode(
-            token,
-            jwt_secret,
-            algorithms=[token_alg],
-            options={"verify_aud": False},
-        )
         user_id = payload.get("sub")
         email = payload.get("email", "")
 
@@ -75,7 +82,12 @@ async def get_current_user(
     except jwt.InvalidAlgorithmError:
         raise HTTPException(
             status_code=401, 
-            detail=f"Security mismatch: Token uses {token_alg}, but backend only allows HS256/384/512. Check your JWT Secret."
+            detail=f"Security mismatch: Token uses {token_alg}, but backend rejected it."
+        )
+    except jwt.PyJWKClientError as e:
+        raise HTTPException(
+            status_code=401,
+            detail=f"Could not verify asymmetric token signature (JWKS failure): {str(e)}",
         )
     except (jwt.InvalidTokenError, ValueError) as e:
         raise HTTPException(
