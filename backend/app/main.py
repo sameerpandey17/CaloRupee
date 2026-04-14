@@ -86,8 +86,11 @@ app.include_router(calculator_router)
 @app.on_event("startup")
 async def startup_event():
     """Initialize database on startup"""
-    init_db()
-    print("✓ Database initialized")
+    try:
+        init_db()
+        print("✓ Database initialized")
+    except Exception as e:
+        print(f"⚠️ Database init failed (check DATABASE_URL): {e}")
     print(f"✓ Debug mode: {settings.debug}")
     print(f"✓ Allowed origins: {ALLOWED_ORIGINS if not settings.debug else ['*']}")
 
