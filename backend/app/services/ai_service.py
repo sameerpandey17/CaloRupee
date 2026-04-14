@@ -27,6 +27,7 @@ def _get_gemini_client():
 # ──────────────────────────────────────────────────────────────────────────────
 BUDGET_SYSTEM_PROMPT = """Indian nutritionist. Output JSON ONLY.
 RULES: 4 meals (20/15/40/25% cal). Spend 95-100% budget. Calories/Protein ±5%.
+If calories and protein goals are met and >20% budget remains, upgrade to better tasting/premium ingredients.
 PRIORITIES: 1) Within Budget > 2) Closest Calories > 3) Protein > 4) Fats/Carbs.
 PRICES(₹/100g): Rice/Wheat 25, Dals 25, Egg ₹5ea, Chicken 22, Paneer 38, Oil ₹5/10ml, Veggies 3, Milk 10, Banana ₹4ea.
 JSON:{"user_ingredients_used":[{"item":"","qty":0}],"meal_plan":[{"name":"","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"","qty":0,"unit":"","price":0,"kcal":0,"p":0}],"instructions":"","kcal":0,"p":0,"cost":0,"prep":0}],"summary":{"kcal":0,"p":0,"cost":0}}"""
