@@ -11,5 +11,5 @@ const CONFIG = {
   // Auto-switches between local dev and Railway production
   API_URL: (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
     ? "http://127.0.0.1:8000/api"
-    : "https://nutrimind-api.up.railway.app/api",
+    : "https://nutrimind-production-467f.up.railway.app/api",
 };
