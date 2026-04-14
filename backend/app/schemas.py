@@ -1,7 +1,7 @@
 """
 Pydantic Schemas for Request/Response Validation
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional, Dict
 from datetime import datetime, date
 
@@ -12,23 +12,41 @@ DEFAULT_INGREDIENTS = ["onion", "tomato", "potato", "garlic", "rice", "wheat flo
 
 class NutritionGoals(BaseModel):
     """Nutrition goals schema"""
-    calories: int = Field(..., ge=1000, le=4000, description="Target daily calories")
+    calories: int = Field(..., ge=800, le=5000, description="Target daily calories")
     protein: int = Field(..., ge=20, le=300, description="Target protein in grams")
-    carbs: int = Field(..., ge=50, le=500, description="Target carbs in grams")
-    fat: Optional[int] = Field(default=None, description="Target fat in grams")
-    fiber: Optional[int] = Field(default=None, description="Target fiber in grams")
+    carbs: int = Field(..., ge=50, le=800, description="Target carbs in grams")
+    fat: Optional[int] = Field(default=None, ge=0, le=300, description="Target fat in grams")
+    fiber: Optional[int] = Field(default=None, ge=0, le=100, description="Target fiber in grams")
     omega3: Optional[int] = Field(default=None, ge=0, le=10, description="Target omega-3 in grams")
 
 
 class MealPlanRequest(BaseModel):
     """User input for meal plan generation"""
     ingredients: List[str] = Field(default=DEFAULT_INGREDIENTS, description="Available ingredients")
-    location: str = Field(..., description="User location for pricing")
-    budget: Optional[float] = Field(default=None, description="Daily budget in rupees")
+    location: str = Field(..., min_length=2, max_length=100, description="User location for pricing")
+    budget: Optional[float] = Field(default=None, ge=50, le=10000, description="Daily budget in rupees (₹50–₹10,000)")
     nutrition_goals: NutritionGoals = Field(..., description="Nutrition targets")
     dietary_preference: str = Field(..., pattern="^(veg|non-veg|vegan)$", description="Vegetarian, vegan, or non-veg")
     plan_date: Optional[date] = Field(default_factory=date.today, description="Date for the meal plan")
     will_buy_new: bool = Field(default=False, description="User willing to buy new items")
+
+    @field_validator("ingredients")
+    @classmethod
+    def validate_ingredients(cls, v: List[str]) -> List[str]:
+        if len(v) > 50:
+            raise ValueError("Maximum 50 ingredients allowed")
+        return [item[:100].strip() for item in v if item.strip()]
+
+    @field_validator("location")
+    @classmethod
+    def validate_location(cls, v: str) -> str:
+        # Strip any HTML/script injection attempts
+        import re
+        cleaned = re.sub(r"[<>\"';&]", "", v).strip()
+        if not cleaned:
+            raise ValueError("Location cannot be empty")
+        return cleaned
+
 
 
 class MealDetails(BaseModel):

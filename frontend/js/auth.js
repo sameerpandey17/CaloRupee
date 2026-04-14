@@ -56,7 +56,7 @@ async function resetPassword(email) {
 /** Sign out and redirect to login */
 async function signOut() {
   await getSupabase().auth.signOut();
-  window.location.href = 'login.html';
+  window.location.href = '/login';
 }
 
 // ─── Auth Guard ──────────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ async function signOut() {
 async function requireAuth() {
   const user = await getUser();
   if (!user) {
-    window.location.href = 'login.html';
+    window.location.href = '/login';
     return null;
   }
   return user;
@@ -104,8 +104,8 @@ async function injectNavUser() {
 getSupabase().auth.onAuthStateChange((event, session) => {
   if (event === 'SIGNED_OUT') {
     // Only redirect if not already on login page
-    if (!window.location.pathname.endsWith('login.html')) {
-      window.location.href = 'login.html';
+    if (!window.location.pathname.endsWith('login.html') && window.location.pathname !== '/login') {
+      window.location.href = '/login';
     }
   }
 });

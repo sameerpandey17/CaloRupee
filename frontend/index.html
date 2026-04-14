@@ -7,6 +7,12 @@
   <title>NutriMind - Your Personal Nutrition Sanctuary</title>
   <meta name="description"
     content="NutriMind: AI-powered meal planning with real-time nutrition tracking. Set your goals, track your meals, and cultivate a healthier lifestyle." />
+  <!-- Supabase JS v2 — must load before auth.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <!-- App config + auth -->
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700&amp;family=Be+Vietnam+Pro:wght@300;400;500;600&amp;display=swap"
     rel="stylesheet" />
@@ -190,6 +196,8 @@
         <a href="planner.html"
           class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2 rounded-full font-bold hover:scale-105 duration-150 ease-in-out shadow-lg">Plan
           Meal</a>
+        <!-- Profile / logout slot — populated by auth.js:injectNavUser() -->
+        <div id="nav-user-slot" class="flex items-center"></div>
       </div>
     </div>
   </header>
@@ -728,6 +736,23 @@
     // Init
     loadState();
     applyUrlParams();
+  </script>
+
+  <!-- Auth guard + profile injection -->
+  <script>
+    (async () => {
+      // Redirect to login if not authenticated
+      const user = await requireAuth();
+      if (!user) return; // requireAuth already redirected
+
+      // Inject avatar + sign-out button into navbar
+      await injectNavUser();
+
+      // Greet user in hero section
+      const name = user.user_metadata?.display_name || user.email?.split('@')[0] || 'there';
+      const greetEl = document.querySelector('#hero-container span');
+      if (greetEl) greetEl.textContent = `Welcome back, ${name} 🌱`;
+    })();
   </script>
 </body>
 

@@ -1,10 +1,40 @@
 // MealMind Frontend Application - Complete Version
-// Handles meal plan generation with Gemini AI integration
+// Handles meal plan generation with Groq / Gemini AI integration
 
-const API_BASE_URL = "http://127.0.0.1:8000/api";
+// Use CONFIG.API_URL (from config.js) when available; fall back to localhost for direct file opens
+const API_BASE_URL = (typeof CONFIG !== "undefined" && CONFIG.API_URL)
+    ? CONFIG.API_URL
+    : "http://127.0.0.1:8000/api";
 
 let currentMealPlan = null;
 let allDefaults = {};
+
+/**
+ * getAuthHeaders — reads the Supabase session from localStorage and
+ * returns headers with the JWT Bearer token so the backend accepts the request.
+ */
+async function getAuthHeaders() {
+    try {
+        // Use the Supabase client to get the current session token reliably
+        if (typeof CONFIG !== 'undefined' && CONFIG.SUPABASE_URL) {
+            const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+            const { data: { session } } = await sb.auth.getSession();
+            if (session?.access_token) {
+                return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` };
+            }
+        }
+        // Fallback: scan localStorage for Supabase session keys
+        const keys = Object.keys(localStorage).filter(k => k.startsWith('sb-') && k.endsWith('-auth-token'));
+        if (keys.length > 0) {
+            const session = JSON.parse(localStorage.getItem(keys[0]));
+            const token = session?.access_token;
+            if (token) return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+        }
+    } catch (e) {
+        console.warn('Could not read Supabase session:', e);
+    }
+    return { 'Content-Type': 'application/json' };
+}
 
 // Initialize
 document.addEventListener("DOMContentLoaded", async () => {
@@ -111,15 +141,14 @@ async function handleFormSubmit(e) {
     showLoading(true);
 
     try {
+        const headers = await getAuthHeaders();
         const response = await fetch(`${API_BASE_URL}/generate-meal-plan`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
+            headers,
             body: JSON.stringify({
                 ingredients,
                 location,
-                budget, // Added budget to payload!
+                budget,
                 nutrition_goals: {
                     calories,
                     protein,
@@ -163,7 +192,7 @@ function displayMealPlan(mealPlan) {
     }
 
     const cardContainer = document.getElementById("mealsCardContainer");
-    if(cardContainer) cardContainer.innerHTML = "";
+    if (cardContainer) cardContainer.innerHTML = "";
 
     const mealsArray = mealPlan.meals || mealPlan.meal_plan || [];
     mealsArray.forEach((meal, index) => {
@@ -211,12 +240,14 @@ function displayMealPlan(mealPlan) {
                 <!-- Add to Dashboard button -->
                 <div class="mt-4 flex flex-wrap justify-center xl:justify-start gap-2">
                     <button
+                        type="button"
                         onclick="addMealToDashboard(${mealId}, '${(meal.name || 'Meal').replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${meal.nutrition?.calories || 0}, ${meal.nutrition?.protein || 0}, '${emoji}', this)"
                         class="add-to-dash-btn flex items-center gap-2 px-4 py-2 rounded-full bg-primary-container/40 text-primary font-bold text-xs hover:bg-primary hover:text-on-primary transition-all border border-primary/20 hover:scale-105">
                         <span class="material-symbols-outlined text-sm">add_circle</span>
                         Dashboard
                     </button>
                     <button
+                        type="button"
                         onclick="saveToMyMeals(${mealId}, '${(meal.name || 'Meal').replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${meal.nutrition?.calories || 0}, ${meal.nutrition?.protein || 0}, ${meal.nutrition?.carbs || 0}, ${meal.nutrition?.fat || 0}, '${emoji}', this)"
                         class="flex items-center gap-2 px-4 py-2 rounded-full bg-secondary-container/40 text-secondary font-bold text-xs hover:bg-secondary hover:text-on-secondary transition-all border border-secondary/20 hover:scale-105">
                         <span class="material-symbols-outlined text-sm">bookmark</span>
@@ -225,7 +256,7 @@ function displayMealPlan(mealPlan) {
                 </div>
             </div>
         `;
-        if(cardContainer) cardContainer.appendChild(card);
+        if (cardContainer) cardContainer.appendChild(card);
     });
 
 
@@ -266,11 +297,11 @@ async function handleAcceptPlan() {
         const emojis = { 'breakfast': '🌅', 'lunch': '🍽️', 'dinner': '🌙', 'snack': '🍿', 'beverage': '🥤' };
 
         const mealsArray = currentMealPlan.meals || currentMealPlan.meal_plan || [];
-        
+
         let newMealsAdded = 0;
         mealsArray.forEach((meal, index) => {
             const name = meal.name || 'Meal';
-            
+
             // Check for duplicates
             if (!state.meals.some(m => m.name === name)) {
                 const mealType = meal.meal_type || meal.type || 'meal';
@@ -298,7 +329,7 @@ async function handleAcceptPlan() {
 
         // Redirect user to dashboard
         setTimeout(() => {
-            window.location.href = "index.html#dashboard";
+            window.location.href = "/app#dashboard";
         }, 1000);
 
     } catch (error) {
@@ -309,7 +340,8 @@ async function handleAcceptPlan() {
 
 async function loadHistoryPlans() {
     try {
-        const response = await fetch(`${API_BASE_URL}/meal-plans/history`);
+        const headers = await getAuthHeaders();
+        const response = await fetch(`${API_BASE_URL}/meal-plans/history`, { headers });
         const plans = await response.json();
 
         const container = document.getElementById("historyContainer");
@@ -387,8 +419,10 @@ async function deleteHistoryPlan(planId) {
     }
 
     try {
+        const headers = await getAuthHeaders();
         const response = await fetch(`${API_BASE_URL}/meal-plans/${planId}`, {
-            method: "DELETE"
+            method: "DELETE",
+            headers,
         });
 
         if (response.ok) {
@@ -561,10 +595,10 @@ function detectLocation() {
                 // Using Nominatim (OpenStreetMap) for free reverse geocoding
                 const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10`);
                 const data = await res.json();
-                
+
                 // Try to find the city or fallback to town/village/state
                 const city = data.address.city || data.address.town || data.address.village || data.address.state_district || data.address.state || "India";
-                
+
                 locInput.value = city;
                 showNotification(`📍 Location detected: ${city}`, "success");
             } catch (e) {

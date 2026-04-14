@@ -1,30 +1,84 @@
 """
 NutriMind FastAPI Application
+Security: Rate limiting, CORS lockdown, security headers
 """
-from fastapi import FastAPI
+import os
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+from starlette.middleware.base import BaseHTTPMiddleware
 from .database import init_db
 from .api.routes import router as api_router
 from .api.calculator import router as calculator_router
 from .config import settings
 
-# Initialize FastAPI app
+# ── Rate Limiter ──────────────────────────────────────────────────────────────
+limiter = Limiter(key_func=get_remote_address, default_limits=["60/minute"])
+
+# ── Security Headers Middleware ────────────────────────────────────────────────
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+        if not settings.debug:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return response
+
+
+# ── Initialize FastAPI app ─────────────────────────────────────────────────────
 app = FastAPI(
     title=settings.app_name,
     description="AI-Powered Meal Planner & Nutrition Calculator API",
-    version=settings.app_version
+    version=settings.app_version,
+    # Hide docs in production
+    docs_url="/docs" if settings.debug else None,
+    redoc_url="/redoc" if settings.debug else None,
 )
 
-# Add CORS middleware for frontend access
+# ── Attach limiter to app state ────────────────────────────────────────────────
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# ── Security headers ───────────────────────────────────────────────────────────
+app.add_middleware(SecurityHeadersMiddleware)
+
+# ── CORS ───────────────────────────────────────────────────────────────────────
+# In dev: allow localhost. In prod: only your Vercel domain.
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500",
+    "http://127.0.0.1:3000",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "null",        # Browsers send this as Origin when opening file:// pages locally
+]
+
+# Add production Vercel URL from env var (set this in Railway)
+vercel_url = os.environ.get("VERCEL_URL")
+if vercel_url:
+    ALLOWED_ORIGINS.append(f"https://{vercel_url}")
+
+frontend_url = os.environ.get("FRONTEND_URL")
+if frontend_url:
+    ALLOWED_ORIGINS.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, specify exact origins
+    allow_origins=["*"] if settings.debug else ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
 )
 
-# Include API routes
+# ── Routes ─────────────────────────────────────────────────────────────────────
 app.include_router(api_router)
 app.include_router(calculator_router)
 
@@ -34,6 +88,8 @@ async def startup_event():
     """Initialize database on startup"""
     init_db()
     print("✓ Database initialized")
+    print(f"✓ Debug mode: {settings.debug}")
+    print(f"✓ Allowed origins: {ALLOWED_ORIGINS if not settings.debug else ['*']}")
 
 
 @app.get("/")
@@ -42,11 +98,10 @@ async def root():
     return {
         "message": f"Welcome to {settings.app_name}",
         "version": settings.app_version,
-        "docs": "/docs"
     }
 
 
 @app.get("/health")
 async def health_check():
-    """Health check endpoint"""
+    """Health check endpoint — used by Railway"""
     return {"status": "healthy", "app": settings.app_name}
