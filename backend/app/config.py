@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     # AI API Keys
     gemini_api_key: Optional[str] = None
     groq_api_key: Optional[str] = None
+    openrouter_api_key: Optional[str] = None
 
     # Supabase
     supabase_url: Optional[str] = None

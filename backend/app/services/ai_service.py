@@ -4,6 +4,7 @@ Budget-Optimization Master Prompt — India low-income nutrition focus
 """
 import json
 import re
+import httpx
 from google import genai
 from groq import Groq
 from typing import Dict, Any, List
@@ -24,16 +25,10 @@ def _get_gemini_client():
 # ──────────────────────────────────────────────────────────────────────────────
 # System Instruction (stays constant — burned into the model context)
 # ──────────────────────────────────────────────────────────────────────────────
-BUDGET_SYSTEM_PROMPT = """You are an Indian meal plan nutritionist. Output ONLY valid JSON, no markdown.
-
-RULES: 4 meals/day (breakfast 20%, snack 15%, lunch 40%, dinner 25% cal). Use exact grams/ml/count. Spend 95-100% of budget. Hit calorie & protein targets ±5%.
-
-PRICES(₹): Rice/Wheat 20-25/100g, Dals 20-25/100g, Egg ₹5ea, Chicken ₹22/100g, Paneer ₹38/100g, Oil ₹5/10ml, Ghee ₹6/10g, Onion/Potato ₹2/100g, Spinach ₹3/100g, Milk ₹10/100ml, Curd ₹8/100ml, Banana ₹4ea, PeanutButter ₹12/10g.
-
-USER INGREDIENTS: set price_rupees=0 for items user already has.
-
-JSON FORMAT:
-{"user_existing_ingredients_used":[{"item":"","quantity_used":0,"unit":"g"}],"meal_plan":[{"meal_name":"","meal_type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"","quantity":0,"unit":"g","price_rupees":0,"calories":0,"protein_g":0}],"instructions":"","estimated_calories":0,"estimated_protein":0,"estimated_cost":0,"prep_time_minutes":0}],"daily_summary":{"total_calories":0,"total_protein":0,"total_cost":0,"notes":""}}"""
+BUDGET_SYSTEM_PROMPT = """Indian nutritionist. Output JSON ONLY.
+RULES: 4 meals (20/15/40/25% cal). Spend 95-100% budget. Calories/Protein ±5%.
+PRICES(₹/100g): Rice/Wheat 25, Dals 25, Egg ₹5ea, Chicken 22, Paneer 38, Oil ₹5/10ml, Veggies 3, Milk 10, Banana ₹4ea.
+JSON:{"user_ingredients_used":[{"item":"","qty":0}],"meal_plan":[{"name":"","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"","qty":0,"unit":"","price":0,"kcal":0,"p":0}],"instructions":"","kcal":0,"p":0,"cost":0,"prep":0}],"summary":{"kcal":0,"p":0,"cost":0}}"""
 
 
 
@@ -47,21 +42,32 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
     """
     prompt = _build_user_prompt(request)
 
-    # 1. Try Groq (Llama-3.3-70b)
+    # 1. Try OpenRouter (Primary)
+    if settings.openrouter_api_key:
+        try:
+            print("🚀 Calling OpenRouter API...")
+            raw = await _call_openrouter_api(prompt)
+            meals = _parse_ai_response(raw, request)
+            if meals:
+                return _format_meal_plan(meals, request)
+        except Exception as e:
+            print(f"❌ OpenRouter error: {e}")
+
+    # 2. Try Groq (Fallback 1)
     if settings.groq_api_key:
         try:
-            print("🤖 Calling Groq API...")
+            print(" Calling Groq API...")
             raw = await _call_groq_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
                 return _format_meal_plan(meals, request)
         except Exception as e:
-            print(f"⚠️ Groq API error: {e}")
+            print(f" Groq API error: {e}")
 
-    # 2. Try Gemini (Fallback AI)
+    # 3. Try Gemini (Fallback 2)
     if settings.gemini_api_key:
         try:
-            print("🤖 Calling Gemini API (Fallback)...")
+            print("🤖 Calling Gemini API...")
             raw = await _call_gemini_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
@@ -88,30 +94,12 @@ def _build_user_prompt(request: MealPlanRequest) -> str:
     ingredients = request.ingredients
     can_buy = request.will_buy_new
 
-    # ── Diet rule ──────────────────────────────────────────────────────────────
-    if diet in ("non-veg", "nonveg", "non veg"):
-        diet_rule = "NON-VEG: Must include eggs/chicken in ≥2 meals."
-    elif diet == "vegan":
-        diet_rule = "VEGAN: No meat/eggs/dairy. Use dal, peanuts, rice, banana."
-    else:
-        diet_rule = "VEG: No meat/fish. Use dal, curd, milk, peanuts."
+    diet_rules = {"non-veg": "NON-VEG: egg/chicken required.", "vegan": "VEGAN: plants only.", "veg": "VEGETARIAN: dairy/dal ok."}
+    diet_rule = diet_rules.get(diet, diet_rules["veg"])
+    ingredient_rule = f"Use: {', '.join(ingredients) if ingredients else 'any'}."
+    if can_buy: ingredient_rule += f" OK to buy cheap items in {location}."
 
-    # ── Budget note ────────────────────────────────────────────────────────────
-    if budget <= 200:
-        budget_note = f"LOW BUDGET ₹{budget:.0f}: prioritize affordability, reduce calories only if unavoidable."
-    else:
-        budget_note = f"Spend ≥95% of ₹{budget:.0f}. Add paneer/chicken/ghee/nuts if under budget."
-
-    # ── Ingredient rule ────────────────────────────────────────────────────────
-    ing_list = ', '.join(ingredients) if ingredients else 'any'
-    if can_buy:
-        ingredient_rule = f"Can buy. Use on-hand first: {ing_list}. Supplement cheaply from {location}."
-    else:
-        ingredient_rule = f"Cannot buy. Use ONLY: {ing_list}."
-
-    return f"""Indian meal plan for 1 day. Diet: {diet_rule} Budget: {budget_note} Ingredients: {ingredient_rule}
-Calories: {request.nutrition_goals.calories} kcal | Protein: {request.nutrition_goals.protein}g | Max cost: ₹{max_budget:.0f}
-Output JSON only."""
+    return f"Plan: {diet_rule} Budget: ₹{budget}. {ingredient_rule} Target: {request.nutrition_goals.calories}kcal, {request.nutrition_goals.protein}g protein. JSON only."
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -178,6 +166,32 @@ async def _call_groq_api(prompt: str) -> str:
     return completion.choices[0].message.content
 
 
+async def _call_openrouter_api(prompt: str) -> str:
+    """Call OpenRouter API."""
+    url = "https://openrouter.ai/api/v1/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {settings.openrouter_api_key}",
+        "HTTP-Referer": "https://nutri-mind-pi.vercel.app",
+        "X-Title": "NutriMind",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "model": "google/gemini-2.0-flash-001",
+        "messages": [
+            {"role": "system", "content": BUDGET_SYSTEM_PROMPT},
+            {"role": "user", "content": prompt}
+        ],
+        "temperature": 0.3,
+        "max_tokens": 1800
+    }
+    
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(url, headers=headers, json=payload)
+        response.raise_for_status()
+        data = response.json()
+        return data["choices"][0]["message"]["content"]
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Response parser
 # ──────────────────────────────────────────────────────────────────────────────
@@ -203,55 +217,36 @@ def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
         meals = []
         for m in meal_plan_raw:
             ingredients_raw = m.get("ingredients", [])
-
-            # Convert ingredient objects → human-readable strings
-            # e.g.  "50g Moong dal — ₹18 (110 kcal, 12g protein)"
             ingredient_strings: List[str] = []
-            total_ing_cal = 0
-            total_ing_prot = 0.0
-            total_ing_cost = 0.0
-
+            
             for ing in ingredients_raw:
                 if isinstance(ing, dict):
-                    qty = ing.get("quantity", "")
+                    qty = ing.get("qty") or ing.get("quantity", "")
                     unit = ing.get("unit", "g")
                     item = ing.get("item", "?")
-                    price = ing.get("price_rupees", 0)
-                    cal = ing.get("calories", 0)
-                    prot = ing.get("protein_g", 0)
-
-                    label = f"{qty}{unit} {item} — ₹{price} ({cal} kcal, {prot}g protein)"
-                    ingredient_strings.append(label)
-                    total_ing_cal += cal
-                    total_ing_prot += prot
-                    total_ing_cost += price
+                    price = ing.get("price") or ing.get("price_rupees", 0)
+                    kcal = ing.get("kcal") or ing.get("calories", 0)
+                    p = ing.get("p") or ing.get("protein_g", 0)
+                    ingredient_strings.append(f"{qty}{unit} {item} — ₹{price} ({kcal}c, {p}p)")
                 else:
-                    # Fallback: plain string ingredient
                     ingredient_strings.append(str(ing))
 
-            # Use AI-provided totals; fall back to summed ingredient values
-            est_cal = m.get("estimated_calories") or int(total_ing_cal)
-            est_prot = m.get("estimated_protein") or round(total_ing_prot, 1)
-            est_cost = m.get("estimated_cost") or round(total_ing_cost, 2)
-
-            # Carbs/fat: rough macro split if not provided
-            carbs = int(est_cal * 0.50 / 4)
-            fat = int(est_cal * 0.20 / 9)
+            kcal = m.get("kcal") or m.get("estimated_calories", 0)
+            p = m.get("p") or m.get("estimated_protein", 0)
+            cost = m.get("cost") or m.get("estimated_cost", 0)
 
             meals.append({
-                "name": m.get("meal_name") or m.get("name", "Meal"),
-                "type": m.get("meal_type", "meal"),
+                "name": m.get("name") or m.get("meal_name", "Meal"),
+                "type": m.get("type") or m.get("meal_type", "meal"),
                 "ingredients": ingredient_strings,
                 "nutrition": {
-                    "calories": int(est_cal),
-                    "protein": int(est_prot),
-                    "carbs": carbs,
-                    "fat": fat,
-                    "fiber": 0,
-                    "omega3": 0,
+                    "calories": int(kcal),
+                    "protein": int(p),
+                    "carbs": int(kcal * 0.12), # Simplified fallback
+                    "fat": int(kcal * 0.03),
                 },
-                "estimated_cost": float(est_cost),
-                "preparation_time": m.get("prep_time_minutes", 20),
+                "estimated_cost": float(cost),
+                "preparation_time": m.get("prep") or m.get("prep_time_minutes", 20),
                 "description": m.get("instructions", ""),
             })
 

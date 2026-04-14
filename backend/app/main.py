@@ -58,24 +58,29 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "http://localhost:8080",
     "http://127.0.0.1:8080",
-    "null",        # Browsers send this as Origin when opening file:// pages locally
+    "https://nutri-mind-pi.vercel.app",
+    "https://nutrimind-production-467f.up.railway.app", # Allow self-reference
 ]
 
 # Add production Vercel URL from env var (set this in Railway)
 vercel_url = os.environ.get("VERCEL_URL")
 if vercel_url:
-    ALLOWED_ORIGINS.append(f"https://{vercel_url}")
+    # Handle both raw domain and https:// prefixed
+    clean_url = vercel_url if vercel_url.startswith("http") else f"https://{vercel_url}"
+    if clean_url not in ALLOWED_ORIGINS:
+        ALLOWED_ORIGINS.append(clean_url)
 
 frontend_url = os.environ.get("FRONTEND_URL")
 if frontend_url:
-    ALLOWED_ORIGINS.append(frontend_url)
+    if frontend_url not in ALLOWED_ORIGINS:
+        ALLOWED_ORIGINS.append(frontend_url)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if settings.debug else ALLOWED_ORIGINS,
+    allow_origins=ALLOWED_ORIGINS, # NEVER use ["*"] with allow_credentials=True
     allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # ── Routes ─────────────────────────────────────────────────────────────────────

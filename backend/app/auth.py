@@ -34,23 +34,26 @@ async def get_current_user(
         )
 
     token = credentials.credentials
-    jwt_secret = os.environ.get("SUPABASE_JWT_SECRET")
+    raw_secret = os.environ.get("SUPABASE_JWT_SECRET", "").strip()
+    
+    # Self-healing: remove any leading/trailing quotes user might have pasted
+    jwt_secret = raw_secret.strip('"').strip("'")
 
-    # Dev bypass: if JWT secret not set, allow dev-user through
     if not jwt_secret:
         import warnings
-        warnings.warn(
-            "SUPABASE_JWT_SECRET not set — skipping token verification (DEV mode). "
-            "Set this in Railway env vars for production."
-        )
+        warnings.warn("SUPABASE_JWT_SECRET empty — skipping verification (DEV).")
         return AuthenticatedUser(user_id="dev-user", email="dev@local.com")
 
     try:
+        # Check token header to provide better debug info if it fails
+        unverified_header = jwt.get_unverified_header(token)
+        token_alg = unverified_header.get("alg")
+
         payload = jwt.decode(
             token,
             jwt_secret,
-            algorithms=["HS256"],
-            options={"verify_aud": False},  # Supabase doesn't always set aud
+            algorithms=["HS256", "HS384", "HS512", "ES256"],
+            options={"verify_aud": False},
         )
         user_id = payload.get("sub")
         email = payload.get("email", "")
@@ -61,14 +64,16 @@ async def get_current_user(
         return AuthenticatedUser(user_id=user_id, email=email)
 
     except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Session expired. Please log in again.")
+    except jwt.InvalidAlgorithmError:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Session expired. Please log in again.",
+            status_code=401, 
+            detail=f"Security mismatch: Token uses {token_alg}, but backend only allows HS256/384/512. Check your JWT Secret."
         )
     except jwt.InvalidTokenError as e:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid credentials: {str(e)}",
+            status_code=401,
+            detail=f"Invalid credentials: {str(e)} (Hint: Check if your Railway JWT Secret matches Supabase Secret)",
         )
 
 
