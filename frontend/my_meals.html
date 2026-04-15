@@ -182,6 +182,55 @@
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
     }
+
+    /* ─── Add-Meal Panel ─── */
+    #addMealOverlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(42,49,39,0.4);
+      backdrop-filter: blur(8px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    #addMealOverlay.open { display: flex; }
+    #addMealPanel {
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 2rem 2rem 0 0;
+      padding: 2rem 2rem 2.5rem;
+      width: min(600px, 100vw);
+      box-shadow: 0 -20px 60px rgba(42,49,39,0.15);
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    #addMealOverlay.open #addMealPanel { transform: translateY(0); }
+    .panel-tab {
+      flex: 1; padding: 0.55rem 1rem; font-size: 0.8rem; font-weight: 700;
+      border-radius: 9999px; border: none; cursor: pointer;
+      background: transparent; color: #575e52; transition: all 0.25s;
+    }
+    .panel-tab.active { background: #006a2b; color: #cfffcf; box-shadow: 0 4px 14px rgba(0,106,43,0.25); }
+    .panel-input {
+      width: 100%; background: rgba(255,255,255,0.8);
+      border: 2px solid #d6e0cd; border-radius: 0.75rem;
+      padding: 0.65rem 0.9rem; font-family: inherit; font-size: 0.88rem;
+      color: #2a3127; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .panel-input:focus { border-color: #006a2b; box-shadow: 0 0 0 3px rgba(0,106,43,0.12); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* FAB */
+    #addMealFab {
+      position: fixed; bottom: 2rem; right: 1.5rem; z-index: 100;
+      background: linear-gradient(135deg,#006a2b,#78e98b);
+      color: #cfffcf; border: none; border-radius: 9999px;
+      padding: 0.85rem 1.5rem; font-size: 0.9rem; font-weight: 800;
+      display: flex; align-items: center; gap: 0.5rem;
+      box-shadow: 0 8px 28px rgba(0,106,43,0.35);
+      cursor: pointer; transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    #addMealFab:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 36px rgba(0,106,43,0.4); }
   </style>
 </head>
 
@@ -257,13 +306,120 @@
 
   </main>
 
-  <!-- ─── Footer (matches index.html) ─── -->
+  <!-- ─── Footer ─── -->
   <footer class="w-full mt-auto bg-white/30 backdrop-blur-xl border-t border-white/20 text-sm">
     <div class="flex flex-col md:flex-row justify-between items-center px-12 py-8 w-full max-w-screen-2xl mx-auto">
       <div class="text-xl font-black text-emerald-900 mb-4 md:mb-0 italic font-headline">NutriMind</div>
       <div class="text-emerald-900 opacity-60 font-medium">© 2026 NutriMind. Cultivate Your Health.</div>
     </div>
   </footer>
+
+  <!-- ─── FAB: Add Your Own Meal ─── -->
+  <button id="addMealFab" onclick="openAddMealPanel()" aria-label="Add your own meal">
+    <span class="material-symbols-outlined text-lg">add</span>
+    Add Your Meal
+  </button>
+
+  <!-- ─── Add Meal Slide-up Panel ─── -->
+  <div id="addMealOverlay" role="dialog" aria-modal="true" aria-label="Add meal">
+    <div id="addMealPanel">
+      <!-- Handle bar -->
+      <div class="w-12 h-1.5 bg-on-surface/10 rounded-full mx-auto mb-5"></div>
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-headline font-extrabold text-xl text-on-surface flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-xl">add_circle</span>
+          Add Your Own Meal
+        </h2>
+        <button onclick="closeAddMealPanel()" class="w-9 h-9 flex items-center justify-center rounded-full bg-surface-container hover:bg-surface-container-high transition-all">
+          <span class="material-symbols-outlined text-on-surface-variant text-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Mode tabs -->
+      <div class="flex bg-surface-container rounded-full p-1 mb-5">
+        <button id="tabManual" class="panel-tab active" onclick="switchPanelTab('manual')">✏️ Manual Entry</button>
+        <button id="tabAI" class="panel-tab" onclick="switchPanelTab('ai')">🤖 AI Lookup</button>
+      </div>
+
+      <!-- ── Manual Tab ── -->
+      <div id="panelManual">
+        <div class="mb-3">
+          <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Meal Name *</label>
+          <input id="mName" class="panel-input" type="text" placeholder="e.g. Paneer Butter Masala" maxlength="80" />
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+          <div>
+            <label class="text-[10px] font-black text-amber-600 uppercase tracking-widest mb-1 block">Calories</label>
+            <input id="mKcal" class="panel-input" type="number" min="0" max="9999" placeholder="kcal" />
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-primary uppercase tracking-widest mb-1 block">Protein</label>
+            <input id="mProt" class="panel-input" type="number" min="0" max="999" placeholder="g" />
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-cyan-600 uppercase tracking-widest mb-1 block">Carbs</label>
+            <input id="mCarbs" class="panel-input" type="number" min="0" max="999" placeholder="g" />
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-violet-600 uppercase tracking-widest mb-1 block">Fat</label>
+            <input id="mFat" class="panel-input" type="number" min="0" max="999" placeholder="g" />
+          </div>
+        </div>
+        <p id="manualErr" class="text-error text-xs font-bold mb-3 hidden">Please enter a meal name and at least calories.</p>
+        <button onclick="saveManualMeal()" class="w-full py-3 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-extrabold text-sm hover:scale-[1.02] hover:shadow-lg transition-all">
+          Save to My Meals
+        </button>
+      </div>
+
+      <!-- ── AI Tab ── -->
+      <div id="panelAI" class="hidden">
+        <div class="mb-3">
+          <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">What did you eat?</label>
+          <div class="flex gap-2">
+            <input id="aiQuery" class="panel-input flex-grow" type="text" placeholder="e.g. banana 1,  lays 40g,  dal chawal 1 plate" />
+            <button id="aiLookupBtn" onclick="doAiLookup()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-bold text-sm hover:scale-105 transition-all whitespace-nowrap shadow-md">
+              <span class="material-symbols-outlined text-base">auto_awesome</span>Look up
+            </button>
+          </div>
+        </div>
+
+        <!-- AI result preview -->
+        <div id="aiPreview" class="hidden glass-static rounded-2xl p-4 mb-3">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-2xl" id="aiEmoji">🍽️</span>
+            <div>
+              <p class="font-extrabold text-on-surface text-sm" id="aiName">Food name</p>
+              <p class="text-xs text-on-surface-variant" id="aiSource"></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <div class="macro-pill text-center">
+              <p class="text-[8px] font-black text-amber-600 uppercase tracking-widest mb-0.5">Cals</p>
+              <p class="font-black text-sm" id="aiKcal">—</p>
+            </div>
+            <div class="macro-pill text-center">
+              <p class="text-[8px] font-black text-primary uppercase tracking-widest mb-0.5">Prot</p>
+              <p class="font-black text-sm" id="aiProt">—</p>
+            </div>
+            <div class="macro-pill text-center">
+              <p class="text-[8px] font-black text-cyan-600 uppercase tracking-widest mb-0.5">Carb</p>
+              <p class="font-black text-sm" id="aiCarbs">—</p>
+            </div>
+            <div class="macro-pill text-center">
+              <p class="text-[8px] font-black text-violet-600 uppercase tracking-widest mb-0.5">Fat</p>
+              <p class="font-black text-sm" id="aiFat">—</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="aiErr" class="text-error text-xs font-bold mb-3 hidden">Could not look up nutrition. Try manual entry.</p>
+        <button id="aiSaveBtn" onclick="saveAiMeal()" class="w-full py-3 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-extrabold text-sm hover:scale-[1.02] hover:shadow-lg transition-all opacity-50 cursor-not-allowed" disabled>
+          Save to My Meals
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ─── Rename Modal ─── -->
   <div class="modal-overlay" id="renameModal">
@@ -546,6 +702,183 @@
       /* Remove skeleton loaders after short delay */
       setTimeout(()=>{ renderMyMeals(); }, 350);
     });
+
+    /* ===============================================================
+       ADD YOUR OWN MEAL PANEL
+    =============================================================== */
+    var panelMode = 'manual';
+    var aiLookupResult = null;
+
+    function openAddMealPanel() {
+      document.getElementById('addMealOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      ['mName','mKcal','mProt','mCarbs','mFat'].forEach(id => { document.getElementById(id).value = ''; });
+      ['manualErr','aiPreview','aiErr'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      aiLookupResult = null;
+      enableAiSave(false);
+      switchPanelTab('manual');
+    }
+    window.openAddMealPanel = openAddMealPanel;
+
+    function closeAddMealPanel() {
+      document.getElementById('addMealOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    window.closeAddMealPanel = closeAddMealPanel;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('addMealOverlay').addEventListener('click', function(e) {
+        if (e.target === document.getElementById('addMealOverlay')) closeAddMealPanel();
+      });
+      document.getElementById('aiQuery').addEventListener('keydown', function(e) { if (e.key === 'Enter') doAiLookup(); });
+      document.getElementById('mName').addEventListener('keydown', function(e) { if (e.key === 'Enter') document.getElementById('mKcal').focus(); });
+    });
+
+    function switchPanelTab(mode) {
+      panelMode = mode;
+      document.getElementById('tabManual').classList.toggle('active', mode === 'manual');
+      document.getElementById('tabAI').classList.toggle('active', mode === 'ai');
+      document.getElementById('panelManual').classList.toggle('hidden', mode !== 'manual');
+      document.getElementById('panelAI').classList.toggle('hidden', mode !== 'ai');
+    }
+    window.switchPanelTab = switchPanelTab;
+
+    function pickEmoji(q) {
+      var t = (q||'').toLowerCase();
+      var map = [
+        ['banana','\u{1F34C}'],['apple','\u{1F34E}'],['mango','\u{1F96D}'],['orange','\u{1F34A}'],['rice','\u{1F35A}'],
+        ['dal','\u{1FAD8}'],['lentil','\u{1FAD8}'],['roti','\u{1FAD3}'],['chapati','\u{1FAD3}'],['biryani','\u{1F35B}'],
+        ['chicken','\u{1F357}'],['egg','\u{1F373}'],['fish','\u{1F41F}'],['paneer','\u{1F9C0}'],['pizza','\u{1F355}'],
+        ['burger','\u{1F354}'],['sandwich','\u{1F96A}'],['soup','\u{1F35C}'],['salad','\u{1F957}'],['curry','\u{1F372}'],
+        ['milk','\u{1F95B}'],['curd','\u{1FAD9}'],['dahi','\u{1FAD9}'],['coffee','\u2615'],['tea','\u{1F375}'],
+        ['juice','\u{1F9C3}'],['chips','\u{1F954}'],['lays','\u{1F954}'],['cookie','\u{1F36A}'],['cake','\u{1F382}'],
+        ['bread','\u{1F35E}'],['wrap','\u{1F32F}'],['noodle','\u{1F35C}'],['pasta','\u{1F35D}'],['poha','\u{1F35A}'],
+        ['samosa','\u{1F95F}'],['peanut','\u{1F95C}'],['ghee','\u{1F9C8}'],['butter','\u{1F9C8}'],['khichdi','\u{1F35B}'],
+      ];
+      for (var i=0;i<map.length;i++) if (t.indexOf(map[i][0])!==-1) return map[i][1];
+      return '\u{1F37D}\uFE0F';
+    }
+
+    function saveManualMeal() {
+      var name = document.getElementById('mName').value.trim();
+      var kcal = parseInt(document.getElementById('mKcal').value) || 0;
+      var prot = parseInt(document.getElementById('mProt').value) || 0;
+      var carbs = parseInt(document.getElementById('mCarbs').value) || 0;
+      var fat  = parseInt(document.getElementById('mFat').value) || 0;
+      var errEl = document.getElementById('manualErr');
+      if (!name || kcal === 0) { errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden');
+      persistMeal({ name:name, kcal:kcal, protein:prot, carbs:carbs, fat:fat, emoji:pickEmoji(name) });
+    }
+    window.saveManualMeal = saveManualMeal;
+
+    async function doAiLookup() {
+      var query = document.getElementById('aiQuery').value.trim();
+      if (!query) return;
+      var errEl = document.getElementById('aiErr');
+      var previewEl = document.getElementById('aiPreview');
+      errEl.classList.add('hidden');
+      previewEl.classList.add('hidden');
+      enableAiSave(false);
+      aiLookupResult = null;
+      var btn = document.getElementById('aiLookupBtn');
+      btn.innerHTML = '<span class="material-symbols-outlined text-base" style="animation:spin .8s linear infinite;display:inline-block">sync</span> Looking...';
+      btn.disabled = true;
+      try {
+        var result = null;
+        // Tier 1: Backend AI
+        try {
+          var apiUrl = (typeof CONFIG !== 'undefined' && CONFIG.API_URL) ? CONFIG.API_URL : 'http://127.0.0.1:8000/api';
+          var r1 = await fetch(apiUrl + '/nutrition', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({food_query:query}) });
+          if (r1.ok) { var d = await r1.json(); result = { name:d.name||query, kcal:d.kcal||0, protein:d.protein||0, carbs:d.carbs||0, fat:d.fat||0, source:'\u{1F916} AI' }; }
+        } catch(e1) { console.warn('Backend AI unavailable', e1); }
+        // Tier 2: Open Food Facts
+        if (!result) {
+          try {
+            var st = encodeURIComponent(query.replace(/,.*$/,'').trim());
+            var r2 = await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+st+'&json=1&page_size=3&fields=product_name,nutriments,quantity');
+            var data = await r2.json();
+            var products = (data.products||[]).filter(function(p){return p.nutriments&&p.nutriments['energy-kcal_100g'];});
+            if (products.length > 0) {
+              var p = products[0]; var sg = 100;
+              var qm = query.match(/(\d+(?:\.\d+)?)\s*(?:g|ml|gm)/i);
+              var pm = query.match(/(\d+)\s*(?:packet|pack|piece|pcs|serving|bowl|cup|plate)/i);
+              if (qm) sg = parseFloat(qm[1]);
+              else if (pm && p.quantity) { var pg = parseFloat(p.quantity); if (!isNaN(pg)) sg = pg*parseInt(pm[1]); }
+              result = { name:p.product_name||query, kcal:Math.round((p.nutriments['energy-kcal_100g']/100)*sg), protein:Math.round((p.nutriments['proteins_100g']||0)/100*sg*10)/10, carbs:Math.round((p.nutriments['carbohydrates_100g']||0)/100*sg*10)/10, fat:Math.round((p.nutriments['fat_100g']||0)/100*sg*10)/10, source:'\u{1F4E6} Product DB' };
+            }
+          } catch(e2) { console.warn('OpenFoodFacts failed', e2); }
+        }
+        // Tier 3: Keyword estimate
+        if (!result) result = Object.assign({}, estimateMealNutrition(query), { source:'\u26A1 Estimate' });
+
+        aiLookupResult = result;
+        document.getElementById('aiName').textContent = result.name;
+        document.getElementById('aiSource').textContent = result.source;
+        document.getElementById('aiEmoji').textContent = pickEmoji(result.name || query);
+        document.getElementById('aiKcal').textContent = result.kcal + ' kcal';
+        document.getElementById('aiProt').textContent = result.protein + 'g';
+        document.getElementById('aiCarbs').textContent = result.carbs + 'g';
+        document.getElementById('aiFat').textContent = result.fat + 'g';
+        previewEl.classList.remove('hidden');
+        enableAiSave(true);
+      } catch(e) { errEl.classList.remove('hidden'); }
+      finally { btn.innerHTML = '<span class="material-symbols-outlined text-base">auto_awesome</span>Look up'; btn.disabled = false; }
+    }
+    window.doAiLookup = doAiLookup;
+
+    function enableAiSave(on) {
+      var btn = document.getElementById('aiSaveBtn');
+      btn.disabled = !on;
+      btn.classList.toggle('opacity-50', !on);
+      btn.classList.toggle('cursor-not-allowed', !on);
+    }
+
+    function saveAiMeal() {
+      if (!aiLookupResult) return;
+      var r = aiLookupResult;
+      persistMeal({ name:r.name, kcal:r.kcal, protein:r.protein||0, carbs:r.carbs||0, fat:r.fat||0, emoji:pickEmoji(r.name || document.getElementById('aiQuery').value) });
+    }
+    window.saveAiMeal = saveAiMeal;
+
+    function persistMeal(m) {
+      var meals = JSON.parse(localStorage.getItem(KEY) || '[]');
+      meals.push({ id:Date.now(), name:m.name, kcal:m.kcal, protein:m.protein||0, carbs:m.carbs||0, fat:m.fat||0, emoji:m.emoji||'\u{1F37D}\uFE0F', savedAt:Date.now() });
+      localStorage.setItem(KEY, JSON.stringify(meals));
+      closeAddMealPanel();
+      renderMyMeals();
+      showToast('\u2705 "' + m.name + '" saved to My Meals!');
+    }
+
+    function estimateMealNutrition(query) {
+      var q = query.toLowerCase();
+      var table = [
+        { k:['maggi','instant noodle'],   kcal:340, protein:7,  carbs:48, fat:11 },
+        { k:['dal','lentil'],             kcal:180, protein:12, carbs:28, fat:2  },
+        { k:['rice','chawal'],            kcal:210, protein:4,  carbs:46, fat:0  },
+        { k:['roti','chapati','paratha'], kcal:120, protein:3,  carbs:20, fat:3  },
+        { k:['chicken','murgi'],          kcal:280, protein:32, carbs:0,  fat:10 },
+        { k:['egg','anda'],               kcal:155, protein:13, carbs:1,  fat:11 },
+        { k:['paneer'],                   kcal:265, protein:18, carbs:3,  fat:20 },
+        { k:['banana','kela'],            kcal:89,  protein:1,  carbs:23, fat:0  },
+        { k:['apple'],                    kcal:52,  protein:0,  carbs:14, fat:0  },
+        { k:['milk','doodh'],             kcal:120, protein:6,  carbs:9,  fat:5  },
+        { k:['curd','yogurt','dahi'],     kcal:98,  protein:5,  carbs:12, fat:3  },
+        { k:['idli','dosa','sambhar'],    kcal:200, protein:6,  carbs:38, fat:3  },
+        { k:['sandwich','burger'],        kcal:320, protein:14, carbs:40, fat:10 },
+        { k:['chips','lays','crisps'],    kcal:212, protein:2,  carbs:23, fat:12 },
+        { k:['biscuit','cookie','parle'], kcal:460, protein:6,  carbs:68, fat:16 },
+        { k:['khichdi'],                  kcal:240, protein:10, carbs:40, fat:5  },
+        { k:['poha'],                     kcal:180, protein:4,  carbs:36, fat:3  },
+        { k:['samosa'],                   kcal:260, protein:5,  carbs:30, fat:13 },
+        { k:['pizza'],                    kcal:266, protein:11, carbs:33, fat:10 },
+        { k:['bread'],                    kcal:265, protein:9,  carbs:49, fat:3  },
+      ];
+      for (var i=0;i<table.length;i++) {
+        if (table[i].k.some(function(kw){return q.indexOf(kw)!==-1;})) return Object.assign({name:query},table[i]);
+      }
+      return { name:query, kcal:200, protein:8, carbs:25, fat:5 };
+    }
   </script>
 </body>
 </html>
