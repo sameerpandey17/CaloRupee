@@ -174,6 +174,60 @@
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Mobile optimisations ─── */
+    @media (max-width: 767px) {
+      /* Philosophy grid stacks */
+      .grid.grid-cols-2 { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      /* Dashboard section inner padding */
+      #dashboard .glass-static, #dashboard .glass { padding: 1rem !important; }
+      /* Scrollable quick-add on mobile */
+      #mealChecklist .meal-row { padding: 0.6rem 0.75rem; }
+      /* Sticky bottom bar offset for bottom nav */
+      body { padding-bottom: 64px; }
+    }
+
+    /* Bottom navigation bar (mobile only) */
+    #bottomNav {
+      display: none;
+    }
+    @media (max-width: 767px) {
+      #bottomNav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 80;
+        background: rgba(255,255,255,0.88);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-top: 1px solid rgba(0,106,43,0.12);
+        box-shadow: 0 -4px 24px rgba(0,0,0,0.06);
+        padding: 0.25rem 0;
+        justify-content: space-around;
+        align-items: center;
+      }
+      #bottomNav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #575e52;
+        text-decoration: none;
+        padding: 0.35rem 0.5rem;
+        border-radius: 0.75rem;
+        transition: all 0.2s;
+        min-width: 56px;
+      }
+      #bottomNav a.active, #bottomNav a:hover {
+        color: #006a2b;
+        background: rgba(0,106,43,0.08);
+      }
+      #bottomNav .material-symbols-outlined { font-size: 22px; }
+    }
   </style>
 </head>
 
@@ -181,26 +235,38 @@
 
   <!-- TopNavBar -->
   <header class="fixed top-0 w-full z-[70] glass-static border-none shadow-[0px_20px_40px_rgba(42,49,39,0.06)]">
-    <div class="flex justify-between items-center px-8 py-4 max-w-screen-2xl mx-auto">
-      <div class="text-2xl font-bold text-emerald-900 italic font-headline tracking-tight">NutriMind</div>
+    <div class="flex justify-between items-center px-4 md:px-8 py-3 md:py-4 max-w-screen-2xl mx-auto">
+      <div class="text-xl md:text-2xl font-bold text-emerald-900 italic font-headline tracking-tight">NutriMind</div>
+      <!-- Desktop nav -->
       <nav class="hidden md:flex items-center space-x-8">
-
-        <a class="text-emerald-700 font-extrabold border-b-2 border-emerald-600 hover:scale-105 transition-all"
-          href="#dashboard">Dashboard</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all"
-          href="calculator.html">Calculator</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all"
-          href="planner.html">Plan Meal</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all"
-          href="my_meals.html">My Meals</a>
+        <a class="text-emerald-700 font-extrabold border-b-2 border-emerald-600 hover:scale-105 transition-all" href="#dashboard">Dashboard</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="calculator.html">Calculator</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="planner.html">Plan Meal</a>
+        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="my_meals.html">My Meals</a>
       </nav>
-      <div class="flex items-center gap-4">
-        <a href="planner.html"
-          class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2 rounded-full font-bold hover:scale-105 duration-150 ease-in-out shadow-lg">Plan
-          Meal</a>
-        <!-- Profile / logout slot — populated by auth.js:injectNavUser() -->
+      <div class="flex items-center gap-2 md:gap-4">
+        <a href="planner.html" class="hidden sm:inline-flex bg-gradient-to-br from-primary to-primary-container text-on-primary px-4 md:px-6 py-2 rounded-full font-bold text-sm hover:scale-105 duration-150 shadow-lg">Plan Meal</a>
         <div id="nav-user-slot" class="flex items-center"></div>
+        <!-- Hamburger (mobile only) -->
+        <button id="mobileMenuBtn" class="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/60 text-emerald-900 hover:bg-white/90 transition-all" aria-label="Menu">
+          <span class="material-symbols-outlined text-xl" id="menuIcon">menu</span>
+        </button>
       </div>
+    </div>
+    <!-- Mobile slide-down nav -->
+    <div id="mobileNav" class="md:hidden hidden px-4 pb-4 pt-2 space-y-2 bg-white/80 backdrop-blur-xl border-t border-white/40">
+      <a href="#dashboard" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all" onclick="closeMobileMenu()">
+        <span class="material-symbols-outlined text-primary text-xl">space_dashboard</span>Dashboard
+      </a>
+      <a href="calculator.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all">
+        <span class="material-symbols-outlined text-primary text-xl">calculate</span>Calculator
+      </a>
+      <a href="planner.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all">
+        <span class="material-symbols-outlined text-primary text-xl">restaurant_menu</span>Plan Meal
+      </a>
+      <a href="my_meals.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all">
+        <span class="material-symbols-outlined text-primary text-xl">bookmark</span>My Meals
+      </a>
     </div>
   </header>
 
@@ -208,27 +274,25 @@
   <div class="relative z-50 h-[150vh]" id="hero">
     <section class="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden" id="hero-viewport">
       <div class="absolute inset-0 z-0">
-        <img alt="Cinematic mountain landscape hero" class="w-full h-full object-cover"
-          src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&auto=format&fit=crop&q=85" />
-        <div class="absolute inset-0" style="background:linear-gradient(175deg,rgba(1,10,5,0.35) 0%,rgba(2,30,14,0.25) 40%,rgba(1,5,3,0.55) 100%);"></div>
+        <img alt="Two travellers around a campfire in a snowy mountain landscape" class="w-full h-full object-cover object-center"
+          src="assets/images/hero_campfire.png" />
+        <div class="absolute inset-0" style="background:linear-gradient(175deg,rgba(30,15,5,0.25) 0%,rgba(20,10,2,0.15) 40%,rgba(10,5,2,0.60) 100%);"></div>
       </div>
-      <div class="relative z-10 text-center px-4 max-w-4xl" id="hero-container">
-        <div class="glass-hero p-12 md:p-20 rounded-[3rem] shadow-2xl">
-          <span class="text-emerald-200 font-bold tracking-[0.3em] text-sm uppercase mb-6 block drop-shadow-sm">Welcome
-            to NutriMind</span>
-          <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-tight mb-8">Your
-            Wellness Journey<br />Starts Here</h1>
-          <p class="text-xl text-emerald-100/90 mb-10 max-w-2xl mx-auto font-medium">Cultivate your health with the
-            precision of nature and the wisdom of AI. Your sanctuary for vibrant nutrition awaits.</p>
-          <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a class="bg-primary text-on-primary px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-xl flex items-center justify-center gap-2"
+      <div class="relative z-10 text-center px-4 max-w-3xl w-full" id="hero-container">
+        <div class="glass-hero p-6 sm:p-10 md:p-16 rounded-[2rem] md:rounded-[3rem] shadow-2xl mx-3 sm:mx-0">
+          <span class="text-amber-200 font-bold tracking-[0.25em] text-xs sm:text-sm uppercase mb-3 sm:mb-5 block drop-shadow-sm">Welcome to NutriMind</span>
+          <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-tight mb-4 sm:mb-6">Your Wellness<br class="hidden sm:block"/> Journey Starts Here</h1>
+          <p class="text-sm sm:text-lg text-amber-50/90 mb-6 sm:mb-8 max-w-xl mx-auto font-medium leading-relaxed">AI-powered meal planning meets real nutrition science. Your personal sanctuary for vibrant health.</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <a class="bg-primary text-on-primary px-6 sm:px-10 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg hover:scale-105 transition-transform shadow-xl flex items-center justify-center gap-2"
               href="#dashboard">
-              View Dashboard
-              <span class="material-symbols-outlined">arrow_downward</span>
+              My Dashboard
+              <span class="material-symbols-outlined text-base sm:text-lg">arrow_downward</span>
             </a>
             <a href="planner.html"
-              class="glass border-white/20 text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition-all shadow-xl">Plan
-              My Meals</a>
+              class="glass border-white/20 text-white px-6 sm:px-10 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg hover:bg-white/20 transition-all shadow-xl">
+              Plan My Meals
+            </a>
           </div>
         </div>
       </div>
@@ -236,40 +300,40 @@
   </div>
 
   <!-- Philosophy Section -->
-  <section class="relative z-10 py-32 bg-transparent overflow-hidden">
-    <div class="max-w-screen-2xl mx-auto px-8">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-        <div class="space-y-8">
-          <span class="text-primary font-bold tracking-[0.3em] text-sm uppercase">THE NUTRIMIND METHOD</span>
-          <h2 class="text-5xl md:text-6xl font-extrabold text-emerald-950 leading-[1.1]">Where AI <br /><span
+  <section class="relative z-10 py-16 md:py-32 bg-transparent overflow-hidden">
+    <div class="max-w-screen-2xl mx-auto px-4 md:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-20 items-center">
+        <div class="space-y-4 md:space-y-8">
+          <span class="text-primary font-bold tracking-[0.3em] text-xs sm:text-sm uppercase">THE NUTRIMIND METHOD</span>
+          <h2 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-emerald-950 leading-[1.1]">Where AI <br /><span
               class="text-primary">Meets Nourishment</span></h2>
-          <p class="text-xl text-on-surface-variant font-medium leading-relaxed">We believe in the harmony of smart data
+          <p class="text-base sm:text-xl text-on-surface-variant font-medium leading-relaxed">We believe in the harmony of smart data
             and organic nourishment. NutriMind doesn't just track calories; it cultivates a sustainable lifestyle
             designed for longevity.</p>
         </div>
-        <div class="grid grid-cols-2 gap-6">
-          <div class="glass p-8 rounded-3xl">
-            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">auto_awesome</span>
-            <h4 class="font-bold text-xl mb-2">AI Meal Plans</h4>
-            <p class="text-sm text-on-surface-variant">Gemini-powered plans tailored to your fridge, goals, and budget.
+        <div class="grid grid-cols-2 gap-3 md:gap-6">
+          <div class="glass p-4 md:p-8 rounded-2xl md:rounded-3xl">
+            <span class="material-symbols-outlined text-2xl md:text-4xl text-primary mb-2 md:mb-4 block">auto_awesome</span>
+            <h4 class="font-bold text-base md:text-xl mb-1 md:mb-2">AI Meal Plans</h4>
+            <p class="text-xs md:text-sm text-on-surface-variant">Gemini-powered plans tailored to your fridge, goals, and budget.
             </p>
           </div>
-          <div class="glass p-8 rounded-3xl mt-8">
-            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">potted_plant</span>
-            <h4 class="font-bold text-xl mb-2">Live Tracking</h4>
-            <p class="text-sm text-on-surface-variant">Check off meals as you eat and watch your stats update in
+          <div class="glass p-4 md:p-8 rounded-2xl md:rounded-3xl md:mt-8">
+            <span class="material-symbols-outlined text-2xl md:text-4xl text-primary mb-2 md:mb-4 block">potted_plant</span>
+            <h4 class="font-bold text-base md:text-xl mb-1 md:mb-2">Live Tracking</h4>
+            <p class="text-xs md:text-sm text-on-surface-variant">Check off meals as you eat and watch your stats update in
               real-time.</p>
           </div>
-          <div class="glass p-8 rounded-3xl">
-            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">target</span>
-            <h4 class="font-bold text-xl mb-2">Goal Sync</h4>
-            <p class="text-sm text-on-surface-variant">Set your calorie and protein targets and see the dashboard adapt
+          <div class="glass p-4 md:p-8 rounded-2xl md:rounded-3xl">
+            <span class="material-symbols-outlined text-2xl md:text-4xl text-primary mb-2 md:mb-4 block">target</span>
+            <h4 class="font-bold text-base md:text-xl mb-1 md:mb-2">Goal Sync</h4>
+            <p class="text-xs md:text-sm text-on-surface-variant">Set your calorie and protein targets and see the dashboard adapt
               instantly.</p>
           </div>
-          <div class="glass p-8 rounded-3xl mt-8">
-            <span class="material-symbols-outlined text-4xl text-primary mb-4 block">savings</span>
-            <h4 class="font-bold text-xl mb-2">Budget Aware</h4>
-            <p class="text-sm text-on-surface-variant">Every plan is priced for your city so you always eat well without
+          <div class="glass p-4 md:p-8 rounded-2xl md:rounded-3xl md:mt-8">
+            <span class="material-symbols-outlined text-2xl md:text-4xl text-primary mb-2 md:mb-4 block">savings</span>
+            <h4 class="font-bold text-base md:text-xl mb-1 md:mb-2">Budget Aware</h4>
+            <p class="text-xs md:text-sm text-on-surface-variant">Every plan is priced for your city so you always eat well without
               overspending.</p>
           </div>
         </div>
@@ -936,6 +1000,58 @@
       const greetEl = document.querySelector('#hero-container span');
       if (greetEl) greetEl.textContent = `Welcome back, ${name} 🌱`;
     })();
+  </script>
+
+  <!-- ── Bottom Navigation Bar (mobile) ── -->
+  <nav id="bottomNav" aria-label="Mobile navigation">
+    <a href="#dashboard" class="active" onclick="document.getElementById('mobileNav')?.classList.add('hidden')">
+      <span class="material-symbols-outlined">space_dashboard</span>
+      Home
+    </a>
+    <a href="calculator.html">
+      <span class="material-symbols-outlined">calculate</span>
+      Calc
+    </a>
+    <a href="planner.html">
+      <span class="material-symbols-outlined">restaurant_menu</span>
+      Plan
+    </a>
+    <a href="my_meals.html">
+      <span class="material-symbols-outlined">bookmark</span>
+      Saved
+    </a>
+    <a href="#dashboard" onclick="setTimeout(()=>{ document.getElementById('tabAI')?.click(); document.getElementById('aiMealQuery')?.focus(); },200)">
+      <span class="material-symbols-outlined">auto_awesome</span>
+      Log AI
+    </a>
+  </nav>
+
+  <!-- ── Hamburger menu JS ── -->
+  <script>
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileNav = document.getElementById('mobileNav');
+    const menuIcon = document.getElementById('menuIcon');
+
+    function closeMobileMenu() {
+      mobileNav.classList.add('hidden');
+      menuIcon.textContent = 'menu';
+    }
+    window.closeMobileMenu = closeMobileMenu;
+
+    mobileMenuBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !mobileNav.classList.contains('hidden');
+      if (isOpen) { closeMobileMenu(); } else {
+        mobileNav.classList.remove('hidden');
+        menuIcon.textContent = 'close';
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileNav.classList.contains('hidden') && !mobileNav.contains(e.target) && e.target !== mobileMenuBtn) {
+        closeMobileMenu();
+      }
+    });
   </script>
 </body>
 
