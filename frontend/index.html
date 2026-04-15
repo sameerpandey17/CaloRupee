@@ -674,43 +674,62 @@
       errEl.classList.add('hidden');
       previewEl.classList.add('hidden');
       const btn = document.getElementById('aiLookupBtn');
-      btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin" style="animation:spin .8s linear infinite">sync</span>Looking up…';
+      btn.innerHTML = '<span class="material-symbols-outlined text-base" style="animation:spin .8s linear infinite;display:inline-block">sync</span> Looking up…';
       btn.disabled = true;
       try {
-        // Search Open Food Facts
-        const searchTerm = encodeURIComponent(query.replace(/,.*$/, '').trim()); // use first part before comma for better results
-        const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${searchTerm}&json=1&page_size=5&fields=product_name,nutriments,quantity`);
-        const data = await r.json();
-        const products = (data.products || []).filter(p => p.nutriments);
-        if (products.length > 0) {
-          const product = products[0];
-          const kcal100 = product.nutriments['energy-kcal_100g'] || product.nutriments['energy-kcal'] || 0;
-          const prot100 = product.nutriments['proteins_100g'] || 0;
-          // Try to parse quantity from query e.g. "2 packets", "100g", "1 bowl"
-          let servingG = 100;
-          const qtyMatch = query.match(/(\d+(?:\.\d+)?)\s*(?:g|ml|gm)/i);
-          const pktMatch  = query.match(/(\d+)\s*(?:packet|pack|piece|pcs|serving|bowl|cup|plate)/i);
-          if (qtyMatch) servingG = parseFloat(qtyMatch[1]);
-          else if (pktMatch && product.quantity) {
-            const packG = parseFloat(product.quantity);
-            if (!isNaN(packG)) servingG = packG * parseInt(pktMatch[1]);
+        let result = null;
+
+        // ── Tier 1: Backend AI (Gemini/Groq — handles ANY food in any language/format) ──
+        try {
+          const apiUrl = (typeof CONFIG !== 'undefined' && CONFIG.API_URL) ? CONFIG.API_URL : 'http://127.0.0.1:8000/api';
+          const r = await fetch(`${apiUrl}/nutrition`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ food_query: query }),
+          });
+          if (r.ok) {
+            const d = await r.json();
+            result = { name: d.name, kcal: d.kcal, protein: d.protein, carbs: d.carbs || 0, fat: d.fat || 0, serving: d.serving, source: '🤖 AI' };
           }
-          const kcal = Math.round((kcal100 / 100) * servingG);
-          const prot = Math.round((prot100 / 100) * servingG);
-          aiResult = { name: product.product_name || query, kcal, protein: prot, emoji: '🍽️' };
-          document.getElementById('aiResName').textContent = aiResult.name;
-          document.getElementById('aiResNutr').textContent = `~${kcal} kcal · ~${prot}g protein (per ${servingG}g serving)`;
-          previewEl.classList.remove('hidden');
-        } else {
-          // Graceful fallback: use a smart estimate table for common items
-          const estimate = estimateNutrition(query);
-          aiResult = estimate;
-          document.getElementById('aiResName').textContent = estimate.name;
-          document.getElementById('aiResNutr').textContent = `~${estimate.kcal} kcal · ~${estimate.protein}g protein (estimated)`;
-          previewEl.classList.remove('hidden');
+        } catch(e) { console.warn('Backend AI unavailable, trying fallbacks…', e); }
+
+        // ── Tier 2: Open Food Facts (branded packaged products) ──
+        if (!result) {
+          try {
+            const st = encodeURIComponent(query.replace(/,.*$/, '').trim());
+            const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${st}&json=1&page_size=3&fields=product_name,nutriments,quantity`);
+            const data = await r.json();
+            const products = (data.products || []).filter(p => p.nutriments && p.nutriments['energy-kcal_100g']);
+            if (products.length > 0) {
+              const p = products[0];
+              let sg = 100;
+              const qm = query.match(/(\d+(?:\.\d+)?)\s*(?:g|ml|gm)/i);
+              const pm = query.match(/(\d+)\s*(?:packet|pack|piece|pcs|serving|bowl|cup|plate)/i);
+              if (qm) sg = parseFloat(qm[1]);
+              else if (pm && p.quantity) { const pg = parseFloat(p.quantity); if (!isNaN(pg)) sg = pg * parseInt(pm[1]); }
+              result = {
+                name: p.product_name || query,
+                kcal: Math.round((p.nutriments['energy-kcal_100g'] / 100) * sg),
+                protein: Math.round((p.nutriments['proteins_100g'] || 0) / 100 * sg * 10) / 10,
+                carbs: Math.round((p.nutriments['carbohydrates_100g'] || 0) / 100 * sg * 10) / 10,
+                fat: Math.round((p.nutriments['fat_100g'] || 0) / 100 * sg * 10) / 10,
+                serving: `${sg}g`, source: '📦 Product DB'
+              };
+            }
+          } catch(e) { console.warn('OpenFoodFacts failed', e); }
         }
+
+        // ── Tier 3: Keyword estimate table ──
+        if (!result) result = { ...estimateNutrition(query), source: '⚡ Estimate' };
+
+        aiResult = result;
+        document.getElementById('aiResName').textContent = result.name;
+        document.getElementById('aiResNutr').textContent =
+          `${result.kcal} kcal · ${result.protein}g protein · ${result.carbs}g carbs · ${result.fat}g fat   ${result.source}`;
+        previewEl.classList.remove('hidden');
+
       } catch(e) {
-        errEl.textContent = 'Could not look up nutrition. Please use manual mode.';
+        errEl.textContent = 'Could not look up nutrition. Please add it manually.';
         errEl.classList.remove('hidden');
       } finally {
         btn.innerHTML = '<span class="material-symbols-outlined text-base">search</span>Look up';
@@ -728,30 +747,45 @@
     });
 
     function estimateNutrition(query) {
-      // Keyword-based smart estimates for common Indian/global items
       const q = query.toLowerCase();
       const table = [
-        { k: ['maggi', 'instant noodle'], kcal: 340, protein: 7, emoji: '🍜' },
-        { k: ['dal', 'lentil'], kcal: 180, protein: 12, emoji: '🍲' },
-        { k: ['rice', 'chawal'], kcal: 210, protein: 4, emoji: '🍚' },
-        { k: ['roti', 'chapati', 'paratha'], kcal: 120, protein: 3, emoji: '🫓' },
-        { k: ['chicken', 'murgi'], kcal: 280, protein: 32, emoji: '🍗' },
-        { k: ['egg', 'anda'], kcal: 155, protein: 13, emoji: '🍳' },
-        { k: ['paneer'], kcal: 265, protein: 18, emoji: '🧀' },
-        { k: ['sabzi', 'vegetable', 'curry'], kcal: 150, protein: 5, emoji: '🥘' },
-        { k: ['banana', 'kela'], kcal: 89, protein: 1, emoji: '🍌' },
-        { k: ['apple', 'seb'], kcal: 52, protein: 0, emoji: '🍎' },
-        { k: ['milk', 'doodh'], kcal: 120, protein: 6, emoji: '🥛' },
-        { k: ['curd', 'yogurt', 'dahi'], kcal: 98, protein: 5, emoji: '🫙' },
-        { k: ['idli', 'dosa', 'sambhar'], kcal: 200, protein: 6, emoji: '🍽️' },
-        { k: ['sandwich', 'burger', 'toast'], kcal: 320, protein: 14, emoji: '🥪' },
+        { k: ['maggi', 'instant noodle'],           kcal: 340, protein: 7,  carbs: 48, fat: 11 },
+        { k: ['dal', 'lentil'],                      kcal: 180, protein: 12, carbs: 28, fat: 2  },
+        { k: ['rice', 'chawal'],                     kcal: 210, protein: 4,  carbs: 46, fat: 0  },
+        { k: ['roti', 'chapati', 'paratha'],         kcal: 120, protein: 3,  carbs: 20, fat: 3  },
+        { k: ['chicken', 'murgi'],                   kcal: 280, protein: 32, carbs: 0,  fat: 10 },
+        { k: ['egg', 'anda'],                        kcal: 155, protein: 13, carbs: 1,  fat: 11 },
+        { k: ['paneer'],                             kcal: 265, protein: 18, carbs: 3,  fat: 20 },
+        { k: ['sabzi', 'vegetable', 'curry'],        kcal: 150, protein: 5,  carbs: 20, fat: 6  },
+        { k: ['banana', 'kela'],                     kcal: 89,  protein: 1,  carbs: 23, fat: 0  },
+        { k: ['apple', 'seb'],                       kcal: 52,  protein: 0,  carbs: 14, fat: 0  },
+        { k: ['milk', 'doodh'],                      kcal: 120, protein: 6,  carbs: 9,  fat: 5  },
+        { k: ['curd', 'yogurt', 'dahi'],             kcal: 98,  protein: 5,  carbs: 12, fat: 3  },
+        { k: ['idli', 'dosa', 'sambhar'],            kcal: 200, protein: 6,  carbs: 38, fat: 3  },
+        { k: ['sandwich', 'burger', 'toast'],        kcal: 320, protein: 14, carbs: 40, fat: 10 },
+        { k: ['chips', 'lays', 'kurkure', 'crisps'],kcal: 212, protein: 2,  carbs: 23, fat: 12 },
+        { k: ['biscuit', 'cookie', 'parle', 'oreo'],kcal: 460, protein: 6,  carbs: 68, fat: 16 },
+        { k: ['khichdi'],                            kcal: 240, protein: 10, carbs: 40, fat: 5  },
+        { k: ['poha'],                               kcal: 180, protein: 4,  carbs: 36, fat: 3  },
+        { k: ['upma'],                               kcal: 200, protein: 5,  carbs: 34, fat: 5  },
+        { k: ['samosa'],                             kcal: 260, protein: 5,  carbs: 30, fat: 13 },
+        { k: ['peanut', 'moongphali'],               kcal: 300, protein: 13, carbs: 11, fat: 25 },
+        { k: ['orange', 'mosambi'],                  kcal: 47,  protein: 1,  carbs: 12, fat: 0  },
+        { k: ['mango', 'aam'],                       kcal: 60,  protein: 1,  carbs: 15, fat: 0  },
+        { k: ['bread'],                              kcal: 265, protein: 9,  carbs: 49, fat: 3  },
+        { k: ['pizza'],                              kcal: 266, protein: 11, carbs: 33, fat: 10 },
+        { k: ['butter', 'makhan'],                   kcal: 717, protein: 1,  carbs: 0,  fat: 81 },
+        { k: ['ghee'],                               kcal: 900, protein: 0,  carbs: 0,  fat: 99 },
+        { k: ['fish', 'machli'],                     kcal: 206, protein: 28, carbs: 0,  fat: 10 },
+        { k: ['chai', 'coffee', 'tea'],              kcal: 40,  protein: 1,  carbs: 5,  fat: 1  },
+        { k: ['juice', 'cold drink', 'cola'],        kcal: 112, protein: 0,  carbs: 28, fat: 0  },
       ];
       for (const row of table) {
         if (row.k.some(kw => q.includes(kw))) {
-          return { name: query, kcal: row.kcal, protein: row.protein, emoji: row.emoji };
+          return { name: query, kcal: row.kcal, protein: row.protein, carbs: row.carbs, fat: row.fat, serving: 'estimated' };
         }
       }
-      return { name: query, kcal: 200, protein: 8, emoji: '🍽️' };
+      return { name: query, kcal: 200, protein: 8, carbs: 25, fat: 5, serving: 'estimated' };
     }
 
     function addMealFromInput() {

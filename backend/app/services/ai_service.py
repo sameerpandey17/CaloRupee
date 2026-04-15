@@ -302,3 +302,105 @@ def _format_meal_plan(meals: list, request: MealPlanRequest) -> MealPlanResponse
 
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Nutrition Estimation (public endpoint — any food query)
+# ──────────────────────────────────────────────────────────────────────────────
+NUTRITION_PROMPT_SYSTEM = (
+    "You are a precise nutrition database. Given any food item or description, "
+    "return ONLY a single JSON object with these exact keys: "
+    "name (string, cleaned food name with serving size), "
+    "kcal (integer), protein (float, grams), carbs (float, grams), fat (float, grams), "
+    "serving (string description e.g. '40g' or '1 medium banana'). "
+    "Use standard USDA/IFCT values. No markdown, no explanation, JSON only."
+)
+
+
+async def estimate_nutrition(food_query: str) -> dict:
+    """
+    Ask the AI for nutritional info of any food query.
+    Tries OpenRouter → Groq → Gemini. Returns a dict or raises ValueError.
+    """
+    user_msg = f"Nutrition for: {food_query}"
+
+    # --- OpenRouter ---
+    if settings.openrouter_api_key:
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                r = await client.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {settings.openrouter_api_key}",
+                        "HTTP-Referer": "https://nutri-mind-pi.vercel.app",
+                        "X-Title": "NutriMind",
+                    },
+                    json={
+                        "model": "google/gemini-2.0-flash-001",
+                        "messages": [
+                            {"role": "system", "content": NUTRITION_PROMPT_SYSTEM},
+                            {"role": "user",   "content": user_msg},
+                        ],
+                        "temperature": 0.1,
+                        "max_tokens": 200,
+                    },
+                )
+                r.raise_for_status()
+                raw = r.json()["choices"][0]["message"]["content"]
+                return _parse_nutrition_json(raw)
+        except Exception as e:
+            print(f"⚠️  OpenRouter nutrition error: {e}")
+
+    # --- Groq ---
+    if settings.groq_api_key:
+        try:
+            client = Groq(api_key=settings.groq_api_key)
+            completion = client.chat.completions.create(
+                model="llama-3.3-70b-versatile",
+                messages=[
+                    {"role": "system", "content": NUTRITION_PROMPT_SYSTEM},
+                    {"role": "user",   "content": user_msg},
+                ],
+                temperature=0.1,
+                max_tokens=200,
+            )
+            raw = completion.choices[0].message.content
+            return _parse_nutrition_json(raw)
+        except Exception as e:
+            print(f"⚠️  Groq nutrition error: {e}")
+
+    # --- Gemini ---
+    if settings.gemini_api_key:
+        try:
+            gemini = _get_gemini_client()
+            resp = gemini.models.generate_content(
+                model="gemini-1.5-flash",
+                contents=user_msg,
+                config={
+                    "system_instruction": NUTRITION_PROMPT_SYSTEM,
+                    "temperature": 0.1,
+                    "max_output_tokens": 200,
+                },
+            )
+            return _parse_nutrition_json(resp.text)
+        except Exception as e:
+            print(f"⚠️  Gemini nutrition error: {e}")
+
+    raise ValueError("All AI providers failed for nutrition lookup")
+
+
+def _parse_nutrition_json(raw: str) -> dict:
+    """Strip markdown fences and parse the JSON object."""
+    cleaned = re.sub(r"```(?:json)?", "", raw).strip()
+    start = cleaned.find("{")
+    end   = cleaned.rfind("}") + 1
+    if start == -1 or end == 0:
+        raise ValueError(f"No JSON in AI response: {cleaned[:120]}")
+    data = json.loads(cleaned[start:end])
+    # Normalise keys
+    return {
+        "name":    str(data.get("name", "Unknown")),
+        "kcal":    int(round(float(data.get("kcal", 0)))),
+        "protein": round(float(data.get("protein", 0)), 1),
+        "carbs":   round(float(data.get("carbs",   0)), 1),
+        "fat":     round(float(data.get("fat",     0)), 1),
+        "serving": str(data.get("serving", "")),
+    }

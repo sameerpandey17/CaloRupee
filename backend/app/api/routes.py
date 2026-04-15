@@ -11,7 +11,7 @@ from slowapi.util import get_remote_address
 from ..database import get_db
 from ..schemas import MealPlanRequest, MealPlanResponse, SavedMealPlan, MealPlanHistory, DEFAULT_INGREDIENTS
 from ..models import MealPlan
-from ..services.ai_service import generate_meal_plan
+from ..services.ai_service import generate_meal_plan, estimate_nutrition
 from ..auth import get_current_user, get_optional_user, AuthenticatedUser
 
 limiter = Limiter(key_func=get_remote_address)
@@ -207,3 +207,34 @@ async def get_defaults(request: Request):
         "locations": ["pune", "mumbai", "delhi", "bangalore", "hyderabad", "other"],
         "dietary_preferences": ["veg", "non-veg", "vegan"]
     }
+
+
+# ── AI Nutrition Lookup (public — no auth, rate limited) ──────────────────────
+from pydantic import BaseModel
+
+class NutritionQuery(BaseModel):
+    food_query: str
+
+
+@router.post("/nutrition")
+@limiter.limit("20/minute")
+async def nutrition_lookup(request: Request, body: NutritionQuery):
+    """
+    Estimate nutrition for any food description using AI.
+    Examples: 'lays chips 40g', 'banana 1 medium', 'dal chawal 1 plate'.
+    No authentication required.
+    """
+    query = body.food_query.strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="food_query cannot be empty")
+    if len(query) > 200:
+        raise HTTPException(status_code=400, detail="food_query too long (max 200 chars)")
+
+    try:
+        result = await estimate_nutrition(query)
+        return {"status": "ok", "source": "ai", **result}
+    except ValueError as e:
+        raise HTTPException(status_code=503, detail=f"AI nutrition lookup failed: {e}")
+    except Exception as e:
+        print(f"[nutrition] Unexpected error: {e}")
+        raise HTTPException(status_code=500, detail="Could not estimate nutrition. Please try again.")
