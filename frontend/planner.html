@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -7,7 +7,7 @@
     <title>NutriMind - Meal Planner</title>
     <meta name="description"
         content="Generate AI-powered personalized meal plans tailored to your budget, macros and ingredients." />
-    <link rel="stylesheet" href="/css/tailwind.min.css" />
+    <link rel="stylesheet" href="css/tailwind.min.css" />
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700;1,800&family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=DM+Sans:wght@300;400;500;600;700&display=swap"
         rel="stylesheet" />
@@ -444,10 +444,10 @@
         <!-- Background Decorative Elements -->
         <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-40">
             <div class="absolute -top-[10%] -left-[5%] w-[40%] h-[60%] rounded-xl rotate-12 bg-cover bg-center"
-                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAGgzfnm7YO0gIhQQEgQjKqUpnSdGvnkFCNMLf79WVA_F6pdW4vS3wdSwVIKcK1gwe8MkaVk8Gd6n36pgNkX5i4LQXP2lornxG48R1UFfGUDZYVSiIWVrgV5G6_mfLPq2ViEdNqjfv-BcvXRsht5_piCkb_4H-GvoiWGZGS0HtEWZny8f2YkxKXjx2NfU7npzr1-Y7rgLej4ug3rV_NHs0CeOcjpIhsnsEMjtL8nPlt4bEluEAR6crrn54kxdtFBK5Ay0Tm6kPn3wc'); filter: blur(40px);">
+                style="background-image: url('assets/images/decor_abstract_green.png'); filter: blur(40px);">
             </div>
             <div class="absolute -bottom-[15%] -right-[5%] w-[45%] h-[65%] rounded-xl -rotate-12 bg-cover bg-center"
-                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD3VrUeyswx-LLjDPsNngy23HglJbMGUgP8Jg7hf85OU6R-EHBRVB-ETiwXJsxaEul5S3-lTC5WuthUV6OQCCT0csVQLY-mUkG9RcKfr0yJQSyCUFN0Uyfi9H6QrKXztqw7Pis3zYEj7C8T7k7Qt_SSXeNW-H-_BSPVdhXXbKenxBYQCYy82ACOYkjdv3CM6W0gNi0D9sZYI5kDaQODavIFihEBgW6NAFhIOTfsPN5iCRwdkFYXvSHD_qJJInLE2fIIeO4OWa35fz8'); filter: blur(40px);">
+                style="background-image: url('assets/images/decor_abstract_warm.png'); filter: blur(40px);">
             </div>
         </div>
 
@@ -710,6 +710,54 @@
     <!-- App config (API URL, Supabase keys) — must load before app.js -->
     <script src="js/config.js"></script>
     <script src="js/app.js"></script>
+
+    <!-- ── Macro Sync: auto-fill from Calculator URL params or localStorage ── -->
+    <script>
+      (function syncMacros() {
+        const params = new URLSearchParams(window.location.search);
+        const urlCal  = parseInt(params.get('cal'));
+        const urlProt = parseInt(params.get('prot'));
+
+        const calInput  = document.getElementById('calories');
+        const protInput = document.getElementById('protein');
+        if (!calInput || !protInput) return;
+
+        // Priority 1: URL params (fresh from calculator)
+        if (urlCal && !isNaN(urlCal) && urlProt && !isNaN(urlProt)) {
+          calInput.value  = urlCal;
+          protInput.value = urlProt;
+          // Persist so next visit also has these values
+          localStorage.setItem('nutrimind_plannerMacros', JSON.stringify({ cal: urlCal, prot: urlProt }));
+          // Clean URL without reload
+          window.history.replaceState({}, '', window.location.pathname);
+          // Show a green banner confirming the sync
+          const banner = document.createElement('div');
+          banner.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:9999;';
+          banner.className = 'bg-primary text-white px-6 py-3 rounded-full font-bold text-sm shadow-2xl flex items-center gap-2';
+          banner.innerHTML = '<span class="material-symbols-outlined text-base">sync</span>&nbsp;Macros synced from Calculator — ' + urlCal + ' kcal · ' + urlProt + 'g protein';
+          document.body.appendChild(banner);
+          setTimeout(() => { banner.style.transition='opacity .5s'; banner.style.opacity='0'; }, 3000);
+          setTimeout(() => banner.remove(), 3600);
+        } else {
+          // Priority 2: last saved macros from localStorage
+          const saved = JSON.parse(localStorage.getItem('nutrimind_plannerMacros') || 'null');
+          if (saved) {
+            if (saved.cal)  calInput.value  = saved.cal;
+            if (saved.prot) protInput.value = saved.prot;
+          }
+        }
+
+        // Save on every change so we always remember the last used values
+        [calInput, protInput].forEach(el => {
+          el.addEventListener('change', () => {
+            localStorage.setItem('nutrimind_plannerMacros', JSON.stringify({
+              cal:  parseInt(document.getElementById('calories').value) || 2000,
+              prot: parseInt(document.getElementById('protein').value)  || 150
+            }));
+          });
+        });
+      })();
+    </script>
 </body>
 
 </html>

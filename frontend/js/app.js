@@ -317,20 +317,10 @@ async function handleAcceptPlan() {
             }
         });
 
-        if (newMealsAdded > 0) {
-            localStorage.setItem(KEY, JSON.stringify(state));
-            showNotification(`✅ Added ${newMealsAdded} meals to Today's Dashboard!`, "success");
-        } else {
-            showNotification(`⚠️ These meals are already on your Dashboard.`, "success");
-        }
-
-        // Reload history
+        localStorage.setItem(KEY, JSON.stringify(state));
+        showNotification(`✅ Added ${newMealsAdded} meal${newMealsAdded !== 1 ? 's' : ''} to Today's Dashboard! You can keep adding more.`, "success");
+        // Reload history without redirecting
         await loadHistoryPlans();
-
-        // Redirect user to dashboard
-        setTimeout(() => {
-            window.location.href = "/app#dashboard";
-        }, 1000);
 
     } catch (error) {
         console.error("Error saving plan:", error);

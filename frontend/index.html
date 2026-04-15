@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="light scroll-smooth" lang="en">
 
 <head>
@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
     rel="stylesheet" />
   <script src="https://unpkg.com/@phosphor-icons/web@8.0.1"></script>
-  <link rel="stylesheet" href="/css/tailwind.min.css" />
+  <link rel="stylesheet" href="css/tailwind.min.css" />
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -172,6 +172,8 @@
       -webkit-appearance: none;
       margin: 0;
     }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 
@@ -206,17 +208,17 @@
   <div class="relative z-50 h-[150vh]" id="hero">
     <section class="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden" id="hero-viewport">
       <div class="absolute inset-0 z-0">
-        <img alt="Hero Background - lush green nature" class="w-full h-full object-cover"
-          src="https://lh3.googleusercontent.com/aida/ADBb0ugmWgTs4QPdHLSd-SBn3dRBuHgMMvDAkxM6xCbO6yXXwilpKdCV3Vl6P7hQBiXbBdOSaDfdLIqNOD_8YIHFWBPVVy1mNOUytSo8oOgJKGh4syQ0hDsofl09B86V5OViZp8Ec7XoEZX_ltZr2P9HkwVmfmhxO0xvVSwgMLUzZ-ubWIoWVU2tbA3s7a42kjsPFQXaD7Dqz7mnANJpzNDqtYVqU8yfIgrluvu6tt9GG1M8s3-ILpnTwTPOeLKczdCt42dJL65Cws_0XA" />
-        <div class="absolute inset-0 bg-black/15 backdrop-blur-[2px]"></div>
+        <img alt="Cinematic mountain landscape hero" class="w-full h-full object-cover"
+          src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&auto=format&fit=crop&q=85" />
+        <div class="absolute inset-0" style="background:linear-gradient(175deg,rgba(1,10,5,0.35) 0%,rgba(2,30,14,0.25) 40%,rgba(1,5,3,0.55) 100%);"></div>
       </div>
       <div class="relative z-10 text-center px-4 max-w-4xl" id="hero-container">
         <div class="glass-hero p-12 md:p-20 rounded-[3rem] shadow-2xl">
-          <span class="text-emerald-900 font-bold tracking-[0.3em] text-sm uppercase mb-6 block drop-shadow-sm">Welcome
+          <span class="text-emerald-200 font-bold tracking-[0.3em] text-sm uppercase mb-6 block drop-shadow-sm">Welcome
             to NutriMind</span>
-          <h1 class="text-5xl md:text-7xl font-extrabold text-emerald-950 tracking-tighter leading-tight mb-8">Your
+          <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-tighter leading-tight mb-8">Your
             Wellness Journey<br />Starts Here</h1>
-          <p class="text-xl text-emerald-900/80 mb-10 max-w-2xl mx-auto font-medium">Cultivate your health with the
+          <p class="text-xl text-emerald-100/90 mb-10 max-w-2xl mx-auto font-medium">Cultivate your health with the
             precision of nature and the wisdom of AI. Your sanctuary for vibrant nutrition awaits.</p>
           <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <a class="bg-primary text-on-primary px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-xl flex items-center justify-center gap-2"
@@ -225,7 +227,7 @@
               <span class="material-symbols-outlined">arrow_downward</span>
             </a>
             <a href="planner.html"
-              class="glass border-emerald-900/20 text-emerald-950 px-10 py-4 rounded-full font-bold text-lg hover:bg-white/40 transition-all shadow-xl">Plan
+              class="glass border-white/20 text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition-all shadow-xl">Plan
               My Meals</a>
           </div>
         </div>
@@ -346,15 +348,58 @@
           </div>
         </div>
 
-        <!-- Add custom meal row -->
-        <div class="flex gap-3 mb-6">
-          <input id="addMealName"
-            class="flex-grow bg-white/70 rounded-full py-2 px-5 text-sm border-2 border-transparent focus:border-primary outline-none transition-all"
-            placeholder="Add a meal (e.g. Grilled Chicken, 350 kcal, 35g protein)" type="text" />
-          <button id="addMealBtn"
-            class="bg-surface-container-high text-on-surface px-5 py-2 rounded-full font-bold text-sm hover:bg-primary hover:text-white transition-all flex items-center gap-1">
-            <span class="material-symbols-outlined text-base">add_circle</span>Add
-          </button>
+        <!-- Dual-mode food entry panel -->
+        <div class="mb-6 bg-white/60 rounded-2xl border border-white/80 shadow-sm overflow-hidden">
+          <!-- Mode tabs -->
+          <div class="flex border-b border-white/60" id="mealInputTabs">
+            <button id="tabManual"
+              class="flex-1 py-2.5 text-xs font-bold font-headline uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all text-primary border-b-2 border-primary bg-white/40"
+              onclick="switchTab('manual')">
+              <span class="material-symbols-outlined text-sm">edit_note</span>Manual
+            </button>
+            <button id="tabAI"
+              class="flex-1 py-2.5 text-xs font-bold font-headline uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all text-on-surface-variant border-b-2 border-transparent"
+              onclick="switchTab('ai')">
+              <span class="material-symbols-outlined text-sm">auto_awesome</span>AI Lookup
+            </button>
+          </div>
+
+          <!-- Manual input -->
+          <div id="panelManual" class="flex gap-3 p-3">
+            <input id="addMealName"
+              class="flex-grow bg-white/70 rounded-full py-2 px-5 text-sm border-2 border-transparent focus:border-primary outline-none transition-all"
+              placeholder="e.g. Grilled Chicken, 350 kcal, 35g protein" type="text" />
+            <button id="addMealBtn"
+              class="bg-surface-container-high text-on-surface px-5 py-2 rounded-full font-bold text-sm hover:bg-primary hover:text-white transition-all flex items-center gap-1 flex-shrink-0">
+              <span class="material-symbols-outlined text-base">add_circle</span>Add
+            </button>
+          </div>
+
+          <!-- AI Lookup input -->
+          <div id="panelAI" class="hidden p-3 space-y-2">
+            <div class="flex gap-3">
+              <input id="aiMealQuery"
+                class="flex-grow bg-white/70 rounded-full py-2 px-5 text-sm border-2 border-transparent focus:border-primary outline-none transition-all"
+                placeholder="Item + company + quantity e.g. Maggi 2X masala, 1 packet"
+                type="text" />
+              <button id="aiLookupBtn"
+                class="bg-primary text-white px-5 py-2 rounded-full font-bold text-sm hover:opacity-90 transition-all flex items-center gap-1 flex-shrink-0">
+                <span class="material-symbols-outlined text-base">search</span>Look up
+              </button>
+            </div>
+            <!-- AI result preview -->
+            <div id="aiResultPreview" class="hidden rounded-xl bg-primary-container/20 border border-primary/20 p-3 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-sm text-on-surface" id="aiResName"></div>
+                <div class="text-xs text-on-surface-variant mt-0.5" id="aiResNutr"></div>
+              </div>
+              <button id="aiAddBtn"
+                class="bg-primary text-white text-xs px-4 py-1.5 rounded-full font-bold hover:opacity-90 transition flex-shrink-0">
+                Add to list
+              </button>
+            </div>
+            <div id="aiLookupError" class="hidden text-xs text-red-500 font-semibold px-1"></div>
+          </div>
         </div>
 
         <!-- Meal rows -->
@@ -604,6 +649,110 @@
     // ─── Add meal button ───
     document.getElementById('addMealBtn').addEventListener('click', addMealFromInput);
     document.getElementById('addMealName').addEventListener('keydown', e => { if (e.key === 'Enter') addMealFromInput(); });
+
+    // ─── Tab switching ───
+    function switchTab(tab) {
+      const isAI = tab === 'ai';
+      document.getElementById('panelManual').classList.toggle('hidden', isAI);
+      document.getElementById('panelAI').classList.toggle('hidden', !isAI);
+      const tM = document.getElementById('tabManual'), tA = document.getElementById('tabAI');
+      tM.className = `flex-1 py-2.5 text-xs font-bold font-headline uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all border-b-2 ${!isAI ? 'text-primary border-primary bg-white/40' : 'text-on-surface-variant border-transparent'}`;
+      tA.className = `flex-1 py-2.5 text-xs font-bold font-headline uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all border-b-2 ${isAI  ? 'text-primary border-primary bg-white/40' : 'text-on-surface-variant border-transparent'}`;
+    }
+    window.switchTab = switchTab;
+
+    // ─── AI Lookup via Open Food Facts ───
+    let aiResult = null;
+    document.getElementById('aiLookupBtn').addEventListener('click', aiLookup);
+    document.getElementById('aiMealQuery').addEventListener('keydown', e => { if (e.key === 'Enter') aiLookup(); });
+
+    async function aiLookup() {
+      const query = document.getElementById('aiMealQuery').value.trim();
+      if (!query) return;
+      const errEl = document.getElementById('aiLookupError');
+      const previewEl = document.getElementById('aiResultPreview');
+      errEl.classList.add('hidden');
+      previewEl.classList.add('hidden');
+      const btn = document.getElementById('aiLookupBtn');
+      btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin" style="animation:spin .8s linear infinite">sync</span>Looking up…';
+      btn.disabled = true;
+      try {
+        // Search Open Food Facts
+        const searchTerm = encodeURIComponent(query.replace(/,.*$/, '').trim()); // use first part before comma for better results
+        const r = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${searchTerm}&json=1&page_size=5&fields=product_name,nutriments,quantity`);
+        const data = await r.json();
+        const products = (data.products || []).filter(p => p.nutriments);
+        if (products.length > 0) {
+          const product = products[0];
+          const kcal100 = product.nutriments['energy-kcal_100g'] || product.nutriments['energy-kcal'] || 0;
+          const prot100 = product.nutriments['proteins_100g'] || 0;
+          // Try to parse quantity from query e.g. "2 packets", "100g", "1 bowl"
+          let servingG = 100;
+          const qtyMatch = query.match(/(\d+(?:\.\d+)?)\s*(?:g|ml|gm)/i);
+          const pktMatch  = query.match(/(\d+)\s*(?:packet|pack|piece|pcs|serving|bowl|cup|plate)/i);
+          if (qtyMatch) servingG = parseFloat(qtyMatch[1]);
+          else if (pktMatch && product.quantity) {
+            const packG = parseFloat(product.quantity);
+            if (!isNaN(packG)) servingG = packG * parseInt(pktMatch[1]);
+          }
+          const kcal = Math.round((kcal100 / 100) * servingG);
+          const prot = Math.round((prot100 / 100) * servingG);
+          aiResult = { name: product.product_name || query, kcal, protein: prot, emoji: '🍽️' };
+          document.getElementById('aiResName').textContent = aiResult.name;
+          document.getElementById('aiResNutr').textContent = `~${kcal} kcal · ~${prot}g protein (per ${servingG}g serving)`;
+          previewEl.classList.remove('hidden');
+        } else {
+          // Graceful fallback: use a smart estimate table for common items
+          const estimate = estimateNutrition(query);
+          aiResult = estimate;
+          document.getElementById('aiResName').textContent = estimate.name;
+          document.getElementById('aiResNutr').textContent = `~${estimate.kcal} kcal · ~${estimate.protein}g protein (estimated)`;
+          previewEl.classList.remove('hidden');
+        }
+      } catch(e) {
+        errEl.textContent = 'Could not look up nutrition. Please use manual mode.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.innerHTML = '<span class="material-symbols-outlined text-base">search</span>Look up';
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('aiAddBtn').addEventListener('click', () => {
+      if (!aiResult) return;
+      const emojis = ['🍽️', '🥗', '🍳', '🥩', '🍜', '🍲', '🥘', '🌮', '🥙', '🍛'];
+      addMeal(aiResult.name, aiResult.kcal, aiResult.protein, emojis[Math.floor(Math.random()*emojis.length)]);
+      document.getElementById('aiMealQuery').value = '';
+      document.getElementById('aiResultPreview').classList.add('hidden');
+      aiResult = null;
+    });
+
+    function estimateNutrition(query) {
+      // Keyword-based smart estimates for common Indian/global items
+      const q = query.toLowerCase();
+      const table = [
+        { k: ['maggi', 'instant noodle'], kcal: 340, protein: 7, emoji: '🍜' },
+        { k: ['dal', 'lentil'], kcal: 180, protein: 12, emoji: '🍲' },
+        { k: ['rice', 'chawal'], kcal: 210, protein: 4, emoji: '🍚' },
+        { k: ['roti', 'chapati', 'paratha'], kcal: 120, protein: 3, emoji: '🫓' },
+        { k: ['chicken', 'murgi'], kcal: 280, protein: 32, emoji: '🍗' },
+        { k: ['egg', 'anda'], kcal: 155, protein: 13, emoji: '🍳' },
+        { k: ['paneer'], kcal: 265, protein: 18, emoji: '🧀' },
+        { k: ['sabzi', 'vegetable', 'curry'], kcal: 150, protein: 5, emoji: '🥘' },
+        { k: ['banana', 'kela'], kcal: 89, protein: 1, emoji: '🍌' },
+        { k: ['apple', 'seb'], kcal: 52, protein: 0, emoji: '🍎' },
+        { k: ['milk', 'doodh'], kcal: 120, protein: 6, emoji: '🥛' },
+        { k: ['curd', 'yogurt', 'dahi'], kcal: 98, protein: 5, emoji: '🫙' },
+        { k: ['idli', 'dosa', 'sambhar'], kcal: 200, protein: 6, emoji: '🍽️' },
+        { k: ['sandwich', 'burger', 'toast'], kcal: 320, protein: 14, emoji: '🥪' },
+      ];
+      for (const row of table) {
+        if (row.k.some(kw => q.includes(kw))) {
+          return { name: query, kcal: row.kcal, protein: row.protein, emoji: row.emoji };
+        }
+      }
+      return { name: query, kcal: 200, protein: 8, emoji: '🍽️' };
+    }
 
     function addMealFromInput() {
       const raw = document.getElementById('addMealName').value.trim();

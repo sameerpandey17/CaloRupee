@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="scroll-smooth" lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>NutriMind - Nutrition Blueprint Calculator</title>
 <meta name="description" content="Calculate your perfect daily calorie and protein targets using AI-driven precision based on your body metrics and fitness goals."/>
-<link rel="stylesheet" href="/css/tailwind.min.css" />
+<link rel="stylesheet" href="css/tailwind.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
@@ -317,7 +317,7 @@
 
           <!-- Food image -->
           <div class="rounded-lg overflow-hidden h-40 relative group">
-            <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNGWlSuoKuurxVwusvs7zFZTK-_0vPezSZaAq3417O6ldhoiv1ntd8E7QvrlR2FRBl26dohE0ru-2Uy1sVuT0tVQjlM4EUl2udD_n02xlakNjwmMA_vYI1RVCVfwumNnYkeHcjaZAeCDFpcip1SmfKlEXZWuZW5EnAvoYEYTAUycQcCMLgSLP5nQkO_4YYRacHaI8UfW-eQkL_V3IjFvZhZGPI26-ezroYcZ2w3JJhJgRNtu0OrqBYxNdyXcpfBNByknwuIaYhZxM" alt="Vibrant healthy salad bowl"/>
+            <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="assets/images/healthy_salad.png" alt="Vibrant healthy salad bowl"/>
             <div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 to-transparent flex items-end p-4">
               <p class="text-surface font-headline font-bold text-sm italic">"Fuel is the foundation of every masterpiece."</p>
             </div>
@@ -354,6 +354,26 @@
     });
   });
 
+  // ──── Restore last calculator inputs from localStorage ────
+  (function restoreLastInputs() {
+    const saved = JSON.parse(localStorage.getItem('nutrimind_calcInputs') || 'null');
+    if (!saved) return;
+    if (saved.age) document.getElementById('inputAge').value = saved.age;
+    if (saved.gender) document.getElementById('inputGender').value = saved.gender;
+    if (saved.height) document.getElementById('inputHeight').value = saved.height;
+    if (saved.weight) document.getElementById('inputWeight').value = saved.weight;
+    if (saved.activity) {
+      document.getElementById('activityLevel').value = saved.activity;
+      document.querySelectorAll('.activity-btn').forEach(b => {
+        b.classList.toggle('selected', b.dataset.value === saved.activity);
+      });
+    }
+    if (saved.goal) {
+      const el = document.querySelector(`input[name="goal"][value="${saved.goal}"]`);
+      if (el) el.checked = true;
+    }
+  })();
+
   // ──── Restriction chip toggle ────
   document.querySelectorAll('.restriction-chip').forEach(chip => {
     chip.addEventListener('click', () => chip.classList.toggle('active'));
@@ -382,6 +402,9 @@
     document.getElementById('emptyPanel').classList.add('hidden');
     document.getElementById('resultsPanel').classList.add('hidden');
     document.getElementById('loadingPanel').classList.remove('hidden');
+
+    // Persist inputs for next visit
+    localStorage.setItem('nutrimind_calcInputs', JSON.stringify({ age, gender, height, weight, activity, goal }));
 
     try {
       const resp = await fetch(`${API_BASE}/api/calculator/requirements`, {
@@ -444,8 +467,11 @@
     document.getElementById('tipCutLow').textContent = (tdee - 300).toLocaleString();
 
     // "Apply to Dashboard" — pass goals via URL params to index page
-    const params = new URLSearchParams({ cal: cals, prot });
     document.getElementById('applyGoalsBtn').href = `index.html?cal=${cals}&prot=${prot}`;
+    // "Generate Meal Plan" — pass calorie and protein targets to the planner
+    document.getElementById('plannerBtn').href = `planner.html?cal=${cals}&prot=${prot}`;
+    // Persist results to localStorage so the calculator remembers last inputs
+    localStorage.setItem('nutrimind_lastCalcResult', JSON.stringify({ cals, prot }));
 
     // Scroll results into view on mobile
     if (window.innerWidth < 1024) {
