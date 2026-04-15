@@ -1052,6 +1052,20 @@
         closeMobileMenu();
       }
     });
+
+    /* ── Auto-open AI Log tab when arriving from another page's "Log AI" bottom nav button ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('openAILog') === '1') {
+        localStorage.removeItem('openAILog');
+        setTimeout(() => {
+          document.getElementById('dashboard')?.scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => {
+            document.getElementById('tabAI')?.click();
+            document.getElementById('aiMealQuery')?.focus();
+          }, 400);
+        }, 300);
+      }
+    });
   </script>
 </body>
 

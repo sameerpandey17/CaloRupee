@@ -43,7 +43,27 @@
   .spinner { width: 40px; height: 40px; border: 4px solid rgba(0,106,43,0.2); border-top-color: #006a2b; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .tip-box { background: linear-gradient(135deg, rgba(134,248,152,0.15) 0%, rgba(253,200,37,0.12) 100%); border-left: 3px solid #006a2b; }
-</style>
+
+    /* ─── Bottom Navigation Bar (mobile only) ─── */
+    #bottomNav { display: none; }
+    @media (max-width: 767px) {
+      #bottomNav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
+        background: rgba(255,255,255,0.88); backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-top: 1px solid rgba(0,106,43,0.12);
+        box-shadow: 0 -4px 24px rgba(0,0,0,0.06);
+        padding: 0.25rem 0; justify-content: space-around; align-items: center;
+      }
+      #bottomNav a {
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        font-size: 0.65rem; font-weight: 700; color: #575e52; text-decoration: none;
+        padding: 0.35rem 0.5rem; border-radius: 0.75rem; transition: all 0.2s; min-width: 56px;
+      }
+      #bottomNav a.active, #bottomNav a:hover { color: #006a2b; background: rgba(0,106,43,0.08); }
+      #bottomNav .material-symbols-outlined { font-size: 22px; }
+      body { padding-bottom: 64px; }
+    }</style>
 </head>
 <body class="text-on-surface antialiased min-h-screen">
 
@@ -500,5 +520,29 @@
   // ──── Auto-apply goals from URL params on index page ────
   // (handled on index.html via URL param check)
 </script>
+
+  <!-- Bottom Navigation Bar (mobile) -->
+  <nav id="bottomNav" aria-label="Mobile navigation">
+    <a href="index.html">
+      <span class="material-symbols-outlined">space_dashboard</span>
+      Home
+    </a>
+    <a href="calculator.html" class="active">
+      <span class="material-symbols-outlined">calculate</span>
+      Calc
+    </a>
+    <a href="planner.html">
+      <span class="material-symbols-outlined">restaurant_menu</span>
+      Plan
+    </a>
+    <a href="my_meals.html">
+      <span class="material-symbols-outlined">bookmark</span>
+      Saved
+    </a>
+    <a href="index.html#dashboard" onclick="localStorage.setItem('openAILog','1')">
+      <span class="material-symbols-outlined">auto_awesome</span>
+      Log AI
+    </a>
+  </nav>
 </body>
 </html>
