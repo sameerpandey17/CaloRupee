@@ -870,34 +870,89 @@
       showToast('\u2705 "' + m.name + '" saved to My Meals!');
     }
 
-    function estimateMealNutrition(query) {
-      var q = query.toLowerCase();
-      var table = [
-        { k:['maggi','instant noodle'],   kcal:340, protein:7,  carbs:48, fat:11 },
-        { k:['dal','lentil'],             kcal:180, protein:12, carbs:28, fat:2  },
-        { k:['rice','chawal'],            kcal:210, protein:4,  carbs:46, fat:0  },
-        { k:['roti','chapati','paratha'], kcal:120, protein:3,  carbs:20, fat:3  },
-        { k:['chicken','murgi'],          kcal:280, protein:32, carbs:0,  fat:10 },
-        { k:['egg','anda'],               kcal:155, protein:13, carbs:1,  fat:11 },
-        { k:['paneer'],                   kcal:265, protein:18, carbs:3,  fat:20 },
-        { k:['banana','kela'],            kcal:89,  protein:1,  carbs:23, fat:0  },
-        { k:['apple'],                    kcal:52,  protein:0,  carbs:14, fat:0  },
-        { k:['milk','doodh'],             kcal:120, protein:6,  carbs:9,  fat:5  },
-        { k:['curd','yogurt','dahi'],     kcal:98,  protein:5,  carbs:12, fat:3  },
-        { k:['idli','dosa','sambhar'],    kcal:200, protein:6,  carbs:38, fat:3  },
-        { k:['sandwich','burger'],        kcal:320, protein:14, carbs:40, fat:10 },
-        { k:['chips','lays','crisps'],    kcal:212, protein:2,  carbs:23, fat:12 },
-        { k:['biscuit','cookie','parle'], kcal:460, protein:6,  carbs:68, fat:16 },
-        { k:['khichdi'],                  kcal:240, protein:10, carbs:40, fat:5  },
-        { k:['poha'],                     kcal:180, protein:4,  carbs:36, fat:3  },
-        { k:['samosa'],                   kcal:260, protein:5,  carbs:30, fat:13 },
-        { k:['pizza'],                    kcal:266, protein:11, carbs:33, fat:10 },
-        { k:['bread'],                    kcal:265, protein:9,  carbs:49, fat:3  },
-      ];
-      for (var i=0;i<table.length;i++) {
-        if (table[i].k.some(function(kw){return q.indexOf(kw)!==-1;})) return Object.assign({name:query},table[i]);
+    // Per-100g nutrition table
+    var NUTRITION_TABLE = [
+      { k:['maggi','instant noodle'],   kcal:340, protein:7,  carbs:48, fat:11 },
+      { k:['dal','lentil','masoor'],    kcal:116, protein:9,  carbs:20, fat:0  },
+      { k:['rice','chawal'],            kcal:130, protein:3,  carbs:28, fat:0  },
+      { k:['roti','chapati','paratha'], kcal:297, protein:8,  carbs:52, fat:7  },
+      { k:['chicken','murgi'],          kcal:165, protein:31, carbs:0,  fat:4  },
+      { k:['egg','anda'],               kcal:155, protein:13, carbs:1,  fat:11 },
+      { k:['paneer'],                   kcal:265, protein:18, carbs:3,  fat:20 },
+      { k:['banana','kela'],            kcal:89,  protein:1,  carbs:23, fat:0  },
+      { k:['apple'],                    kcal:52,  protein:0,  carbs:14, fat:0  },
+      { k:['milk','doodh'],             kcal:61,  protein:3,  carbs:5,  fat:3  },
+      { k:['curd','yogurt','dahi'],     kcal:60,  protein:3,  carbs:5,  fat:3  },
+      { k:['idli'],                     kcal:58,  protein:2,  carbs:12, fat:0  },
+      { k:['dosa'],                     kcal:168, protein:4,  carbs:32, fat:3  },
+      { k:['sambhar'],                  kcal:50,  protein:3,  carbs:8,  fat:1  },
+      { k:['sandwich'],                 kcal:250, protein:10, carbs:34, fat:8  },
+      { k:['burger'],                   kcal:295, protein:14, carbs:30, fat:12 },
+      { k:['chips','lays','crisps'],    kcal:536, protein:7,  carbs:53, fat:34 },
+      { k:['biscuit','cookie','parle'], kcal:460, protein:6,  carbs:68, fat:16 },
+      { k:['khichdi'],                  kcal:130, protein:5,  carbs:22, fat:3  },
+      { k:['poha'],                     kcal:130, protein:3,  carbs:28, fat:2  },
+      { k:['samosa'],                   kcal:260, protein:5,  carbs:30, fat:13 },
+      { k:['pizza'],                    kcal:266, protein:11, carbs:33, fat:10 },
+      { k:['bread'],                    kcal:265, protein:9,  carbs:49, fat:3  },
+      { k:['mayo','mayonnaise'],        kcal:680, protein:1,  carbs:1,  fat:75 },
+      { k:['butter','ghee'],            kcal:717, protein:1,  carbs:0,  fat:81 },
+      { k:['oats','oatmeal'],           kcal:389, protein:17, carbs:66, fat:7  },
+      { k:['peanut','groundnut'],       kcal:567, protein:26, carbs:16, fat:49 },
+      { k:['pasta'],                    kcal:131, protein:5,  carbs:25, fat:1  },
+      { k:['tofu'],                     kcal:76,  protein:8,  carbs:2,  fat:4  },
+      { k:['mango','aam'],              kcal:60,  protein:1,  carbs:15, fat:0  },
+      { k:['orange','santra'],          kcal:47,  protein:1,  carbs:12, fat:0  },
+    ];
+
+    // Estimate nutrition for a single food item string (e.g. "100gm paneer" or "2 eggs")
+    function estimateSingleItem(itemStr) {
+      var q = itemStr.toLowerCase().trim();
+      var grams = 100;
+      var gmMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:gm|g\b|ml\b)/i);
+      var pcsMatch = q.match(/(\d+)\s*(?:piece|pcs|no|nos|number|unit|serving|bowl|cup|plate|slice)/i);
+      if (gmMatch) {
+        grams = parseFloat(gmMatch[1]);
+      } else if (pcsMatch) {
+        var count = parseInt(pcsMatch[1]);
+        var servMap = [
+          ['egg','anda',50], ['roti','chapati',40], ['paratha',80],
+          ['banana','kela',120], ['apple',180], ['samosa',80],
+          ['idli',30], ['dosa',100], ['bread',30]
+        ];
+        grams = 100 * count;
+        for (var sm=0; sm<servMap.length; sm++) {
+          var arr = servMap[sm];
+          var wt = arr[arr.length-1];
+          for (var si=0; si<arr.length-1; si++) {
+            if (q.indexOf(arr[si]) !== -1) { grams = wt * count; break; }
+          }
+        }
       }
-      return { name:query, kcal:200, protein:8, carbs:25, fat:5 };
+      for (var i=0; i<NUTRITION_TABLE.length; i++) {
+        var row = NUTRITION_TABLE[i];
+        if (row.k.some(function(kw){ return q.indexOf(kw) !== -1; })) {
+          var s = grams / 100;
+          return { kcal: Math.round(row.kcal*s), protein: Math.round(row.protein*s*10)/10, carbs: Math.round(row.carbs*s*10)/10, fat: Math.round(row.fat*s*10)/10 };
+        }
+      }
+      return { kcal: Math.round(2*grams), protein: Math.round(0.08*grams*10)/10, carbs: Math.round(0.25*grams*10)/10, fat: Math.round(0.05*grams*10)/10 };
+    }
+
+    // Sum all comma-separated items
+    function estimateMealNutrition(query) {
+      var items = query.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+      var total = { kcal:0, protein:0, carbs:0, fat:0 };
+      var names = [];
+      for (var i=0; i<items.length; i++) {
+        var r = estimateSingleItem(items[i]);
+        total.kcal    += r.kcal;
+        total.protein  = Math.round((total.protein + r.protein)*10)/10;
+        total.carbs    = Math.round((total.carbs   + r.carbs  )*10)/10;
+        total.fat      = Math.round((total.fat     + r.fat    )*10)/10;
+        names.push(items[i]);
+      }
+      return { name: names.join(' + '), kcal: total.kcal, protein: total.protein, carbs: total.carbs, fat: total.fat };
     }
   </script>
 

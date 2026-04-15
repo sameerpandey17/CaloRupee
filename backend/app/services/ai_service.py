@@ -306,11 +306,16 @@ def _format_meal_plan(meals: list, request: MealPlanRequest) -> MealPlanResponse
 # Nutrition Estimation (public endpoint — any food query)
 # ──────────────────────────────────────────────────────────────────────────────
 NUTRITION_PROMPT_SYSTEM = (
-    "You are a precise nutrition database. Given any food item or description, "
-    "return ONLY a single JSON object with these exact keys: "
-    "name (string, cleaned food name with serving size), "
-    "kcal (integer), protein (float, grams), carbs (float, grams), fat (float, grams), "
-    "serving (string description e.g. '40g' or '1 medium banana'). "
+    "You are a precise nutrition database. "
+    "The user may give you ONE food item OR a COMMA-SEPARATED LIST of food items with quantities. "
+    "If multiple items are given, calculate the nutrition for EACH item separately then SUM them all into one combined result. "
+    "Return ONLY a single JSON object with these exact keys: "
+    "name (string — short description of the combined meal, e.g. '100g Paneer + 200g Bread + 20g Mayo'), "
+    "kcal (integer — TOTAL combined calories), "
+    "protein (float — TOTAL combined protein in grams), "
+    "carbs (float — TOTAL combined carbs in grams), "
+    "fat (float — TOTAL combined fat in grams), "
+    "serving (string — e.g. 'combined total'). "
     "Use standard USDA/IFCT values. No markdown, no explanation, JSON only."
 )
 
