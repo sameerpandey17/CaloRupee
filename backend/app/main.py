@@ -138,13 +138,17 @@ app.include_router(calculator_router)
 @app.on_event("startup")
 async def startup_event():
     """Initialize database on startup"""
+    print("\n" + "="*50)
+    print("🚀 NutriMind API starting up...")
+    print(f"   Port: {os.environ.get('PORT', '8000')}")
+    print(f"   Debug: {settings.debug}")
+    print("="*50 + "\n")
     try:
         init_db()
         print("✓ Database initialized")
     except Exception as e:
-        print(f"⚠️ Database init failed (check DATABASE_URL): {e}")
-    print(f"✓ Debug mode: {settings.debug}")
-    print(f"✓ Allowed origins: {ALLOWED_ORIGINS if not settings.debug else ['*']}")
+        print(f"⚠️ Database init failed (non-fatal): {e}")
+    print("✓ Server ready — healthcheck will pass")
 
 
 @app.get("/")
@@ -158,5 +162,5 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    """Health check endpoint — used by Railway"""
-    return {"status": "healthy", "app": settings.app_name}
+    """Instant health check — no DB calls, just confirms server is alive."""
+    return {"status": "healthy", "app": settings.app_name, "version": settings.app_version}
