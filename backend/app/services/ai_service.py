@@ -1,6 +1,7 @@
+# -*- coding: utf-8 -*-
 """
 AI Service for Meal Plan Generation
-Budget-Optimization Master Prompt — India low-income nutrition focus
+Budget-Optimization Master Prompt -- India low-income nutrition focus
 """
 import json
 import re
