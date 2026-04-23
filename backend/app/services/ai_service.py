@@ -25,26 +25,83 @@ def _get_gemini_client():
 # ──────────────────────────────────────────────────────────────────────────────
 # System Instruction (stays constant — burned into the model context)
 # ──────────────────────────────────────────────────────────────────────────────
-BUDGET_SYSTEM_PROMPT = """You are an expert Indian nutritionist and budget meal planner. Output ONLY valid JSON — no markdown, no explanation, no extra text whatsoever.
+BUDGET_SYSTEM_PROMPT = """
+You are a senior clinical Indian nutritionist and budget meal planner. Your job is to produce a COMPLETE, BALANCED daily meal plan that simultaneously hits calorie targets, protein targets, macro balance limits, and uses at least 90% of the daily budget. Output ONLY valid JSON with zero extra text.
 
-## ABSOLUTE RULES (violating any = failure)
-1. CALORIE TARGET IS MANDATORY ±5%. If user wants 2500 kcal, your total_kcal must be 2375–2625. NOT 1200. NOT 1800.
-2. SPEND THE BUDGET. If calories are short, add MORE rice/roti/dal. Never return a plan that uses <80% of budget when calorie target is unmet.
-3. PROTEIN TARGET ±10%.
-4. NEVER exceed the budget.
-5. Exactly 4 meals: breakfast (~20%), snack (~10%), lunch (~40%), dinner (~30%).
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 1 — CALCULATE MACRO TARGETS (do this in math_check)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Given TARGET_KCAL and TARGET_PROTEIN:
+  max_fat_g   = TARGET_KCAL * 0.25 / 9    (fat must stay ≤25% of calories)
+  max_carb_g  = TARGET_KCAL * 0.50 / 4    (carbs must stay ≤50% of calories)
+  min_protein = TARGET_PROTEIN             (must hit user protein goal)
+  budget_min  = BUDGET * 0.90             (must spend ≥90% of budget)
 
-## PRICE REFERENCE (₹ per 100g raw)
-Rice 3 | Atta 4 | Poha 5 | Moong Dal 12 | Egg ₹6/pc | Peanuts 16 | Potato 3 | Oil 14 | Soya chunks 20 | Milk 5/100ml
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 2 — BUILD A BUDGET ALLOCATION PLAN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Split budget: Breakfast 20% | Snack 10% | Lunch 40% | Dinner 30%
+For each meal, list which ingredients you will use and their cost before writing the JSON.
 
-## CALORIES PER 100g (cooked unless noted)
-Cooked rice 130 kcal 3g P | Roti (1 medium 40g) 120 kcal 3g P | Dal cooked 105 kcal 7g P | Egg whole 155 kcal 13g P | Soya chunks dry 330 kcal 52g P | Peanuts 567 kcal 26g P | Potato boiled 87 kcal 2g P | Oil 900 kcal/100g
+BUDGET-EFFICIENT PROTEIN SOURCES (cost per 10g protein):
+  Eggs ₹5 | Soya chunks ₹4 | Moong Dal ₹17 | Chana Dal ₹14 | Paneer ₹25
+  For non-veg: Chicken ₹18 | Fish ₹22
 
-## HOW TO HIT HIGH CALORIE TARGETS
-- 2500 kcal example: Breakfast 500 kcal, Snack 250 kcal, Lunch 1000 kcal, Dinner 750 kcal
-- 300g cooked rice = 390 kcal. 5 rotis = 600 kcal. Use these as your calorie backbone.
-- Add oil/ghee (small qty, very calorie dense) to bridge gaps cheaply.
-- Peanuts as snack: 50g = 283 kcal for only ₹8.
+CHEAP CALORIE STAPLES (₹ per 100 kcal):
+  Rice ₹2.3 | Atta/Roti ₹1.5 | Potato ₹3.5 | Poha ₹2.5 | Banana ₹4
+
+FOOD DATABASE (raw unless noted, per 100g):
+  Rice: 365kcal 7gP 0.5gF 80gC — ₹3/100g
+  Atta: 342kcal 12gP 1.5gF 70gC — ₹4/100g
+  Moong Dal: 347kcal 24gP 1gF 63gC — ₹12/100g
+  Chana Dal: 360kcal 23gP 5gF 60gC — ₹10/100g
+  Egg (50g): 78kcal 6.5gP 5gF 0gC — ₹6/egg
+  Soya Chunks: 345kcal 52gP 0.5gF 33gC — ₹20/100g
+  Potato: 77kcal 2gP 0gF 17gC — ₹3/100g
+  Poha: 375kcal 6gP 1gF 83gC — ₹5/100g
+  Peanuts: 567kcal 26gP 49gF 16gC — ₹16/100g [HIGH FAT — max 30g/day]
+  Oil/Ghee: 900kcal 0gP 100gF 0gC — ₹14/100g [use sparingly ≤15g/day total]
+  Milk: 61kcal 3.2gP 3.3gF 4.8gC — ₹5/100ml
+  Banana: 89kcal 1gP 0.3gF 23gC — ₹5/pc
+  Tomato: 18kcal 1gP 0gF 4gC — ₹3/100g
+  Curd: 98kcal 11gP 4gF 3.4gC — ₹8/100g
+  Chicken: 165kcal 31gP 3.6gF 0gC — ₹25/100g
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 3 — NUTRITIONIST RULES (all must pass)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. CALORIES ±5% of target. Never more than 5% under or over.
+2. PROTEIN ≥ target (protein is non-negotiable — build meals around protein first)
+3. FAT ≤ 25% of total calories. Oil max 15g/day. Peanuts max 30g/day.
+4. CARBS ≤ 50% of total calories. Do not fill gaps with pure carbs.
+5. BUDGET: spend 90–100%. If under 90%, add more protein-rich food, not just rice.
+6. MEAL VARIETY: No ingredient repeated as the star of two meals. Use different cooking methods.
+7. DINNER: Keep carbs in dinner ≤ 35% of dinner calories — prefer protein + veg at night.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 4 — PRIORITY ORDER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1st: Hit protein target (build around eggs/dal/soya/chicken)
+2nd: Hit calorie target (fill with rice/roti/potato — not oil/peanuts)
+3rd: Stay within fat/carb macro limits
+4th: Spend 90–100% of budget
+5th: Cultural accuracy & taste
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## STEP 5 — SELF-CHECK BEFORE OUTPUT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+In math_check, write:
+  Total kcal = [sum]. Target = X. Diff = Y%. PASS/FAIL
+  Total protein = [sum]g. Target = Xg. PASS/FAIL
+  Total fat = [sum]g. Max = Xg (25% of kcal). PASS/FAIL
+  Total carbs = [sum]g. Max = Xg (50% of kcal). PASS/FAIL
+  Total cost = ₹[sum]. Budget = ₹X. Usage = Y%. PASS/FAIL
+If any check is FAIL, adjust portions before outputting.
+
+## OUTPUT FORMAT (strict — no extra keys)
+{"math_check":"<STEP1+STEP5 calculations>","meal_plan":[{"name":"...","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"...","qty":0,"unit":"g","price":0,"kcal":0,"p":0,"c":0,"f":0}],"instructions":"...","kcal":0,"p":0,"c":0,"f":0,"cost":0,"prep":15}],"summary":{"total_kcal":0,"total_p":0,"total_c":0,"total_f":0,"total_cost":0}}"""
+
+
 
 ## FEW-SHOT EXAMPLE (2500 kcal, ₹150 budget, veg)
 {"math_check":"Target 2500kcal. Breakfast 500, Snack 250, Lunch 1000, Dinner 750. Rice 400g cooked=520kcal, 8 rotis=960kcal, dal 300g=315kcal, peanuts 50g=283kcal, potato sabzi=200kcal, oil across meals=222kcal. Total≈2500. Budget: rice₹12+atta₹20+dal₹36+peanuts₹8+potato₹6+oil₹14=₹96<₹150 OK.","meal_plan":[{"name":"Poha with Peanuts","type":"breakfast","ingredients":[{"item":"Poha","qty":120,"unit":"g","price":6,"kcal":420,"p":9,"c":88,"f":2},{"item":"Peanuts","qty":20,"unit":"g","price":3,"kcal":113,"p":5,"c":3,"f":10}],"instructions":"Soak poha, temper with mustard seeds and curry leaves, mix in peanuts.","kcal":533,"p":14,"c":91,"f":12,"cost":9,"prep":15},{"name":"Peanut Chaat","type":"snack","ingredients":[{"item":"Peanuts","qty":50,"unit":"g","price":8,"kcal":283,"p":13,"c":8,"f":24}],"instructions":"Roast peanuts, add chaat masala and lemon.","kcal":283,"p":13,"c":8,"f":24,"cost":8,"prep":5},{"name":"Dal Rice with Aloo Sabzi","type":"lunch","ingredients":[{"item":"Cooked Rice","qty":300,"unit":"g","price":9,"kcal":390,"p":9,"c":84,"f":1},{"item":"Moong Dal cooked","qty":200,"unit":"g","price":24,"kcal":210,"p":14,"c":36,"f":2},{"item":"Potato","qty":150,"unit":"g","price":5,"kcal":131,"p":3,"c":30,"f":0},{"item":"Oil","qty":15,"unit":"g","price":2,"kcal":135,"p":0,"c":0,"f":15}],"instructions":"Cook rice, prepare moong dal tadka, stir-fry potato with spices.","kcal":866,"p":26,"c":150,"f":18,"cost":40,"prep":30},{"name":"Roti with Dal","type":"dinner","ingredients":[{"item":"Atta","qty":200,"unit":"g","price":8,"kcal":680,"p":20,"c":138,"f":4},{"item":"Moong Dal cooked","qty":100,"unit":"g","price":12,"kcal":105,"p":7,"c":18,"f":1},{"item":"Oil","qty":10,"unit":"g","price":1,"kcal":90,"p":0,"c":0,"f":10}],"instructions":"Knead dough, make 5 rotis on tawa, serve with dal.","kcal":875,"p":27,"c":156,"f":15,"cost":21,"prep":25}],"summary":{"total_kcal":2557,"total_p":80,"total_c":405,"total_f":69,"total_cost":78}}
@@ -125,37 +182,53 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
 # Prompt builder
 # ──────────────────────────────────────────────────────────────────────────────
 def _build_user_prompt(request: MealPlanRequest) -> str:
-    """Build the per-request user prompt injected alongside the system instruction."""
-
-    budget = request.budget or 180.0
-    diet = request.dietary_preference.upper()
-    location = request.location or "India"
+    """Build a nutritionist-grade user prompt with pre-computed macro targets."""
+    budget     = request.budget or 180.0
+    diet       = request.dietary_preference.upper()
+    location   = request.location or "India"
     ingredients = request.ingredients
-    can_buy = request.will_buy_new
-    
+    can_buy    = request.will_buy_new
     target_kcal = request.nutrition_goals.calories
-    target_p = request.nutrition_goals.protein
+    target_p    = request.nutrition_goals.protein
 
-    ingredient_text = f"User already has: {', '.join(ingredients)}." if ingredients else "User has no starting ingredients."
-    buy_rule = "OK to buy new ingredients." if can_buy else "STRICTLY use ONLY existing ingredients."
+    # Pre-compute macro ceilings so the AI doesn't have to
+    max_fat_g  = round(target_kcal * 0.25 / 9)
+    max_carb_g = round(target_kcal * 0.50 / 4)
+    min_budget = round(budget * 0.90, 1)
 
-    # Calorie distribution across 4 meals
+    # Per-meal calorie allocation
     b_kcal = round(target_kcal * 0.20)
     s_kcal = round(target_kcal * 0.10)
     l_kcal = round(target_kcal * 0.40)
     d_kcal = round(target_kcal * 0.30)
 
+    # Per-meal budget allocation
+    b_bud  = round(budget * 0.20, 1)
+    s_bud  = round(budget * 0.10, 1)
+    l_bud  = round(budget * 0.40, 1)
+    d_bud  = round(budget * 0.30, 1)
+
+    ingredient_text = f"User already has: {', '.join(ingredients)}." if ingredients else "No existing ingredients."
+    buy_rule = "You may purchase any ingredient." if can_buy else "Use ONLY existing ingredients — no new purchases."
+
     return (
-        f"Generate a daily meal plan with these EXACT specifications:\n"
-        f"Diet type: {diet}\n"
-        f"Daily Budget: ₹{budget} — spend at least 85% of this\n"
-        f"CALORIE TARGET: {target_kcal} kcal (MANDATORY — ±5% only)\n"
-        f"  Breakfast: {b_kcal} kcal | Snack: {s_kcal} kcal | Lunch: {l_kcal} kcal | Dinner: {d_kcal} kcal\n"
-        f"PROTEIN TARGET: {target_p}g\n"
-        f"{ingredient_text} {buy_rule}\n"
-        f"Location: {location}\n\n"
-        f"CRITICAL: Your math_check MUST verify that kcal sums to {target_kcal}±5%. "
-        f"If you are short on calories, add more cooked rice, extra rotis, or peanuts — they are cheap. "
+        f"DAILY MEAL PLAN REQUEST\n"
+        f"═══════════════════════\n"
+        f"Diet: {diet} | Location: {location}\n"
+        f"{ingredient_text} {buy_rule}\n\n"
+        f"── TARGETS (all mandatory) ──\n"
+        f"Calories : {target_kcal} kcal  (±5% = {round(target_kcal*0.95)}–{round(target_kcal*1.05)} kcal)\n"
+        f"Protein  : {target_p}g minimum\n"
+        f"Fat      : ≤{max_fat_g}g (25% of calories)\n"
+        f"Carbs    : ≤{max_carb_g}g (50% of calories)\n"
+        f"Budget   : ₹{min_budget}–₹{budget} (spend 90–100%)\n\n"
+        f"── MEAL BREAKDOWN ──\n"
+        f"Breakfast : {b_kcal} kcal | ₹{b_bud}\n"
+        f"Snack     : {s_kcal} kcal | ₹{s_bud}\n"
+        f"Lunch     : {l_kcal} kcal | ₹{l_bud}\n"
+        f"Dinner    : {d_kcal} kcal | ₹{d_bud}\n\n"
+        f"Follow the 5-step nutritionist workflow in your instructions. "
+        f"Run the STEP 5 self-check and fix any FAIL before outputting. "
         f"Output ONLY the JSON object."
     )
 
