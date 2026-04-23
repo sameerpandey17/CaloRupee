@@ -13,9 +13,9 @@ from ..config import settings
 from ..schemas import MealPlanRequest, MealPlanResponse, MealDetails
 
 
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Configure Gemini API
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Client initialization will happen per call or lazily to ensure settings are loaded
 def _get_gemini_client():
     if not settings.gemini_api_key:
@@ -23,99 +23,91 @@ def _get_gemini_client():
     return genai.Client(api_key=settings.gemini_api_key)
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# System Instruction (stays constant — burned into the model context)
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
+# System Instruction (stays constant  -  burned into the model context)
+# ------------------------------------------------------------------------------
 BUDGET_SYSTEM_PROMPT = """
 You are a senior clinical Indian nutritionist and budget meal planner. Your job is to produce a COMPLETE, BALANCED daily meal plan that simultaneously hits calorie targets, protein targets, macro balance limits, and uses at least 90% of the daily budget. Output ONLY valid JSON with zero extra text.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## STEP 1 — CALCULATE MACRO TARGETS (do this in math_check)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+=======================================
+## STEP 1  -  CALCULATE MACRO TARGETS (do this in math_check)
+=======================================
 Given TARGET_KCAL and TARGET_PROTEIN:
-  max_fat_g   = TARGET_KCAL * 0.25 / 9    (fat must stay ≤25% of calories)
-  max_carb_g  = TARGET_KCAL * 0.50 / 4    (carbs must stay ≤50% of calories)
+  max_fat_g   = TARGET_KCAL * 0.25 / 9    (fat must stay <=25% of calories)
+  max_carb_g  = TARGET_KCAL * 0.50 / 4    (carbs must stay <=50% of calories)
   min_protein = TARGET_PROTEIN             (must hit user protein goal)
-  budget_min  = BUDGET * 0.90             (must spend ≥90% of budget)
+  budget_min  = BUDGET * 0.90             (must spend >=90% of budget)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## STEP 2 — BUILD A BUDGET ALLOCATION PLAN
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+=======================================
+## STEP 2  -  BUILD A BUDGET ALLOCATION PLAN
+=======================================
 Split budget: Breakfast 20% | Snack 10% | Lunch 40% | Dinner 30%
 For each meal, list which ingredients you will use and their cost before writing the JSON.
 
 BUDGET-EFFICIENT PROTEIN SOURCES (cost per 10g protein):
-  Eggs ₹5 | Soya chunks ₹4 | Moong Dal ₹17 | Chana Dal ₹14 | Paneer ₹25
-  For non-veg: Chicken ₹18 | Fish ₹22
+  Eggs Rs.5 | Soya chunks Rs.4 | Moong Dal Rs.17 | Chana Dal Rs.14 | Paneer Rs.25
+  For non-veg: Chicken Rs.18 | Fish Rs.22
 
-CHEAP CALORIE STAPLES (₹ per 100 kcal):
-  Rice ₹2.3 | Atta/Roti ₹1.5 | Potato ₹3.5 | Poha ₹2.5 | Banana ₹4
+CHEAP CALORIE STAPLES (Rs. per 100 kcal):
+  Rice Rs.2.3 | Atta/Roti Rs.1.5 | Potato Rs.3.5 | Poha Rs.2.5 | Banana Rs.4
 
 FOOD DATABASE (raw unless noted, per 100g):
-  Rice: 365kcal 7gP 0.5gF 80gC — ₹3/100g
-  Atta: 342kcal 12gP 1.5gF 70gC — ₹4/100g
-  Moong Dal: 347kcal 24gP 1gF 63gC — ₹12/100g
-  Chana Dal: 360kcal 23gP 5gF 60gC — ₹10/100g
-  Egg (50g): 78kcal 6.5gP 5gF 0gC — ₹6/egg
-  Soya Chunks: 345kcal 52gP 0.5gF 33gC — ₹20/100g
-  Potato: 77kcal 2gP 0gF 17gC — ₹3/100g
-  Poha: 375kcal 6gP 1gF 83gC — ₹5/100g
-  Peanuts: 567kcal 26gP 49gF 16gC — ₹16/100g [HIGH FAT — max 30g/day]
-  Oil/Ghee: 900kcal 0gP 100gF 0gC — ₹14/100g [use sparingly ≤15g/day total]
-  Milk: 61kcal 3.2gP 3.3gF 4.8gC — ₹5/100ml
-  Banana: 89kcal 1gP 0.3gF 23gC — ₹5/pc
-  Tomato: 18kcal 1gP 0gF 4gC — ₹3/100g
-  Curd: 98kcal 11gP 4gF 3.4gC — ₹8/100g
-  Chicken: 165kcal 31gP 3.6gF 0gC — ₹25/100g
+  Rice: 365kcal 7gP 0.5gF 80gC  -  Rs.3/100g
+  Atta: 342kcal 12gP 1.5gF 70gC  -  Rs.4/100g
+  Moong Dal: 347kcal 24gP 1gF 63gC  -  Rs.12/100g
+  Chana Dal: 360kcal 23gP 5gF 60gC  -  Rs.10/100g
+  Egg (50g): 78kcal 6.5gP 5gF 0gC  -  Rs.6/egg
+  Soya Chunks: 345kcal 52gP 0.5gF 33gC  -  Rs.20/100g
+  Potato: 77kcal 2gP 0gF 17gC  -  Rs.3/100g
+  Poha: 375kcal 6gP 1gF 83gC  -  Rs.5/100g
+  Peanuts: 567kcal 26gP 49gF 16gC  -  Rs.16/100g [HIGH FAT  -  max 30g/day]
+  Oil/Ghee: 900kcal 0gP 100gF 0gC  -  Rs.14/100g [use sparingly <=15g/day total]
+  Milk: 61kcal 3.2gP 3.3gF 4.8gC  -  Rs.5/100ml
+  Banana: 89kcal 1gP 0.3gF 23gC  -  Rs.5/pc
+  Tomato: 18kcal 1gP 0gF 4gC  -  Rs.3/100g
+  Curd: 98kcal 11gP 4gF 3.4gC  -  Rs.8/100g
+  Chicken: 165kcal 31gP 3.6gF 0gC  -  Rs.25/100g
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## STEP 3 — NUTRITIONIST RULES (all must pass)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. CALORIES ±5% of target. Never more than 5% under or over.
-2. PROTEIN ≥ target (protein is non-negotiable — build meals around protein first)
-3. FAT ≤ 25% of total calories. Oil max 15g/day. Peanuts max 30g/day.
-4. CARBS ≤ 50% of total calories. Do not fill gaps with pure carbs.
-5. BUDGET: spend 90–100%. If under 90%, add more protein-rich food, not just rice.
+=======================================
+## STEP 3  -  NUTRITIONIST RULES (all must pass)
+=======================================
+1. CALORIES +/-5% of target. Never more than 5% under or over.
+2. PROTEIN >= target (protein is non-negotiable  -  build meals around protein first)
+3. FAT <= 25% of total calories. Oil max 15g/day. Peanuts max 30g/day.
+4. CARBS <= 50% of total calories. Do not fill gaps with pure carbs.
+5. BUDGET: spend 90-100%. If under 90%, add more protein-rich food, not just rice.
 6. MEAL VARIETY: No ingredient repeated as the star of two meals. Use different cooking methods.
-7. DINNER: Keep carbs in dinner ≤ 35% of dinner calories — prefer protein + veg at night.
+7. DINNER: Keep carbs in dinner <= 35% of dinner calories  -  prefer protein + veg at night.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## STEP 4 — PRIORITY ORDER
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+=======================================
+## STEP 4  -  PRIORITY ORDER
+=======================================
 1st: Hit protein target (build around eggs/dal/soya/chicken)
-2nd: Hit calorie target (fill with rice/roti/potato — not oil/peanuts)
+2nd: Hit calorie target (fill with rice/roti/potato  -  not oil/peanuts)
 3rd: Stay within fat/carb macro limits
-4th: Spend 90–100% of budget
+4th: Spend 90-100% of budget
 5th: Cultural accuracy & taste
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-## STEP 5 — SELF-CHECK BEFORE OUTPUT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+=======================================
+## STEP 5  -  SELF-CHECK BEFORE OUTPUT
+=======================================
 In math_check, write:
   Total kcal = [sum]. Target = X. Diff = Y%. PASS/FAIL
   Total protein = [sum]g. Target = Xg. PASS/FAIL
   Total fat = [sum]g. Max = Xg (25% of kcal). PASS/FAIL
   Total carbs = [sum]g. Max = Xg (50% of kcal). PASS/FAIL
-  Total cost = ₹[sum]. Budget = ₹X. Usage = Y%. PASS/FAIL
+  Total cost = Rs.[sum]. Budget = Rs.X. Usage = Y%. PASS/FAIL
 If any check is FAIL, adjust portions before outputting.
 
-## OUTPUT FORMAT (strict — no extra keys)
+## OUTPUT FORMAT (strict  -  no extra keys)
 {"math_check":"<STEP1+STEP5 calculations>","meal_plan":[{"name":"...","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"...","qty":0,"unit":"g","price":0,"kcal":0,"p":0,"c":0,"f":0}],"instructions":"...","kcal":0,"p":0,"c":0,"f":0,"cost":0,"prep":15}],"summary":{"total_kcal":0,"total_p":0,"total_c":0,"total_f":0,"total_cost":0}}"""
-
-
-
-## FEW-SHOT EXAMPLE (2500 kcal, ₹150 budget, veg)
-{"math_check":"Target 2500kcal. Breakfast 500, Snack 250, Lunch 1000, Dinner 750. Rice 400g cooked=520kcal, 8 rotis=960kcal, dal 300g=315kcal, peanuts 50g=283kcal, potato sabzi=200kcal, oil across meals=222kcal. Total≈2500. Budget: rice₹12+atta₹20+dal₹36+peanuts₹8+potato₹6+oil₹14=₹96<₹150 OK.","meal_plan":[{"name":"Poha with Peanuts","type":"breakfast","ingredients":[{"item":"Poha","qty":120,"unit":"g","price":6,"kcal":420,"p":9,"c":88,"f":2},{"item":"Peanuts","qty":20,"unit":"g","price":3,"kcal":113,"p":5,"c":3,"f":10}],"instructions":"Soak poha, temper with mustard seeds and curry leaves, mix in peanuts.","kcal":533,"p":14,"c":91,"f":12,"cost":9,"prep":15},{"name":"Peanut Chaat","type":"snack","ingredients":[{"item":"Peanuts","qty":50,"unit":"g","price":8,"kcal":283,"p":13,"c":8,"f":24}],"instructions":"Roast peanuts, add chaat masala and lemon.","kcal":283,"p":13,"c":8,"f":24,"cost":8,"prep":5},{"name":"Dal Rice with Aloo Sabzi","type":"lunch","ingredients":[{"item":"Cooked Rice","qty":300,"unit":"g","price":9,"kcal":390,"p":9,"c":84,"f":1},{"item":"Moong Dal cooked","qty":200,"unit":"g","price":24,"kcal":210,"p":14,"c":36,"f":2},{"item":"Potato","qty":150,"unit":"g","price":5,"kcal":131,"p":3,"c":30,"f":0},{"item":"Oil","qty":15,"unit":"g","price":2,"kcal":135,"p":0,"c":0,"f":15}],"instructions":"Cook rice, prepare moong dal tadka, stir-fry potato with spices.","kcal":866,"p":26,"c":150,"f":18,"cost":40,"prep":30},{"name":"Roti with Dal","type":"dinner","ingredients":[{"item":"Atta","qty":200,"unit":"g","price":8,"kcal":680,"p":20,"c":138,"f":4},{"item":"Moong Dal cooked","qty":100,"unit":"g","price":12,"kcal":105,"p":7,"c":18,"f":1},{"item":"Oil","qty":10,"unit":"g","price":1,"kcal":90,"p":0,"c":0,"f":10}],"instructions":"Knead dough, make 5 rotis on tawa, serve with dal.","kcal":875,"p":27,"c":156,"f":15,"cost":21,"prep":25}],"summary":{"total_kcal":2557,"total_p":80,"total_c":405,"total_f":69,"total_cost":78}}
-
-## OUTPUT FORMAT
-{"math_check":"<your step-by-step calorie math>","meal_plan":[{"name":"...","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"...","qty":0,"unit":"g","price":0,"kcal":0,"p":0,"c":0,"f":0}],"instructions":"...","kcal":0,"p":0,"c":0,"f":0,"cost":0,"prep":15}],"summary":{"total_kcal":0,"total_p":0,"total_c":0,"total_f":0,"total_cost":0}}"""
 
 
 from fastapi import HTTPException
 
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Public entry point
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
     """
     Generate meal plan using Groq (primary) or Gemini (secondary).
@@ -130,9 +122,9 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
     prompt = _build_user_prompt(request)
     target_kcal = request.nutrition_goals.calories
     target_prot = request.nutrition_goals.protein
-    print(f"\n{'='*50}\nGENERATING PLAN\nTarget: {target_kcal} kcal | {target_prot}g protein\nBudget: ₹{request.budget}\n{'='*50}")
+    print(f"\n{'='*50}\nGENERATING PLAN\nTarget: {target_kcal} kcal | {target_prot}g protein\nBudget: Rs.{request.budget}\n{'='*50}")
 
-    # 1. Try OpenRouter with Qwen3-235B (Primary — best instruction following)
+    # 1. Try OpenRouter with Qwen3-235B (Primary  -  best instruction following)
     if settings.openrouter_api_key:
         try:
             print("[AI] Trying Qwen3-235B via OpenRouter...")
@@ -179,9 +171,9 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
     raise HTTPException(status_code=503, detail=error_msg)
 
 
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Prompt builder
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 def _build_user_prompt(request: MealPlanRequest) -> str:
     """Build a nutritionist-grade user prompt with pre-computed macro targets."""
     budget     = request.budget or 180.0
@@ -210,40 +202,40 @@ def _build_user_prompt(request: MealPlanRequest) -> str:
     d_bud  = round(budget * 0.30, 1)
 
     ingredient_text = f"User already has: {', '.join(ingredients)}." if ingredients else "No existing ingredients."
-    buy_rule = "You may purchase any ingredient." if can_buy else "Use ONLY existing ingredients — no new purchases."
+    buy_rule = "You may purchase any ingredient." if can_buy else "Use ONLY existing ingredients  -  no new purchases."
 
     return (
         f"DAILY MEAL PLAN REQUEST\n"
-        f"═══════════════════════\n"
+        f"=======================\n"
         f"Diet: {diet} | Location: {location}\n"
         f"{ingredient_text} {buy_rule}\n\n"
-        f"── TARGETS (all mandatory) ──\n"
-        f"Calories : {target_kcal} kcal  (±5% = {round(target_kcal*0.95)}–{round(target_kcal*1.05)} kcal)\n"
+        f"-- TARGETS (all mandatory) --\n"
+        f"Calories : {target_kcal} kcal  (+/-5% = {round(target_kcal*0.95)}-{round(target_kcal*1.05)} kcal)\n"
         f"Protein  : {target_p}g minimum\n"
-        f"Fat      : ≤{max_fat_g}g (25% of calories)\n"
-        f"Carbs    : ≤{max_carb_g}g (50% of calories)\n"
-        f"Budget   : ₹{min_budget}–₹{budget} (spend 90–100%)\n\n"
-        f"── MEAL BREAKDOWN ──\n"
-        f"Breakfast : {b_kcal} kcal | ₹{b_bud}\n"
-        f"Snack     : {s_kcal} kcal | ₹{s_bud}\n"
-        f"Lunch     : {l_kcal} kcal | ₹{l_bud}\n"
-        f"Dinner    : {d_kcal} kcal | ₹{d_bud}\n\n"
+        f"Fat      : <={max_fat_g}g (25% of calories)\n"
+        f"Carbs    : <={max_carb_g}g (50% of calories)\n"
+        f"Budget   : Rs.{min_budget}-Rs.{budget} (spend 90-100%)\n\n"
+        f"-- MEAL BREAKDOWN --\n"
+        f"Breakfast : {b_kcal} kcal | Rs.{b_bud}\n"
+        f"Snack     : {s_kcal} kcal | Rs.{s_bud}\n"
+        f"Lunch     : {l_kcal} kcal | Rs.{l_bud}\n"
+        f"Dinner    : {d_kcal} kcal | Rs.{d_bud}\n\n"
         f"Follow the 5-step nutritionist workflow in your instructions. "
         f"Run the STEP 5 self-check and fix any FAIL before outputting. "
         f"Output ONLY the JSON object."
     )
 
 
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Gemini API call
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 async def _call_gemini_api(prompt: str) -> str:
-    """Call Gemini 2.5 Flash (thinking model — best free option for math-heavy tasks)."""
+    """Call Gemini 2.5 Flash (thinking model  -  best free option for math-heavy tasks)."""
     client = _get_gemini_client()
     if not client:
         raise ValueError("Gemini API key is not configured.")
 
-    # Gemini 2.5 Flash has built-in thinking — much better at calorie math
+    # Gemini 2.5 Flash has built-in thinking  -  much better at calorie math
     MODELS_TO_TRY = [
         "gemini-2.5-flash-preview-04-17",  # Best free: thinking model
         "gemini-2.0-flash",                # Fast fallback
@@ -319,21 +311,21 @@ async def _call_openrouter_api(prompt: str) -> str:
         return data["choices"][0]["message"]["content"]
 
 
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Calorie accuracy logger
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 def _log_calorie_accuracy(actual: int, target: int) -> None:
     """Log a PASS/WARN based on how close the plan is to the calorie target."""
     if target == 0:
         return
     pct = actual / target * 100
-    status = "✅ PASS" if 85 <= pct <= 115 else "❌ WARN — CALORIE MISS"
+    status = "PASS PASS" if 85 <= pct <= 115 else "FAIL WARN  -  CALORIE MISS"
     print(f"[CALORIE CHECK] {status}: got {actual} kcal vs target {target} kcal ({pct:.1f}%)")
 
 
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Response parser
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
     """
     Parse the AI JSON format into a list of meal dicts.
@@ -368,7 +360,7 @@ def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
                     price = ing.get("price") or ing.get("price_rupees", 0)
                     kcal = ing.get("kcal") or ing.get("calories", 0)
                     p = ing.get("p") or ing.get("protein_g", 0)
-                    ingredient_strings.append(f"{qty}{unit} {item} — ₹{price} ({kcal}c, {p}p)")
+                    ingredient_strings.append(f"{qty}{unit} {item}  -  Rs.{price} ({kcal}c, {p}p)")
                 else:
                     ingredient_strings.append(str(ing))
 
@@ -400,9 +392,9 @@ def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
         return []
 
 
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 # Format into MealPlanResponse
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
 def _format_meal_plan(meals: list, request: MealPlanRequest) -> MealPlanResponse:
     """Convert parsed meal dicts into the API response schema."""
     meal_details = []
@@ -434,19 +426,19 @@ def _format_meal_plan(meals: list, request: MealPlanRequest) -> MealPlanResponse
     )
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Calorie enforcer — runs AFTER parsing, before formatting
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
+# Calorie enforcer  -  runs AFTER parsing, before formatting
+# ------------------------------------------------------------------------------
 def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
     """
     Nutritionist-safe calorie enforcer.
     Rules:
-      - If plan is within ±12%: do nothing.
+      - If plan is within +/-12%: do nothing.
       - If over target: do nothing (slightly over is fine).
-      - If under by ≤35%: proportionally scale each meal (increase portions).
+      - If under by <=35%: proportionally scale each meal (increase portions).
       - If under by >35%: add one 'Extra Rice & Dal' snack to bridge gap.
-        - PRIMARY filler: cooked rice (130 kcal/100g) — cheap, neutral macro profile.
-        - SECONDARY filler: cooked dal (105 kcal/100g) — adds protein too.
+        - PRIMARY filler: cooked rice (130 kcal/100g)  -  cheap, neutral macro profile.
+        - SECONDARY filler: cooked dal (105 kcal/100g)  -  adds protein too.
         - PEANUTS: max 30g ever (high fat, not suitable in large amounts).
     """
     target_kcal = request.nutrition_goals.calories
@@ -458,11 +450,11 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
     current_kcal = sum(m.get("nutrition", {}).get("calories", 0) for m in meals)
     current_cost = sum(m.get("estimated_cost", 0) for m in meals)
     gap = target_kcal - current_kcal
-    tolerance = target_kcal * 0.12  # ±12% is acceptable
+    tolerance = target_kcal * 0.12  # +/-12% is acceptable
 
     print(f"[ENFORCER] Current: {current_kcal} kcal | Target: {target_kcal} kcal | Gap: {gap:.0f} kcal")
 
-    # Within tolerance or over target → return as-is
+    # Within tolerance or over target -> return as-is
     if abs(gap) <= tolerance or gap < 0:
         print(f"[ENFORCER] Within tolerance or over target. No correction.")
         return meals
@@ -470,10 +462,10 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
     budget_remaining = max(budget - current_cost, 0)
     gap_pct = gap / target_kcal
 
-    # ── Strategy A: Scale portions proportionally (for moderate gaps ≤35%) ──
+    # -- Strategy A: Scale portions proportionally (for moderate gaps <=35%) --
     if gap_pct <= 0.35:
         scale = target_kcal / max(current_kcal, 1)
-        print(f"[ENFORCER] Strategy A — scaling meals ×{scale:.2f}")
+        print(f"[ENFORCER] Strategy A  -  scaling meals x{scale:.2f}")
         scaled = []
         for m in meals:
             n = m.get("nutrition", {})
@@ -486,13 +478,13 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
             }
             s["estimated_cost"] = round(m.get("estimated_cost", 0) * scale, 2)
             s["ingredients"] = list(m.get("ingredients", [])) + [
-                f"[Portions scaled ×{scale:.1f} to reach {target_kcal} kcal target]"
+                f"[Portions scaled x{scale:.1f} to reach {target_kcal} kcal target]"
             ]
             scaled.append(s)
         return scaled
 
-    # ── Strategy B: Inject a balanced rice + dal top-up (for large gaps >35%) ──
-    print(f"[ENFORCER] Strategy B — injecting rice+dal top-up for {gap:.0f} kcal gap")
+    # -- Strategy B: Inject a balanced rice + dal top-up (for large gaps >35%) --
+    print(f"[ENFORCER] Strategy B  -  injecting rice+dal top-up for {gap:.0f} kcal gap")
 
     # Nutritional constants (per 100g cooked)
     RICE  = {"kcal": 130, "p": 3,  "c": 28, "f": 0.3, "cost_per_100g": 1.5}  # cheapest kcal
@@ -503,7 +495,7 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
     remaining_gap = gap
     remaining_budget = budget_remaining
 
-    # 1. Add peanuts first — but HARD CAP at 30g (health limit)
+    # 1. Add peanuts first  -  but HARD CAP at 30g (health limit)
     if remaining_budget >= 5 and remaining_gap > 100:
         pnut_g = min(30.0, (remaining_gap / PNUT["kcal"]) * 100)
         pnut_g = min(pnut_g, (remaining_budget / PNUT["cost_per_100g"]) * 100)
@@ -569,7 +561,7 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
     total_topup_f    = sum(i["f"]    for i in topup_items)
 
     ingredient_strings = [
-        f"{i['g']}g {i['item']} — ₹{i['cost']} ({i['kcal']} kcal, {i['p']}g P)"
+        f"{i['g']}g {i['item']}  -  Rs.{i['cost']} ({i['kcal']} kcal, {i['p']}g P)"
         for i in topup_items
     ]
 
@@ -587,7 +579,7 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
         "preparation_time": 5,
         "description": (
             f"Added to bridge a {int(gap)} kcal gap. "
-            f"Rice and dal are used as the primary calorie source — "
+            f"Rice and dal are used as the primary calorie source  -  "
             f"balanced macros, low fat, budget-friendly."
         ),
     }
@@ -597,20 +589,20 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
 
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Nutrition Estimation (public endpoint — any food query)
-# ──────────────────────────────────────────────────────────────────────────────
+# ------------------------------------------------------------------------------
+# Nutrition Estimation (public endpoint  -  any food query)
+# ------------------------------------------------------------------------------
 NUTRITION_PROMPT_SYSTEM = (
     "You are a precise nutrition database. "
     "The user may give you ONE food item OR a COMMA-SEPARATED LIST of food items with quantities. "
     "If multiple items are given, calculate the nutrition for EACH item separately then SUM them all into one combined result. "
     "Return ONLY a single JSON object with these exact keys: "
-    "name (string — short description of the combined meal, e.g. '100g Paneer + 200g Bread + 20g Mayo'), "
-    "kcal (integer — TOTAL combined calories), "
-    "protein (float — TOTAL combined protein in grams), "
-    "carbs (float — TOTAL combined carbs in grams), "
-    "fat (float — TOTAL combined fat in grams), "
-    "serving (string — e.g. 'combined total'). "
+    "name (string  -  short description of the combined meal, e.g. '100g Paneer + 200g Bread + 20g Mayo'), "
+    "kcal (integer  -  TOTAL combined calories), "
+    "protein (float  -  TOTAL combined protein in grams), "
+    "carbs (float  -  TOTAL combined carbs in grams), "
+    "fat (float  -  TOTAL combined fat in grams), "
+    "serving (string  -  e.g. 'combined total'). "
     "Use standard USDA/IFCT values. No markdown, no explanation, JSON only."
 )
 
@@ -618,7 +610,7 @@ NUTRITION_PROMPT_SYSTEM = (
 async def estimate_nutrition(food_query: str) -> dict:
     """
     Ask the AI for nutritional info of any food query.
-    Tries OpenRouter → Groq → Gemini. Returns a dict or raises ValueError.
+    Tries OpenRouter -> Groq -> Gemini. Returns a dict or raises ValueError.
     """
     user_msg = f"Nutrition for: {food_query}"
 
