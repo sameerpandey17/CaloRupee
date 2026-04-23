@@ -1,4 +1,4 @@
-# NutriMind - AI-Powered Meal Planner
+# NutriMind - AI-Powered Meal Planner 🚀
 
 A hackathon project for intelligent meal planning using AI, tailored to user preferences, budget, and nutritional goals.
 
