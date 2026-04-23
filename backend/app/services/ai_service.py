@@ -81,6 +81,7 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
             raw = await _call_openrouter_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
+                meals = _enforce_calorie_target(meals, request)
                 plan = _format_meal_plan(meals, request)
                 _log_calorie_accuracy(plan.total_nutrition.get("calories", 0), target_kcal)
                 return plan
@@ -94,6 +95,7 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
             raw = await _call_groq_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
+                meals = _enforce_calorie_target(meals, request)
                 plan = _format_meal_plan(meals, request)
                 _log_calorie_accuracy(plan.total_nutrition.get("calories", 0), target_kcal)
                 return plan
@@ -107,6 +109,7 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
             raw = await _call_gemini_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
+                meals = _enforce_calorie_target(meals, request)
                 plan = _format_meal_plan(meals, request)
                 _log_calorie_accuracy(plan.total_nutrition.get("calories", 0), target_kcal)
                 return plan
@@ -358,6 +361,122 @@ def _format_meal_plan(meals: list, request: MealPlanRequest) -> MealPlanResponse
         total_nutrition=total_nutrition,
         dietary_preference=request.dietary_preference,
     )
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Calorie enforcer — runs AFTER parsing, before formatting
+# ──────────────────────────────────────────────────────────────────────────────
+def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
+    """
+    Programmatically guarantee the meal plan hits the calorie target.
+    Strategy:
+      1. Sum current kcal from parsed meals.
+      2. If within ±10%, do nothing.
+      3. If short by <30%: proportionally scale all meal portions.
+      4. If short by >=30%: inject a 'Calorie Top-Up' snack using cheap staples
+         (cooked rice + peanuts) to bridge the gap, then proportionally scale.
+    This ensures calorie targets are met regardless of AI behaviour.
+    """
+    target_kcal = request.nutrition_goals.calories
+    budget = request.budget or 180.0
+
+    if target_kcal <= 0 or not meals:
+        return meals
+
+    current_kcal = sum(m.get("nutrition", {}).get("calories", 0) for m in meals)
+    current_cost = sum(m.get("estimated_cost", 0) for m in meals)
+    gap = target_kcal - current_kcal
+    tolerance = target_kcal * 0.10  # 10% band — acceptable
+
+    if abs(gap) <= tolerance:
+        print(f"[ENFORCER] Plan within tolerance ({current_kcal} kcal vs {target_kcal} target). No correction needed.")
+        return meals
+
+    budget_remaining = budget - current_cost
+    print(f"[ENFORCER] Gap detected: {current_kcal} kcal vs {target_kcal} target. Gap={gap:.0f} kcal. Budget left: ₹{budget_remaining:.1f}")
+
+    # ── Strategy A: Scale all meals proportionally if gap is small-moderate ──
+    if gap > 0 and gap < target_kcal * 0.40:
+        scale = target_kcal / max(current_kcal, 1)
+        print(f"[ENFORCER] Scaling all meals by {scale:.2f}x")
+        scaled_meals = []
+        for m in meals:
+            nutri = m.get("nutrition", {})
+            cost = m.get("estimated_cost", 0)
+            scaled = dict(m)
+            scaled["nutrition"] = {
+                "calories": int(nutri.get("calories", 0) * scale),
+                "protein":  int(nutri.get("protein",  0) * scale),
+                "carbs":    int(nutri.get("carbs",    0) * scale),
+                "fat":      int(nutri.get("fat",      0) * scale),
+            }
+            scaled["estimated_cost"] = round(cost * scale, 2)
+            # Update ingredient list to note the scaling
+            ing = scaled.get("ingredients", [])
+            scaled["ingredients"] = ing + [f"[+{scale:.1f}x portions to hit {target_kcal} kcal target]"]
+            scaled_meals.append(scaled)
+        return scaled_meals
+
+    # ── Strategy B: Inject a calorie top-up item if gap is large ──
+    if gap > 0:
+        # Cooked rice: 130 kcal/100g, costs ₹3/100g raw → ~₹1.5/100g cooked
+        # Peanuts:     567 kcal/100g, costs ₹16/100g
+        # We'll use rice as primary filler (cheapest kcal/₹)
+        rice_kcal_per_100g = 130
+        rice_cost_per_100g = 1.5  # cooked cost estimate
+
+        rice_grams_needed = min(
+            (gap / rice_kcal_per_100g) * 100,  # grams to close gap
+            (budget_remaining / rice_cost_per_100g) * 100  # grams we can afford
+        )
+        rice_grams_needed = max(rice_grams_needed, 0)
+        rice_kcal_added = (rice_grams_needed / 100) * rice_kcal_per_100g
+        rice_protein_added = (rice_grams_needed / 100) * 3
+        rice_cost_added = (rice_grams_needed / 100) * rice_cost_per_100g
+
+        remaining_gap = gap - rice_kcal_added
+
+        # Add peanuts if still a gap and budget allows
+        peanut_grams = 0
+        peanut_kcal = 0
+        peanut_cost = 0
+        if remaining_gap > 50 and budget_remaining - rice_cost_added > 5:
+            peanut_grams = min(
+                (remaining_gap / 567) * 100,
+                ((budget_remaining - rice_cost_added) / 16) * 100
+            )
+            peanut_kcal = (peanut_grams / 100) * 567
+            peanut_cost = (peanut_grams / 100) * 16
+
+        total_topup_kcal = rice_kcal_added + peanut_kcal
+        total_topup_cost = rice_cost_added + peanut_cost
+
+        topup_ingredients = []
+        if rice_grams_needed > 10:
+            topup_ingredients.append(f"{int(rice_grams_needed)}g Cooked Rice — ₹{rice_cost_added:.1f} ({int(rice_kcal_added)} kcal)")
+        if peanut_grams > 5:
+            topup_ingredients.append(f"{int(peanut_grams)}g Peanuts — ₹{peanut_cost:.1f} ({int(peanut_kcal)} kcal)")
+
+        if total_topup_kcal > 50:
+            topup_meal = {
+                "name": "Calorie Top-Up (Rice & Peanuts)",
+                "type": "snack",
+                "ingredients": topup_ingredients,
+                "nutrition": {
+                    "calories": int(total_topup_kcal),
+                    "protein":  int(rice_protein_added),
+                    "carbs":    int((rice_grams_needed / 100) * 28),
+                    "fat":      int((peanut_grams / 100) * 49),
+                },
+                "estimated_cost": round(total_topup_cost, 2),
+                "preparation_time": 5,
+                "description": f"Added by NutriMind to bridge the {int(gap)} kcal gap to your {target_kcal} kcal target.",
+            }
+            print(f"[ENFORCER] Injecting top-up: +{int(total_topup_kcal)} kcal, ₹{total_topup_cost:.1f}")
+            meals = list(meals) + [topup_meal]
+
+    return meals
+
 
 
 
