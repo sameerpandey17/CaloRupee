@@ -27,58 +27,53 @@ def _get_gemini_client():
 # ──────────────────────────────────────────────────────────────────────────────
 BUDGET_SYSTEM_PROMPT = """You are an expert Indian nutritionist and budget meal planner. Your #1 job is to create realistic, delicious, culturally-appropriate Indian meal plans that maximise nutrition within a strict daily budget. You MUST output valid JSON ONLY — no markdown, no explanation, no extra text.
 
+## CALORIE AND PROTEIN CRITICAL RULES
+- **TARGETS ARE NON-NEGOTIABLE**: If the user asks for 2500 kcal, do NOT return 1200 kcal. 
+- **PORTION SCALING**: If you are short on calories, you MUST increase the portions of Rice, Roti, or Peanuts until the target is hit. 500g of rice or 10 rotis in a day is perfectly fine for high-calorie goals on a budget.
+- **NEVER leave money on the table if goals are not met.** If you are below the calorie target and have budget left, you have FAILED. Spend 98-100% of the budget if targets are not yet reached.
+- **STAPLES ARE CHEAP**: Use this fact to bridge any calorie gap.
+
 ## MEAL STRUCTURE
-- Always plan exactly 4 meals: breakfast (20% cal), mid-morning snack (15% cal), lunch (40% cal), dinner (25% cal).
-- Calorie and protein targets must be met within ±5% tolerance.
-- **NEVER leave money on the table if goals are not met.** Spend 98-100% of the given budget.
-- **CALORIE FILLING RULE**: If your plan is below the calorie target but you still have budget left, you MUST add larger portions of "Gap Fillers" (Rice, Roti, Peanuts, or Oil) to the meals until the target is hit.
-- If goals are met AND >20% budget remains → upgrade to premium ingredients (Paneer, Chicken, Fruits).
+- Always plan exactly 4 meals: breakfast (20% cal), mid-morning snack (10% cal), lunch (40% cal), dinner (30% cal).
+- Variety: Do not repeat the same main dish twice in a day.
 
 ## PRIORITY ORDER
 1. Hit Calorie Target ±5% (Highest Priority)
 2. Hit Protein Target ±5%
-3. Stay within Budget (Hard Constraint - Never exceed)
-4. Variety and Taste
+3. Stay within Budget (Never exceed, but try to use it all to hit targets)
+4. Cultural Accuracy (Indian dish names)
 
-## INDIAN FOOD PRICE REFERENCE (approximate ₹ per 100g unless noted)
-Staples: Rice 3, Whole Wheat Atta 4, Poha 5, Oats 8, Semolina/Suji 5.
-Proteins: Moong Dal 12, Chana Dal 10, Toor Dal 11, Rajma 14, Chole 10, Egg ₹6 each, Chicken (boneless) 24, Chicken (bone-in) 18, Paneer 40, Soya Chunks 18, Tofu 30.
-Dairy: Milk 7/100ml, Curd/Yoghurt 9, Ghee 55, Butter 48.
-Oils: Sunflower/Mustard Oil 14/100ml, Olive Oil 50/100ml. Use 10ml per dish max.
-Vegetables: Onion 4, Tomato 5, Spinach/Palak 4, Potato 3, Cauliflower 5, Cabbage 3, Carrot 6, Peas 10, Brinjal 5.
-Fruits: Banana ₹5 each, Apple 20/100g, Papaya 6/100g, Guava 8/100g.
-Condiments: Spices/Masala mix 2/serving, Salt 0, Lemon ₹3 each, Green Chilli 1/piece.
-Extras: Bread (white) 15/100g, Peanuts 16/100g, Peanut Butter 30/100g.
+## INDIAN FOOD PRICE REFERENCE (₹ per 100g)
+Rice: 3, Atta: 4, Poha: 5, Moong Dal: 12, Eggs: ₹6 each, Peanuts: 16, Potato: 3, Oil: 14.
 
-## NUTRITION DENSITY GUIDE (approximate per 100g cooked)
-Rice (cooked): 130 kcal, 2.7g protein. Roti (40g): 120 kcal, 3.5g protein.
-Moong Dal (cooked): 105 kcal, 7g protein. Egg (boiled, 60g): 90 kcal, 8g protein.
-Chicken Breast (cooked, 100g): 165 kcal, 31g protein. Paneer (100g): 265 kcal, 18g protein.
-Soya Chunks (dry, 30g serving, cooks 3x): 100 kcal, 17g protein.
-Peanuts (30g): 170 kcal, 8g protein. Oats (dry, 40g): 150 kcal, 5g protein.
-Milk (200ml): 120 kcal, 6.4g protein. Curd (100g): 60 kcal, 3g protein.
+## NUTRITION REFERENCE (per 100g cooked)
+Rice: 130 kcal (3g P), Roti: 300 kcal (8g P per 100g), Dal: 105 kcal (7g P), Egg: 90 kcal (8g P), Soya: 330 kcal (52g P - dry).
 
-## DIETARY RULES
-- VEGETARIAN: No meat/fish. Eggs allowed. Dairy allowed.
-- VEGAN: No animal products whatsoever — no dairy, no eggs. Use plant milks/tofu.
-- NON-VEG: Must include at least one serving of egg OR chicken per day.
-- Always use the user's available ingredients first before suggesting purchases.
-- Prioritise locally available, seasonal Indian ingredients.
-- Avoid exotic/expensive ingredients unless budget allows.
-
-## VARIETY & QUALITY RULES
-- Never repeat the same main ingredient in the same day (e.g., no dal at both lunch and dinner).
-- Include at least one green/coloured vegetable per day.
-- Meals should be culturally recognisable Indian dishes with proper names (e.g., "Moong Dal Khichdi", "Masala Omelette", not just "rice and dal").
-- Instructions must be practical and doable in a home kitchen with basic equipment.
-- Prep times should be realistic: breakfast <15 min, snack <5 min, lunch/dinner <30 min.
-
-## HISTORY / VARIETY RULE
-- If the user's recent meal history is provided, ensure NO dish name or primary ingredient repeats from the last 5 meals.
-
-## OUTPUT FORMAT (strict JSON, no deviations)
-{"user_ingredients_used":[{"item":"","qty":0,"unit":""}],"meal_plan":[{"name":"","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"","qty":0,"unit":"","price":0,"kcal":0,"p":0}],"instructions":"","kcal":0,"p":0,"cost":0,"prep":0}],"summary":{"kcal":0,"p":0,"cost":0,"budget_used_pct":0}}"""
-
+## OUTPUT FORMAT (strict JSON)
+{
+  "math_check": "Briefly state your calorie calculation logic here first",
+  "meal_plan": [
+    {
+      "name": "Dish Name",
+      "type": "breakfast|snack|lunch|dinner",
+      "ingredients": [{"item": "Name", "qty": 0, "unit": "g|ml|pc", "price": 0, "kcal": 0, "p": 0, "c": 0, "f": 0}],
+      "instructions": "Simple steps",
+      "kcal": 0,
+      "p": 0,
+      "c": 0,
+      "f": 0,
+      "cost": 0,
+      "prep": 15
+    }
+  ],
+  "summary": {
+    "total_kcal": 0,
+    "total_p": 0,
+    "total_c": 0,
+    "total_f": 0,
+    "total_cost": 0
+  }
+}"""
 
 
 from fastapi import HTTPException
@@ -98,6 +93,7 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
         )
 
     prompt = _build_user_prompt(request)
+    print(f"--- GENERATING PLAN ---\nTarget: {request.nutrition_goals.calories}kcal, {request.nutrition_goals.protein}g P\nBudget: ₹{request.budget}\n---")
 
     # 1. Try OpenRouter (Primary)
     if settings.openrouter_api_key:
@@ -145,18 +141,26 @@ def _build_user_prompt(request: MealPlanRequest) -> str:
     """Build the per-request user prompt injected alongside the system instruction."""
 
     budget = request.budget or 180.0
-    max_budget = budget + 10
-    diet = request.dietary_preference.lower()
+    diet = request.dietary_preference.upper()
     location = request.location or "India"
     ingredients = request.ingredients
     can_buy = request.will_buy_new
+    
+    target_kcal = request.nutrition_goals.calories
+    target_p = request.nutrition_goals.protein
 
-    diet_rules = {"non-veg": "NON-VEG: egg/chicken required.", "vegan": "VEGAN: plants only.", "veg": "VEGETARIAN: dairy/dal ok."}
-    diet_rule = diet_rules.get(diet, diet_rules["veg"])
-    ingredient_rule = f"Use: {', '.join(ingredients) if ingredients else 'any'}."
-    if can_buy: ingredient_rule += f" OK to buy cheap items in {location}."
+    ingredient_text = f"User already has: {', '.join(ingredients)}." if ingredients else "User has no starting ingredients."
+    buy_rule = "OK to buy new ingredients." if can_buy else "STRICTLY use ONLY existing ingredients."
 
-    return f"Plan: {diet_rule} Budget: ₹{budget}. {ingredient_rule} Target: {request.nutrition_goals.calories}kcal, {request.nutrition_goals.protein}g protein. JSON only."
+    return (
+        f"USER REQUEST:\n"
+        f"Diet: {diet}\n"
+        f"Daily Budget: ₹{budget}\n"
+        f"MANDATORY Nutrition Targets: {target_kcal} kcal and {target_p}g protein.\n"
+        f"{ingredient_text} {buy_rule}\n"
+        f"Location: {location}\n\n"
+        f"INSTRUCTION: You MUST hit the {target_kcal} kcal target. If the budget allows, increase portions of staples (Rice, Roti, Dal) until you hit it. Do not stop at 1200 if the target is 2500. Output JSON."
+    )
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -175,9 +179,8 @@ async def _call_gemini_api(prompt: str) -> str:
             contents=prompt,
             config={
                 "system_instruction": BUDGET_SYSTEM_PROMPT,
-                "temperature": 0.3,
-                "top_p": 0.85,
-                "top_k": 40,
+                "temperature": 0.2,
+                "top_p": 0.9,
                 "max_output_tokens": 3000,
             }
         )
@@ -190,8 +193,7 @@ async def _call_gemini_api(prompt: str) -> str:
                 contents=prompt,
                 config={
                     "system_instruction": BUDGET_SYSTEM_PROMPT,
-                    "temperature": 0.3,
-                    "top_p": 0.85,
+                    "temperature": 0.2,
                     "max_output_tokens": 1800,
                 }
             )
@@ -206,16 +208,15 @@ async def _call_gemini_api(prompt: str) -> str:
 
 async def _call_groq_api(prompt: str) -> str:
     """Call Groq API using Llama-3.3-70b."""
-    # Ensure modern client initialization for groq>=0.9.0
     client = Groq(api_key=settings.groq_api_key)
     
     completion = client.chat.completions.create(
-        model="llama-3.3-70b-versatile", # Updated to current supported flagship model
+        model="llama-3.3-70b-versatile",
         messages=[
             {"role": "system", "content": BUDGET_SYSTEM_PROMPT},
             {"role": "user", "content": prompt}
         ],
-        temperature=0.3,
+        temperature=0.2,
         max_tokens=1800,
         top_p=1,
         stream=False,
@@ -238,8 +239,8 @@ async def _call_openrouter_api(prompt: str) -> str:
             {"role": "system", "content": BUDGET_SYSTEM_PROMPT},
             {"role": "user", "content": prompt}
         ],
-        "temperature": 0.3,
-        "max_tokens": 1800
+        "temperature": 0.2,
+        "max_tokens": 2500
     }
     
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -255,10 +256,9 @@ async def _call_openrouter_api(prompt: str) -> str:
 def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
     """
     Parse the AI JSON format into a list of meal dicts.
-    Renamed from _parse_gemini_response to be provider-agnostic.
     """
     try:
-        # Strip markdown fences if model wraps response anyway
+        # Strip markdown fences
         cleaned = re.sub(r"```(?:json)?", "", raw).strip()
         # Extract outermost JSON object
         start = cleaned.find("{")
@@ -268,6 +268,9 @@ def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
         data = json.loads(cleaned[start:end])
 
         meal_plan_raw = data.get("meal_plan", [])
+        if not meal_plan_raw:
+            meal_plan_raw = data.get("meals", []) or data.get("plan", [])
+            
         if not meal_plan_raw:
             raise ValueError("meal_plan array is empty")
 
@@ -288,22 +291,24 @@ def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
                 else:
                     ingredient_strings.append(str(ing))
 
-            kcal = m.get("kcal") or m.get("estimated_calories", 0)
-            p = m.get("p") or m.get("estimated_protein", 0)
-            cost = m.get("cost") or m.get("estimated_cost", 0)
+            kcal = m.get("kcal") or m.get("calories", 0)
+            p = m.get("p") or m.get("protein", 0)
+            c = m.get("c") or m.get("carbs", 0)
+            f = m.get("f") or m.get("fat", 0)
+            cost = m.get("cost") or 0
 
             meals.append({
-                "name": m.get("name") or m.get("meal_name", "Meal"),
-                "type": m.get("type") or m.get("meal_type", "meal"),
+                "name": m.get("name") or "Meal",
+                "type": m.get("type") or "meal",
                 "ingredients": ingredient_strings,
                 "nutrition": {
                     "calories": int(kcal),
                     "protein": int(p),
-                    "carbs": int(kcal * 0.12), # Simplified fallback
-                    "fat": int(kcal * 0.03),
+                    "carbs": int(c) or int(kcal * 0.12),
+                    "fat": int(f) or int(kcal * 0.03),
                 },
                 "estimated_cost": float(cost),
-                "preparation_time": m.get("prep") or m.get("prep_time_minutes", 20),
+                "preparation_time": m.get("prep") or 20,
                 "description": m.get("instructions", ""),
             })
 
