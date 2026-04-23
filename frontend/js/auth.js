@@ -45,6 +45,23 @@ async function signUp(email, password, displayName) {
   return { user: data?.user, error };
 }
 
+/** Sign in with Google OAuth — redirects to Google, then back to /app */
+async function signInWithGoogle() {
+  const { error } = await getSupabase().auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/app`,
+      queryParams: { access_type: 'offline', prompt: 'consent' },
+    },
+  });
+  if (error) {
+    console.error('Google sign-in error:', error.message);
+    return { error };
+  }
+  // Supabase handles the redirect automatically
+  return { error: null };
+}
+
 /** Send password reset email */
 async function resetPassword(email) {
   const { error } = await getSupabase().auth.resetPasswordForEmail(email, {

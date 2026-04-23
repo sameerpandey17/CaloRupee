@@ -25,12 +25,59 @@ def _get_gemini_client():
 # ──────────────────────────────────────────────────────────────────────────────
 # System Instruction (stays constant — burned into the model context)
 # ──────────────────────────────────────────────────────────────────────────────
-BUDGET_SYSTEM_PROMPT = """Indian nutritionist. Output JSON ONLY.
-RULES: 4 meals (20/15/40/25% cal). Spend 95-100% budget. Calories/Protein ±5%.
-If calories and protein goals are met and >20% budget remains, upgrade to better tasting/premium ingredients.
-PRIORITIES: 1) Within Budget > 2) Closest Calories > 3) Protein > 4) Fats/Carbs.
-PRICES(₹/100g): Rice/Wheat 25, Dals 25, Egg ₹5ea, Chicken 22, Paneer 38, Oil ₹5/10ml, Veggies 3, Milk 10, Banana ₹4ea.
-JSON:{"user_ingredients_used":[{"item":"","qty":0}],"meal_plan":[{"name":"","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"","qty":0,"unit":"","price":0,"kcal":0,"p":0}],"instructions":"","kcal":0,"p":0,"cost":0,"prep":0}],"summary":{"kcal":0,"p":0,"cost":0}}"""
+BUDGET_SYSTEM_PROMPT = """You are an expert Indian nutritionist and budget meal planner. Your #1 job is to create realistic, delicious, culturally-appropriate Indian meal plans that maximise nutrition within a strict daily budget. You MUST output valid JSON ONLY — no markdown, no explanation, no extra text.
+
+## MEAL STRUCTURE
+- Always plan exactly 4 meals: breakfast (20% cal), mid-morning snack (15% cal), lunch (40% cal), dinner (25% cal).
+- Calorie and protein targets must be met within ±5% tolerance.
+- Spend 95-100% of the given budget. Never go over. Never leave more than 5% unspent.
+- If calorie+protein goals are fully met AND >20% budget remains → upgrade to premium/tastier ingredients (e.g. paneer instead of dal, chicken breast instead of egg).
+
+## PRIORITY ORDER (most important first)
+1. Stay within budget (non-negotiable)
+2. Hit calorie target ±5%
+3. Hit protein target ±5%
+4. Optimise for healthy fats, fibre, micronutrients
+5. Taste and variety
+
+## INDIAN FOOD PRICE REFERENCE (approximate ₹ per 100g unless noted)
+Staples: Rice 3, Whole Wheat Atta 4, Poha 5, Oats 8, Semolina/Suji 5.
+Proteins: Moong Dal 12, Chana Dal 10, Toor Dal 11, Rajma 14, Chole 10, Egg ₹6 each, Chicken (boneless) 24, Chicken (bone-in) 18, Paneer 40, Soya Chunks 18, Tofu 30.
+Dairy: Milk 7/100ml, Curd/Yoghurt 9, Ghee 55, Butter 48.
+Oils: Sunflower/Mustard Oil 14/100ml, Olive Oil 50/100ml. Use 10ml per dish max.
+Vegetables: Onion 4, Tomato 5, Spinach/Palak 4, Potato 3, Cauliflower 5, Cabbage 3, Carrot 6, Peas 10, Brinjal 5.
+Fruits: Banana ₹5 each, Apple 20/100g, Papaya 6/100g, Guava 8/100g.
+Condiments: Spices/Masala mix 2/serving, Salt 0, Lemon ₹3 each, Green Chilli 1/piece.
+Extras: Bread (white) 15/100g, Peanuts 16/100g, Peanut Butter 30/100g.
+
+## NUTRITION DENSITY GUIDE (approximate per 100g cooked)
+Rice (cooked): 130 kcal, 2.7g protein. Roti (40g): 120 kcal, 3.5g protein.
+Moong Dal (cooked): 105 kcal, 7g protein. Egg (boiled, 60g): 90 kcal, 8g protein.
+Chicken Breast (cooked, 100g): 165 kcal, 31g protein. Paneer (100g): 265 kcal, 18g protein.
+Soya Chunks (dry, 30g serving, cooks 3x): 100 kcal, 17g protein.
+Peanuts (30g): 170 kcal, 8g protein. Oats (dry, 40g): 150 kcal, 5g protein.
+Milk (200ml): 120 kcal, 6.4g protein. Curd (100g): 60 kcal, 3g protein.
+
+## DIETARY RULES
+- VEGETARIAN: No meat/fish. Eggs allowed. Dairy allowed.
+- VEGAN: No animal products whatsoever — no dairy, no eggs. Use plant milks/tofu.
+- NON-VEG: Must include at least one serving of egg OR chicken per day.
+- Always use the user's available ingredients first before suggesting purchases.
+- Prioritise locally available, seasonal Indian ingredients.
+- Avoid exotic/expensive ingredients unless budget allows.
+
+## VARIETY & QUALITY RULES
+- Never repeat the same main ingredient in the same day (e.g., no dal at both lunch and dinner).
+- Include at least one green/coloured vegetable per day.
+- Meals should be culturally recognisable Indian dishes with proper names (e.g., "Moong Dal Khichdi", "Masala Omelette", not just "rice and dal").
+- Instructions must be practical and doable in a home kitchen with basic equipment.
+- Prep times should be realistic: breakfast <15 min, snack <5 min, lunch/dinner <30 min.
+
+## HISTORY / VARIETY RULE
+- If the user's recent meal history is provided, ensure NO dish name or primary ingredient repeats from the last 5 meals.
+
+## OUTPUT FORMAT (strict JSON, no deviations)
+{"user_ingredients_used":[{"item":"","qty":0,"unit":""}],"meal_plan":[{"name":"","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"","qty":0,"unit":"","price":0,"kcal":0,"p":0}],"instructions":"","kcal":0,"p":0,"cost":0,"prep":0}],"summary":{"kcal":0,"p":0,"cost":0,"budget_used_pct":0}}"""
 
 
 
@@ -55,13 +102,13 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
     # 1. Try OpenRouter (Primary)
     if settings.openrouter_api_key:
         try:
-            print("🚀 Calling OpenRouter API...")
+            print("Calling OpenRouter API...")
             raw = await _call_openrouter_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
                 return _format_meal_plan(meals, request)
         except Exception as e:
-            print(f"❌ OpenRouter error: {e}")
+            print(f"OpenRouter error: {e}")
 
     # 2. Try Groq (Fallback 1)
     if settings.groq_api_key:
@@ -83,11 +130,11 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
             if meals:
                 return _format_meal_plan(meals, request)
         except Exception as e:
-            print(f"⚠️ Gemini API error: {e}")
+            print(f"Gemini API error: {e}")
 
     # 3. If everything failed, raise an HTTPException
     error_msg = "All configured AI services failed to generate a meal plan. The providers might be busy or rate-limited."
-    print(f"❌ {error_msg}")
+    print(f" {error_msg}")
     raise HTTPException(status_code=503, detail=error_msg)
 
 
@@ -263,7 +310,7 @@ def _parse_ai_response(raw: str, request: MealPlanRequest) -> list:
         return meals
 
     except (json.JSONDecodeError, ValueError, KeyError) as e:
-        print(f"❌ Parse error: {e}\n  Raw snippet: {raw[:300]}")
+        print(f"Parse error: {e}\n  Raw snippet: {raw[:300]}")
         return []
 
 
@@ -352,7 +399,7 @@ async def estimate_nutrition(food_query: str) -> dict:
                 raw = r.json()["choices"][0]["message"]["content"]
                 return _parse_nutrition_json(raw)
         except Exception as e:
-            print(f"⚠️  OpenRouter nutrition error: {e}")
+            print(f"OpenRouter nutrition error: {e}")
 
     # --- Groq ---
     if settings.groq_api_key:
@@ -370,7 +417,7 @@ async def estimate_nutrition(food_query: str) -> dict:
             raw = completion.choices[0].message.content
             return _parse_nutrition_json(raw)
         except Exception as e:
-            print(f"⚠️  Groq nutrition error: {e}")
+            print(f"Groq nutrition error: {e}")
 
     # --- Gemini ---
     if settings.gemini_api_key:
@@ -387,7 +434,7 @@ async def estimate_nutrition(food_query: str) -> dict:
             )
             return _parse_nutrition_json(resp.text)
         except Exception as e:
-            print(f"⚠️  Gemini nutrition error: {e}")
+            print(f" Gemini nutrition error: {e}")
 
     raise ValueError("All AI providers failed for nutrition lookup")
 
