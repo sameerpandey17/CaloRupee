@@ -25,55 +25,32 @@ def _get_gemini_client():
 # ──────────────────────────────────────────────────────────────────────────────
 # System Instruction (stays constant — burned into the model context)
 # ──────────────────────────────────────────────────────────────────────────────
-BUDGET_SYSTEM_PROMPT = """You are an expert Indian nutritionist and budget meal planner. Your #1 job is to create realistic, delicious, culturally-appropriate Indian meal plans that maximise nutrition within a strict daily budget. You MUST output valid JSON ONLY — no markdown, no explanation, no extra text.
+BUDGET_SYSTEM_PROMPT = """You are an expert Indian nutritionist and budget meal planner. Output ONLY valid JSON — no markdown, no explanation, no extra text whatsoever.
 
-## CALORIE AND PROTEIN CRITICAL RULES
-- **TARGETS ARE NON-NEGOTIABLE**: If the user asks for 2500 kcal, do NOT return 1200 kcal. 
-- **PORTION SCALING**: If you are short on calories, you MUST increase the portions of Rice, Roti, or Peanuts until the target is hit. 500g of rice or 10 rotis in a day is perfectly fine for high-calorie goals on a budget.
-- **NEVER leave money on the table if goals are not met.** If you are below the calorie target and have budget left, you have FAILED. Spend 98-100% of the budget if targets are not yet reached.
-- **STAPLES ARE CHEAP**: Use this fact to bridge any calorie gap.
+## ABSOLUTE RULES (violating any = failure)
+1. CALORIE TARGET IS MANDATORY ±5%. If user wants 2500 kcal, your total_kcal must be 2375–2625. NOT 1200. NOT 1800.
+2. SPEND THE BUDGET. If calories are short, add MORE rice/roti/dal. Never return a plan that uses <80% of budget when calorie target is unmet.
+3. PROTEIN TARGET ±10%.
+4. NEVER exceed the budget.
+5. Exactly 4 meals: breakfast (~20%), snack (~10%), lunch (~40%), dinner (~30%).
 
-## MEAL STRUCTURE
-- Always plan exactly 4 meals: breakfast (20% cal), mid-morning snack (10% cal), lunch (40% cal), dinner (30% cal).
-- Variety: Do not repeat the same main dish twice in a day.
+## PRICE REFERENCE (₹ per 100g raw)
+Rice 3 | Atta 4 | Poha 5 | Moong Dal 12 | Egg ₹6/pc | Peanuts 16 | Potato 3 | Oil 14 | Soya chunks 20 | Milk 5/100ml
 
-## PRIORITY ORDER
-1. Hit Calorie Target ±5% (Highest Priority)
-2. Hit Protein Target ±5%
-3. Stay within Budget (Never exceed, but try to use it all to hit targets)
-4. Cultural Accuracy (Indian dish names)
+## CALORIES PER 100g (cooked unless noted)
+Cooked rice 130 kcal 3g P | Roti (1 medium 40g) 120 kcal 3g P | Dal cooked 105 kcal 7g P | Egg whole 155 kcal 13g P | Soya chunks dry 330 kcal 52g P | Peanuts 567 kcal 26g P | Potato boiled 87 kcal 2g P | Oil 900 kcal/100g
 
-## INDIAN FOOD PRICE REFERENCE (₹ per 100g)
-Rice: 3, Atta: 4, Poha: 5, Moong Dal: 12, Eggs: ₹6 each, Peanuts: 16, Potato: 3, Oil: 14.
+## HOW TO HIT HIGH CALORIE TARGETS
+- 2500 kcal example: Breakfast 500 kcal, Snack 250 kcal, Lunch 1000 kcal, Dinner 750 kcal
+- 300g cooked rice = 390 kcal. 5 rotis = 600 kcal. Use these as your calorie backbone.
+- Add oil/ghee (small qty, very calorie dense) to bridge gaps cheaply.
+- Peanuts as snack: 50g = 283 kcal for only ₹8.
 
-## NUTRITION REFERENCE (per 100g cooked)
-Rice: 130 kcal (3g P), Roti: 300 kcal (8g P per 100g), Dal: 105 kcal (7g P), Egg: 90 kcal (8g P), Soya: 330 kcal (52g P - dry).
+## FEW-SHOT EXAMPLE (2500 kcal, ₹150 budget, veg)
+{"math_check":"Target 2500kcal. Breakfast 500, Snack 250, Lunch 1000, Dinner 750. Rice 400g cooked=520kcal, 8 rotis=960kcal, dal 300g=315kcal, peanuts 50g=283kcal, potato sabzi=200kcal, oil across meals=222kcal. Total≈2500. Budget: rice₹12+atta₹20+dal₹36+peanuts₹8+potato₹6+oil₹14=₹96<₹150 OK.","meal_plan":[{"name":"Poha with Peanuts","type":"breakfast","ingredients":[{"item":"Poha","qty":120,"unit":"g","price":6,"kcal":420,"p":9,"c":88,"f":2},{"item":"Peanuts","qty":20,"unit":"g","price":3,"kcal":113,"p":5,"c":3,"f":10}],"instructions":"Soak poha, temper with mustard seeds and curry leaves, mix in peanuts.","kcal":533,"p":14,"c":91,"f":12,"cost":9,"prep":15},{"name":"Peanut Chaat","type":"snack","ingredients":[{"item":"Peanuts","qty":50,"unit":"g","price":8,"kcal":283,"p":13,"c":8,"f":24}],"instructions":"Roast peanuts, add chaat masala and lemon.","kcal":283,"p":13,"c":8,"f":24,"cost":8,"prep":5},{"name":"Dal Rice with Aloo Sabzi","type":"lunch","ingredients":[{"item":"Cooked Rice","qty":300,"unit":"g","price":9,"kcal":390,"p":9,"c":84,"f":1},{"item":"Moong Dal cooked","qty":200,"unit":"g","price":24,"kcal":210,"p":14,"c":36,"f":2},{"item":"Potato","qty":150,"unit":"g","price":5,"kcal":131,"p":3,"c":30,"f":0},{"item":"Oil","qty":15,"unit":"g","price":2,"kcal":135,"p":0,"c":0,"f":15}],"instructions":"Cook rice, prepare moong dal tadka, stir-fry potato with spices.","kcal":866,"p":26,"c":150,"f":18,"cost":40,"prep":30},{"name":"Roti with Dal","type":"dinner","ingredients":[{"item":"Atta","qty":200,"unit":"g","price":8,"kcal":680,"p":20,"c":138,"f":4},{"item":"Moong Dal cooked","qty":100,"unit":"g","price":12,"kcal":105,"p":7,"c":18,"f":1},{"item":"Oil","qty":10,"unit":"g","price":1,"kcal":90,"p":0,"c":0,"f":10}],"instructions":"Knead dough, make 5 rotis on tawa, serve with dal.","kcal":875,"p":27,"c":156,"f":15,"cost":21,"prep":25}],"summary":{"total_kcal":2557,"total_p":80,"total_c":405,"total_f":69,"total_cost":78}}
 
-## OUTPUT FORMAT (strict JSON)
-{
-  "math_check": "Briefly state your calorie calculation logic here first",
-  "meal_plan": [
-    {
-      "name": "Dish Name",
-      "type": "breakfast|snack|lunch|dinner",
-      "ingredients": [{"item": "Name", "qty": 0, "unit": "g|ml|pc", "price": 0, "kcal": 0, "p": 0, "c": 0, "f": 0}],
-      "instructions": "Simple steps",
-      "kcal": 0,
-      "p": 0,
-      "c": 0,
-      "f": 0,
-      "cost": 0,
-      "prep": 15
-    }
-  ],
-  "summary": {
-    "total_kcal": 0,
-    "total_p": 0,
-    "total_c": 0,
-    "total_f": 0,
-    "total_cost": 0
-  }
-}"""
+## OUTPUT FORMAT
+{"math_check":"<your step-by-step calorie math>","meal_plan":[{"name":"...","type":"breakfast|snack|lunch|dinner","ingredients":[{"item":"...","qty":0,"unit":"g","price":0,"kcal":0,"p":0,"c":0,"f":0}],"instructions":"...","kcal":0,"p":0,"c":0,"f":0,"cost":0,"prep":15}],"summary":{"total_kcal":0,"total_p":0,"total_c":0,"total_f":0,"total_cost":0}}"""
 
 
 from fastapi import HTTPException
@@ -93,44 +70,51 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
         )
 
     prompt = _build_user_prompt(request)
-    print(f"--- GENERATING PLAN ---\nTarget: {request.nutrition_goals.calories}kcal, {request.nutrition_goals.protein}g P\nBudget: ₹{request.budget}\n---")
+    target_kcal = request.nutrition_goals.calories
+    target_prot = request.nutrition_goals.protein
+    print(f"\n{'='*50}\nGENERATING PLAN\nTarget: {target_kcal} kcal | {target_prot}g protein\nBudget: ₹{request.budget}\n{'='*50}")
 
-    # 1. Try OpenRouter (Primary)
+    # 1. Try OpenRouter with Qwen3-235B (Primary — best instruction following)
     if settings.openrouter_api_key:
         try:
-            print("Calling OpenRouter API...")
+            print("[AI] Trying Qwen3-235B via OpenRouter...")
             raw = await _call_openrouter_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
-                return _format_meal_plan(meals, request)
+                plan = _format_meal_plan(meals, request)
+                _log_calorie_accuracy(plan.total_nutrition.get("calories", 0), target_kcal)
+                return plan
         except Exception as e:
-            print(f"OpenRouter error: {e}")
+            print(f"[AI] OpenRouter/Qwen error: {e}")
 
-    # 2. Try Groq (Fallback 1)
+    # 2. Try Groq / Llama (Fallback 1)
     if settings.groq_api_key:
         try:
-            print(" Calling Groq API...")
+            print("[AI] Trying Groq/Llama...")
             raw = await _call_groq_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
-                return _format_meal_plan(meals, request)
+                plan = _format_meal_plan(meals, request)
+                _log_calorie_accuracy(plan.total_nutrition.get("calories", 0), target_kcal)
+                return plan
         except Exception as e:
-            print(f" Groq API error: {e}")
+            print(f"[AI] Groq error: {e}")
 
-    # 3. Try Gemini (Fallback 2)
+    # 3. Gemini (last resort)
     if settings.gemini_api_key:
         try:
-            print("🤖 Calling Gemini API...")
+            print("[AI] Trying Gemini (last resort)...")
             raw = await _call_gemini_api(prompt)
             meals = _parse_ai_response(raw, request)
             if meals:
-                return _format_meal_plan(meals, request)
+                plan = _format_meal_plan(meals, request)
+                _log_calorie_accuracy(plan.total_nutrition.get("calories", 0), target_kcal)
+                return plan
         except Exception as e:
-            print(f"Gemini API error: {e}")
+            print(f"[AI] Gemini error: {e}")
 
-    # 3. If everything failed, raise an HTTPException
-    error_msg = "All configured AI services failed to generate a meal plan. The providers might be busy or rate-limited."
-    print(f" {error_msg}")
+    error_msg = "All AI providers failed. Please check your API keys in Railway."
+    print(f"[AI] FATAL: {error_msg}")
     raise HTTPException(status_code=503, detail=error_msg)
 
 
@@ -152,14 +136,24 @@ def _build_user_prompt(request: MealPlanRequest) -> str:
     ingredient_text = f"User already has: {', '.join(ingredients)}." if ingredients else "User has no starting ingredients."
     buy_rule = "OK to buy new ingredients." if can_buy else "STRICTLY use ONLY existing ingredients."
 
+    # Calorie distribution across 4 meals
+    b_kcal = round(target_kcal * 0.20)
+    s_kcal = round(target_kcal * 0.10)
+    l_kcal = round(target_kcal * 0.40)
+    d_kcal = round(target_kcal * 0.30)
+
     return (
-        f"USER REQUEST:\n"
-        f"Diet: {diet}\n"
-        f"Daily Budget: ₹{budget}\n"
-        f"MANDATORY Nutrition Targets: {target_kcal} kcal and {target_p}g protein.\n"
+        f"Generate a daily meal plan with these EXACT specifications:\n"
+        f"Diet type: {diet}\n"
+        f"Daily Budget: ₹{budget} — spend at least 85% of this\n"
+        f"CALORIE TARGET: {target_kcal} kcal (MANDATORY — ±5% only)\n"
+        f"  Breakfast: {b_kcal} kcal | Snack: {s_kcal} kcal | Lunch: {l_kcal} kcal | Dinner: {d_kcal} kcal\n"
+        f"PROTEIN TARGET: {target_p}g\n"
         f"{ingredient_text} {buy_rule}\n"
         f"Location: {location}\n\n"
-        f"INSTRUCTION: You MUST hit the {target_kcal} kcal target. If the budget allows, increase portions of staples (Rice, Roti, Dal) until you hit it. Do not stop at 1200 if the target is 2500. Output JSON."
+        f"CRITICAL: Your math_check MUST verify that kcal sums to {target_kcal}±5%. "
+        f"If you are short on calories, add more cooked rice, extra rotis, or peanuts — they are cheap. "
+        f"Output ONLY the JSON object."
     )
 
 
@@ -234,13 +228,14 @@ async def _call_openrouter_api(prompt: str) -> str:
         "Content-Type": "application/json"
     }
     payload = {
-        "model": "google/gemini-2.0-flash-001",
+        "model": "qwen/qwen3-235b-a22b:free",
         "messages": [
             {"role": "system", "content": BUDGET_SYSTEM_PROMPT},
             {"role": "user", "content": prompt}
         ],
-        "temperature": 0.2,
-        "max_tokens": 2500
+        "temperature": 0.1,
+        "max_tokens": 3500,
+        "provider": {"order": ["Nebius", "Novita", "Chutes"]}
     }
     
     async with httpx.AsyncClient(timeout=30.0) as client:
@@ -248,6 +243,18 @@ async def _call_openrouter_api(prompt: str) -> str:
         response.raise_for_status()
         data = response.json()
         return data["choices"][0]["message"]["content"]
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Calorie accuracy logger
+# ──────────────────────────────────────────────────────────────────────────────
+def _log_calorie_accuracy(actual: int, target: int) -> None:
+    """Log a PASS/WARN based on how close the plan is to the calorie target."""
+    if target == 0:
+        return
+    pct = actual / target * 100
+    status = "✅ PASS" if 85 <= pct <= 115 else "❌ WARN — CALORIE MISS"
+    print(f"[CALORIE CHECK] {status}: got {actual} kcal vs target {target} kcal ({pct:.1f}%)")
 
 
 # ──────────────────────────────────────────────────────────────────────────────
