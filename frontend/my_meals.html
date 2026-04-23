@@ -12,6 +12,7 @@
   <script src="https://unpkg.com/@phosphor-icons/web@8.0.1"></script>
   <!-- Tailwind (same setup as index.html) -->
   <link rel="stylesheet" href="css/tailwind.min.css" />
+  <link rel="stylesheet" href="css/shared.css" />
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -256,24 +257,33 @@
 
 <body class="organic-bg text-on-surface min-h-screen flex flex-col overflow-x-hidden">
 
-  <!-- ─── TopNavBar (matches index.html) ─── -->
-  <header class="fixed top-0 w-full z-[70] glass-static border-none shadow-[0px_20px_40px_rgba(42,49,39,0.06)]">
-    <div class="flex justify-between items-center px-8 py-4 max-w-screen-2xl mx-auto">
-      <a href="index.html" class="text-2xl font-bold text-emerald-900 italic font-headline tracking-tight">NutriMind</a>
-      <nav class="hidden md:flex items-center space-x-8">
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="index.html#dashboard">Dashboard</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="calculator.html">Calculator</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="planner.html">Plan Meal</a>
-        <a class="text-emerald-700 font-extrabold border-b-2 border-emerald-600 hover:scale-105 transition-all" href="my_meals.html">My Meals</a>
+  <!-- Shared Glassmorphism Nav -->
+  <header id="sharedNav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">NutriMind</a>
+      <nav class="nav-links">
+        <a href="index.html#dashboard">Dashboard</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="planner.html">Plan Meal</a>
+        <a href="my_meals.html" class="active">My Meals</a>
       </nav>
-      <div class="flex items-center gap-4">
-        <a href="planner.html" class="bg-gradient-to-br from-primary to-primary-container text-on-primary px-6 py-2 rounded-full font-bold hover:scale-105 duration-150 ease-in-out shadow-lg">New Plan</a>
+      <div class="nav-right">
+        <a href="planner.html" class="nav-cta">New Plan</a>
+        <button class="hamburger" id="mobileMenuBtn" aria-label="Menu">
+          <span class="material-symbols-outlined" style="font-size:20px" id="menuIcon">menu</span>
+        </button>
       </div>
+    </div>
+    <div id="sharedMobileNav">
+      <a href="index.html#dashboard"><span class="material-symbols-outlined" style="color:#006a2b">space_dashboard</span>Dashboard</a>
+      <a href="calculator.html"><span class="material-symbols-outlined" style="color:#006a2b">calculate</span>Calculator</a>
+      <a href="planner.html"><span class="material-symbols-outlined" style="color:#006a2b">restaurant_menu</span>Plan Meal</a>
+      <a href="my_meals.html"><span class="material-symbols-outlined" style="color:#006a2b">bookmark</span>My Meals</a>
     </div>
   </header>
 
   <!-- ─── Main ─── -->
-  <main class="flex-grow max-w-screen-2xl mx-auto w-full px-8 pt-32 pb-24 relative z-10">
+  <main class="flex-grow max-w-screen-2xl mx-auto w-full px-8 pt-8 pb-24 relative z-10">
 
     <!-- Hero / Page Header -->
     <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -979,5 +989,6 @@
       Log AI
     </a>
   </nav>
+  <script src="js/shared.js"></script>
 </body>
 </html>

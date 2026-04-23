@@ -8,6 +8,7 @@
     <meta name="description"
         content="Generate AI-powered personalized meal plans tailored to your budget, macros and ingredients." />
     <link rel="stylesheet" href="css/tailwind.min.css" />
+    <link rel="stylesheet" href="css/shared.css" />
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700;1,800&family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=DM+Sans:wght@300;400;500;600;700&display=swap"
         rel="stylesheet" />
@@ -404,57 +405,49 @@
 
 <body class="dotted-bg text-on-surface font-body min-h-screen flex flex-col overflow-x-hidden">
 
-    <!-- Premium Sticky Nav -->
-    <nav
-        class="sticky top-0 w-full z-30 bg-white/70 backdrop-blur-xl border-b border-primary/8 shadow-[0_4px_24px_rgba(42,49,39,0.05)]">
-        <div class="flex justify-between items-center px-6 md:px-10 py-3.5 max-w-screen-2xl mx-auto">
-            <a href="index.html" class="flex items-center gap-2.5 group">
-                <div
-                    class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-base group-hover:bg-primary/20 transition-colors">
-                    🌿</div>
-                <span class="font-headline font-black text-xl text-emerald-900 italic tracking-tight">NutriMind</span>
-            </a>
-            <div class="hidden md:flex items-center gap-7">
-                <a class="text-sm font-semibold text-emerald-900/60 hover:text-primary transition-colors"
-                    href="index.html#dashboard">Dashboard</a>
-                <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-0.5"
-                    href="planner.html">Planner</a>
-                <a class="text-sm font-semibold text-emerald-900/60 hover:text-primary transition-colors"
-                    href="calculator.html">Calculator</a>
-                <a class="text-sm font-semibold text-emerald-900/60 hover:text-primary transition-colors"
-                    href="my_meals.html">My Meals</a>
-            </div>
-            <div id="navUser" class="flex items-center gap-3">
-                <button onclick="location.reload()"
-                    class="hidden md:flex items-center gap-1.5 bg-primary text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-emerald-700 transition-colors shadow">
-                    <span class="material-symbols-outlined text-sm">add</span>New Plan
-                </button>
-            </div>
+    <!-- Shared Glassmorphism Nav -->
+    <header id="sharedNav">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo">NutriMind</a>
+        <nav class="nav-links">
+          <a href="index.html#dashboard">Dashboard</a>
+          <a href="calculator.html">Calculator</a>
+          <a href="planner.html" class="active">Plan Meal</a>
+          <a href="my_meals.html">My Meals</a>
+        </nav>
+        <div class="nav-right">
+          <button onclick="resetForm()" class="nav-cta">New Plan</button>
+          <div id="navUser" class="flex items-center"></div>
+          <button class="hamburger" id="mobileMenuBtn" aria-label="Menu">
+            <span class="material-symbols-outlined" style="font-size:20px" id="menuIcon">menu</span>
+          </button>
         </div>
-    </nav>
+      </div>
+      <div id="sharedMobileNav">
+        <a href="index.html#dashboard"><span class="material-symbols-outlined" style="color:#006a2b">space_dashboard</span>Dashboard</a>
+        <a href="calculator.html"><span class="material-symbols-outlined" style="color:#006a2b">calculate</span>Calculator</a>
+        <a href="planner.html"><span class="material-symbols-outlined" style="color:#006a2b">restaurant_menu</span>Plan Meal</a>
+        <a href="my_meals.html"><span class="material-symbols-outlined" style="color:#006a2b">bookmark</span>My Meals</a>
+      </div>
+    </header>
 
-    <!-- Hero: Full cinematic image + centered glass card -->
+    <!-- Hero -->
     <div class="planner-hero">
-        <!-- Background image -->
         <div class="planner-hero-bg"></div>
-        <!-- Dark overlay -->
         <div class="planner-hero-overlay"></div>
-        <!-- Central glass card (matches Stitch design) -->
         <div class="hero-glass-overlay">
             <p class="hero-eyebrow">
                 <span class="material-symbols-outlined" style="font-size:14px;">auto_awesome</span>
-                Welcome Back
+                AI-Powered Planner
             </p>
             <h1 class="hero-title">Design Your Perfect<br /><em>Healthy Day.</em></h1>
-            <p class="hero-sub">Cultivate your health with the precision of AI and the wisdom of nature. Your sanctuary for vibrant nutrition starts here.</p>
+            <p class="hero-sub">Nutritionist-grade meal plans built for your budget, your fridge, and your macro goals.</p>
             <div class="hero-cta-row">
                 <a href="#newplan" class="hero-btn-primary">
                     <span class="material-symbols-outlined" style="font-size:16px;">add_circle</span>
                     Create Meal Plan
                 </a>
-                <a href="index.html#dashboard" class="hero-btn-secondary">
-                    View Dashboard
-                </a>
+                <a href="index.html#dashboard" class="hero-btn-secondary">View Dashboard</a>
             </div>
         </div>
     </div>
@@ -487,20 +480,38 @@
             </div>
 
             <form id="mealPlanForm" class="space-y-10">
-                <!-- Section 1: What do you have? -->
-                <div class="space-y-4">
+                <!-- Section 0: Fridge First -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 text-primary font-bold">
+                        <span class="material-symbols-outlined fill-1">kitchen</span>
+                        <h2 class="font-headline text-lg">Fridge First <span class="text-xs font-normal text-on-surface-variant ml-1">(what you already have)</span></h2>
+                    </div>
+                    <p class="text-xs text-on-surface-variant">List ingredients you already have at home. The AI will use 100% of these before suggesting new purchases.</p>
+                    <div id="fridgeChips" class="flex flex-wrap gap-2 min-h-[28px]"></div>
+                    <div class="flex gap-2">
+                        <input id="fridgeInput" type="text"
+                            class="flex-1 bg-surface-container-low/50 rounded-lg px-4 py-2.5 text-sm border-2 border-transparent focus:border-primary focus:bg-white outline-none transition-all"
+                            placeholder="e.g. rice, dal, tomatoes — press Enter to add" />
+                        <button type="button" onclick="addFridgeItem()"
+                            class="bg-primary/10 text-primary px-4 py-2.5 rounded-lg font-bold text-sm hover:bg-primary hover:text-white transition-all">
+                            Add
+                        </button>
+                    </div>
+                    <input type="hidden" id="fridgeItems" />
+                </div>
+
+                <!-- Section 1: What can you buy? -->
+                <div class="space-y-4 pt-4 border-t border-outline-variant/20">
                     <div class="flex items-center gap-2 text-primary font-bold">
                         <span class="material-symbols-outlined fill-1">potted_plant</span>
                         <h2 class="font-headline text-lg">What do you have?</h2>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div class="md:col-span-2 flex flex-col gap-2">
-                            <label
-                                class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">Available
-                                Ingredients (comma separated)</label>
+                            <label class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">What can you buy? <span class="font-normal normal-case text-on-surface-variant/70">(comma separated)</span></label>
                             <textarea id="customIngredients"
                                 class="w-full h-32 bg-surface-container-low/50 rounded-lg p-4 text-sm border-2 border-transparent focus:border-primary focus:bg-white focus:ring-0 outline-none transition-all resize-none"
-                                placeholder="chicken, rice, apples, tomatoes, onions, eggs, milk, bread"></textarea>
+                                placeholder="put any if you can buy any products"></textarea>
                         </div>
                         <div class="flex flex-col gap-4">
                             <div class="flex flex-col gap-2">
@@ -701,10 +712,34 @@
                 </div>
             </div>
 
-            <!-- Dynamic Content injected here by app.js -->
-            <div id="summaryContainer" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"></div>
-            <div id="mealsCardContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
-            <div id="mealsTableBody" style="display:none;"></div>
+                <!-- Efficiency Badge -->
+                <div id="efficiencyBadgeRow" class="mb-6 flex flex-wrap gap-3 items-center"></div>
+
+                <!-- Dynamic Content injected here by app.js -->
+                <div id="summaryContainer" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"></div>
+                <div id="mealsCardContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                <div id="mealsTableBody" style="display:none;"></div>
+
+                <!-- Smart Shop Grocery List -->
+                <div id="groceryListSection" class="mt-10 pt-8 border-t border-outline-variant/20" style="display:none;">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-3">
+                            <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#006a2b,#00914e);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,106,43,0.28);">
+                                <span class="material-symbols-outlined" style="color:#cfffcf;font-size:20px;">shopping_cart</span>
+                            </div>
+                            <div>
+                                <p style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#006a2b;">SMART SHOP</p>
+                                <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;font-weight:700;color:#2a3127;">Your Grocery List</h3>
+                            </div>
+                        </div>
+                        <button onclick="downloadGroceryList()" type="button"
+                            class="flex items-center gap-1.5 bg-primary text-white text-xs font-bold px-4 py-2 rounded-full hover:bg-emerald-700 transition-all shadow">
+                            <span class="material-symbols-outlined text-sm">download</span>Download
+                        </button>
+                    </div>
+                    <div id="groceryListItems" class="space-y-2"></div>
+                    <p class="mt-4 text-xs text-on-surface-variant text-center">Tap items to check them off as you shop</p>
+                </div>
         </section>
 
         <div id="historyContainer" style="display: none;"></div>
@@ -729,6 +764,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <!-- App config (API URL, Supabase keys) — must load before app.js -->
     <script src="js/config.js"></script>
+    <script src="js/shared.js"></script>
     <script src="js/app.js"></script>
 
     <!-- ── Macro Sync: auto-fill from Calculator URL params or localStorage ── -->

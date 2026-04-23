@@ -6,6 +6,7 @@
 <title>NutriMind - Nutrition Blueprint Calculator</title>
 <meta name="description" content="Calculate your perfect daily calorie and protein targets using AI-driven precision based on your body metrics and fitness goals."/>
 <link rel="stylesheet" href="css/tailwind.min.css" />
+<link rel="stylesheet" href="css/shared.css" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
@@ -67,22 +68,32 @@
 </head>
 <body class="text-on-surface antialiased min-h-screen">
 
-<!-- Navigation -->
-<nav class="fixed top-0 w-full z-50 bg-[#f2f9ea]/80 backdrop-blur-xl shadow-[0px_4px_24px_rgba(42,49,39,0.06)]">
-  <div class="flex justify-between items-center w-full px-8 py-4 max-w-screen-2xl mx-auto">
-    <a href="index.html" class="text-2xl font-black text-green-900 tracking-tighter font-headline italic">NutriMind</a>
-    <div class="hidden md:flex gap-8 items-center font-headline text-sm font-semibold tracking-tight">
-      <a class="text-green-700/70 hover:text-green-900 transition-colors" href="index.html">Dashboard</a>
-      <a class="text-green-900 border-b-2 border-green-700 pb-1" href="#">Calculator</a>
-      <a class="text-green-700/70 hover:text-green-900 transition-colors" href="planner.html">Planner</a>
-    </div>
-    <div class="flex items-center gap-4">
-      <a href="planner.html" class="bg-gradient-primary text-on-primary px-6 py-2.5 rounded-full font-headline font-bold text-sm hover:scale-[1.02] active:scale-[0.98] transition-all">Plan Meal</a>
+<!-- Shared Glassmorphism Nav -->
+<header id="sharedNav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">NutriMind</a>
+    <nav class="nav-links">
+      <a href="index.html#dashboard">Dashboard</a>
+      <a href="calculator.html" class="active">Calculator</a>
+      <a href="planner.html">Plan Meal</a>
+      <a href="my_meals.html">My Meals</a>
+    </nav>
+    <div class="nav-right">
+      <a href="planner.html" class="nav-cta">Plan Meal</a>
+      <button class="hamburger" id="mobileMenuBtn" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:20px" id="menuIcon">menu</span>
+      </button>
     </div>
   </div>
-</nav>
+  <div id="sharedMobileNav">
+    <a href="index.html#dashboard"><span class="material-symbols-outlined" style="color:#006a2b">space_dashboard</span>Dashboard</a>
+    <a href="calculator.html"><span class="material-symbols-outlined" style="color:#006a2b">calculate</span>Calculator</a>
+    <a href="planner.html"><span class="material-symbols-outlined" style="color:#006a2b">restaurant_menu</span>Plan Meal</a>
+    <a href="my_meals.html"><span class="material-symbols-outlined" style="color:#006a2b">bookmark</span>My Meals</a>
+  </div>
+</header>
 
-<main class="pt-32 pb-20 px-6 max-w-screen-2xl mx-auto">
+<main class="pt-16 pb-20 px-6 max-w-screen-2xl mx-auto">
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
 
     <!-- LEFT: Input Form -->
@@ -544,5 +555,6 @@
       Log AI
     </a>
   </nav>
+  <script src="js/shared.js"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@
     rel="stylesheet" />
   <script src="https://unpkg.com/@phosphor-icons/web@8.0.1"></script>
   <link rel="stylesheet" href="css/tailwind.min.css" />
+  <link rel="stylesheet" href="css/shared.css" />
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -233,40 +234,29 @@
 
 <body class="organic-bg text-on-surface min-h-screen flex flex-col overflow-x-hidden">
 
-  <!-- TopNavBar -->
-  <header class="fixed top-0 w-full z-[70] glass-static border-none shadow-[0px_20px_40px_rgba(42,49,39,0.06)]">
-    <div class="flex justify-between items-center px-4 md:px-8 py-3 md:py-4 max-w-screen-2xl mx-auto">
-      <div class="text-xl md:text-2xl font-bold text-emerald-900 italic font-headline tracking-tight">NutriMind</div>
-      <!-- Desktop nav -->
-      <nav class="hidden md:flex items-center space-x-8">
-        <a class="text-emerald-700 font-extrabold border-b-2 border-emerald-600 hover:scale-105 transition-all" href="#dashboard">Dashboard</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="calculator.html">Calculator</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="planner.html">Plan Meal</a>
-        <a class="text-emerald-900/70 font-medium hover:scale-105 hover:text-emerald-600 transition-all" href="my_meals.html">My Meals</a>
+  <!-- Shared Glassmorphism Nav -->
+  <header id="sharedNav">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">NutriMind</a>
+      <nav class="nav-links">
+        <a href="index.html#dashboard" class="active">Dashboard</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="planner.html">Plan Meal</a>
+        <a href="my_meals.html">My Meals</a>
       </nav>
-      <div class="flex items-center gap-2 md:gap-4">
-        <a href="planner.html" class="hidden sm:inline-flex bg-gradient-to-br from-primary to-primary-container text-on-primary px-4 md:px-6 py-2 rounded-full font-bold text-sm hover:scale-105 duration-150 shadow-lg">Plan Meal</a>
+      <div class="nav-right">
+        <a href="planner.html" class="nav-cta">Plan Meal</a>
         <div id="nav-user-slot" class="flex items-center"></div>
-        <!-- Hamburger (mobile only) -->
-        <button id="mobileMenuBtn" class="md:hidden flex items-center justify-center w-10 h-10 rounded-full bg-white/60 text-emerald-900 hover:bg-white/90 transition-all" aria-label="Menu">
-          <span class="material-symbols-outlined text-xl" id="menuIcon">menu</span>
+        <button class="hamburger" id="mobileMenuBtn" aria-label="Menu">
+          <span class="material-symbols-outlined" style="font-size:20px" id="menuIcon">menu</span>
         </button>
       </div>
     </div>
-    <!-- Mobile slide-down nav -->
-    <div id="mobileNav" class="md:hidden hidden px-4 pb-4 pt-2 space-y-2 bg-white/80 backdrop-blur-xl border-t border-white/40">
-      <a href="#dashboard" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all" onclick="closeMobileMenu()">
-        <span class="material-symbols-outlined text-primary text-xl">space_dashboard</span>Dashboard
-      </a>
-      <a href="calculator.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all">
-        <span class="material-symbols-outlined text-primary text-xl">calculate</span>Calculator
-      </a>
-      <a href="planner.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all">
-        <span class="material-symbols-outlined text-primary text-xl">restaurant_menu</span>Plan Meal
-      </a>
-      <a href="my_meals.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl text-emerald-900 font-semibold hover:bg-primary/10 transition-all">
-        <span class="material-symbols-outlined text-primary text-xl">bookmark</span>My Meals
-      </a>
+    <div id="sharedMobileNav">
+      <a href="index.html#dashboard"><span class="material-symbols-outlined" style="color:#006a2b">space_dashboard</span>Dashboard</a>
+      <a href="calculator.html"><span class="material-symbols-outlined" style="color:#006a2b">calculate</span>Calculator</a>
+      <a href="planner.html"><span class="material-symbols-outlined" style="color:#006a2b">restaurant_menu</span>Plan Meal</a>
+      <a href="my_meals.html"><span class="material-symbols-outlined" style="color:#006a2b">bookmark</span>My Meals</a>
     </div>
   </header>
 
@@ -279,18 +269,18 @@
         <div class="absolute inset-0" style="background:linear-gradient(175deg,rgba(30,15,5,0.25) 0%,rgba(20,10,2,0.15) 40%,rgba(10,5,2,0.60) 100%);"></div>
       </div>
       <div class="relative z-10 text-center px-4 max-w-3xl w-full" id="hero-container">
-        <div class="glass-hero p-6 sm:p-10 md:p-16 rounded-[2rem] md:rounded-[3rem] shadow-2xl mx-3 sm:mx-0">
-          <span class="text-amber-200 font-bold tracking-[0.25em] text-xs sm:text-sm uppercase mb-3 sm:mb-5 block drop-shadow-sm">Welcome to NutriMind</span>
-          <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tighter leading-tight mb-4 sm:mb-6">Great Nutrition.<br class="hidden sm:block"/> Real Budget.</h1>
-          <p class="text-sm sm:text-lg text-amber-50/90 mb-6 sm:mb-8 max-w-xl mx-auto font-medium leading-relaxed">AI meal plans built around your city's prices, your fridge, and your macro goals — so you eat well without the stress of overspending.</p>
+        <div class="glass-hero p-8 sm:p-12 md:p-20 rounded-[2rem] md:rounded-[3rem] shadow-2xl mx-3 sm:mx-0">
+          <span class="text-amber-200 font-bold tracking-[0.28em] text-sm sm:text-base uppercase mb-4 sm:mb-6 block drop-shadow-sm">Welcome to NutriMind</span>
+          <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tighter leading-[1.05] mb-5 sm:mb-7" style="text-shadow:0 3px 32px rgba(0,0,0,0.5);">Great Nutrition.<br class="hidden sm:block"/> Real Budget.</h1>
+          <p class="text-base sm:text-xl text-amber-50/92 mb-7 sm:mb-10 max-w-xl mx-auto font-medium leading-relaxed" style="text-shadow:0 1px 8px rgba(0,0,0,0.4);">AI meal plans built around your city's prices, your fridge, and your macro goals &mdash; so you eat well without the stress of overspending.</p>
           <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <a class="bg-primary text-on-primary px-6 sm:px-10 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg hover:scale-105 transition-transform shadow-xl flex items-center justify-center gap-2"
+            <a class="bg-primary text-on-primary px-7 sm:px-12 py-3.5 sm:py-4.5 rounded-full font-bold text-base sm:text-lg hover:scale-105 transition-transform shadow-xl flex items-center justify-center gap-2"
               href="#dashboard">
               My Dashboard
               <span class="material-symbols-outlined text-base sm:text-lg">arrow_downward</span>
             </a>
             <a href="planner.html"
-              class="glass border-white/20 text-white px-6 sm:px-10 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg hover:bg-white/20 transition-all shadow-xl">
+              class="glass border-white/20 text-white px-7 sm:px-12 py-3.5 sm:py-4.5 rounded-full font-bold text-base sm:text-lg hover:bg-white/20 transition-all shadow-xl">
               Plan My Meals
             </a>
           </div>
@@ -1067,6 +1057,7 @@
       }
     });
   </script>
+  <script src="js/shared.js"></script>
 </body>
 
 </html>

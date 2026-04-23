@@ -149,6 +149,7 @@ async function handleFormSubmit(e) {
                 ingredients,
                 location,
                 budget,
+                fridge_items: (typeof _fridgeItems !== 'undefined') ? _fridgeItems : [],
                 nutrition_goals: {
                     calories,
                     protein,
@@ -283,6 +284,18 @@ function displayMealPlan(mealPlan) {
     }
 
     document.getElementById("mealPlanSection").scrollIntoView({ behavior: "smooth" });
+
+    // ── Grocery List (Smart Shop) ──
+    if (typeof buildGroceryList === 'function') {
+        buildGroceryList(mealPlan);
+    }
+
+    // ── Efficiency Badge (Protein-per-Rupee) ──
+    if (typeof renderEfficiencyBadge === 'function') {
+        const totalProtein = mealPlan.total_nutrition?.protein || 0;
+        const totalCost    = mealPlan.total_cost || 0;
+        renderEfficiencyBadge(totalProtein, totalCost);
+    }
 }
 
 async function handleAcceptPlan() {
