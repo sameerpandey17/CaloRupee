@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     # App Settings
     debug: bool = True
-    app_name: str = "NutriMind"
+    app_name: str = "CaloRupee"
     app_version: str = "1.0.0"
 
     class Config:

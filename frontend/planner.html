@@ -4,9 +4,31 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>NutriMind - Meal Planner</title>
-    <meta name="description"
-        content="Generate AI-powered personalized meal plans tailored to your budget, macros and ingredients." />
+    <title>AI Meal Planner | CaloRupee</title>
+    <meta name="description" content="Generate AI-powered personalized meal plans tailored to your Indian budget, macros, and available ingredients." />
+    <link rel="canonical" href="https://calorupee.me/planner.html" />
+    
+    <!-- Geo-targeting for India -->
+    <meta name="geo.region" content="IN" />
+    <meta name="geo.placename" content="India" />
+    <meta http-equiv="content-language" content="en-in" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://calorupee.me/planner.html" />
+    <meta property="og:title" content="AI Meal Planner | CaloRupee" />
+    <meta property="og:description" content="Generate AI-powered personalized meal plans tailored to your Indian budget, macros, and available ingredients." />
+    <meta property="og:image" content="https://calorupee.me/assets/images/hero_campfire.png" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://calorupee.me/planner.html" />
+    <meta property="twitter:title" content="AI Meal Planner | CaloRupee" />
+    <meta property="twitter:description" content="Generate AI-powered personalized meal plans tailored to your Indian budget, macros, and available ingredients." />
+    <meta property="twitter:image" content="https://calorupee.me/assets/images/hero_campfire.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="css/tailwind.min.css" />
     <link rel="stylesheet" href="css/shared.css" />
     <link
@@ -408,7 +430,7 @@
     <!-- Shared Glassmorphism Nav -->
     <header id="sharedNav">
       <div class="nav-inner">
-        <a href="index.html" class="nav-logo">NutriMind</a>
+        <a href="index.html" class="nav-logo">CaloRupee</a>
         <nav class="nav-links">
           <a href="index.html#dashboard">Dashboard</a>
           <a href="calculator.html">Calculator</a>
@@ -750,8 +772,8 @@
     <footer class="bg-emerald-50/50 w-full mt-auto" style="z-index: 10;">
         <div class="flex flex-col md:flex-row justify-between items-center px-12 py-8 w-full max-w-screen-2xl mx-auto">
             <div class="mb-6 md:mb-0">
-                <div class="text-lg font-bold text-emerald-800 font-headline">NutriMind</div>
-                <p class="text-xs font-body text-emerald-900/60 mt-1">© 2026 NutriMind. Cultivate Your Health.</p>
+                <div class="text-lg font-bold text-emerald-800 font-headline">CaloRupee</div>
+                <p class="text-xs font-body text-emerald-900/60 mt-1">© 2026 CaloRupee. Cultivate Your Health.</p>
             </div>
             <div class="flex flex-wrap justify-center gap-8 font-label text-xs text-emerald-900/80">
                 <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
@@ -783,7 +805,7 @@
           calInput.value  = urlCal;
           protInput.value = urlProt;
           // Persist so next visit also has these values
-          localStorage.setItem('nutrimind_plannerMacros', JSON.stringify({ cal: urlCal, prot: urlProt }));
+          localStorage.setItem('calorupee_plannerMacros', JSON.stringify({ cal: urlCal, prot: urlProt }));
           // Clean URL without reload
           window.history.replaceState({}, '', window.location.pathname);
           // Show a green banner confirming the sync
@@ -796,7 +818,7 @@
           setTimeout(() => banner.remove(), 3600);
         } else {
           // Priority 2: last saved macros from localStorage
-          const saved = JSON.parse(localStorage.getItem('nutrimind_plannerMacros') || 'null');
+          const saved = JSON.parse(localStorage.getItem('calorupee_plannerMacros') || 'null');
           if (saved) {
             if (saved.cal)  calInput.value  = saved.cal;
             if (saved.prot) protInput.value = saved.prot;
@@ -806,7 +828,7 @@
         // Save on every change so we always remember the last used values
         [calInput, protInput].forEach(el => {
           el.addEventListener('change', () => {
-            localStorage.setItem('nutrimind_plannerMacros', JSON.stringify({
+            localStorage.setItem('calorupee_plannerMacros', JSON.stringify({
               cal:  parseInt(document.getElementById('calories').value) || 2000,
               prot: parseInt(document.getElementById('protein').value)  || 150
             }));

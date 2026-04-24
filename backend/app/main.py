@@ -1,5 +1,5 @@
 """
-NutriMind FastAPI Application
+CaloRupee FastAPI Application
 Security: Rate limiting, CORS lockdown, security headers
 """
 import os
@@ -59,8 +59,8 @@ ALLOWED_ORIGINS = [
     "http://localhost:8080",
     "http://127.0.0.1:8080",
     "https://nutri-mind-pi.vercel.app",
-    "https://nutrimind-production-467f.up.railway.app", # Allow self-reference
-    "https://nutrimind-production.up.railway.app",      # Generic railway domain
+    "https://calorupee-production-467f.up.railway.app", # Allow self-reference
+    "https://calorupee-production.up.railway.app",      # Generic railway domain
 ]
 
 # Add production Vercel URL from env var (set this in Railway)
@@ -139,7 +139,7 @@ app.include_router(calculator_router)
 async def startup_event():
     """Initialize database on startup"""
     print("\n" + "="*50)
-    print("🚀 NutriMind API starting up...")
+    print("🚀 CaloRupee API starting up...")
     print(f"   Port: {os.environ.get('PORT', '8000')}")
     print(f"   Debug: {settings.debug}")
     print("="*50 + "\n")

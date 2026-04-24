@@ -1,10 +1,10 @@
-# NutriMind - AI-Powered Meal Planner 🚀
+# CaloRupee - AI-Powered Meal Planner 🚀
 
 A hackathon project for intelligent meal planning using AI, tailored to user preferences, budget, and nutritional goals.
 
 ## 🎯 Project Overview
 
-NutriMind is a full-stack web application that:
+CaloRupee is a full-stack web application that:
 - Takes user inputs (ingredients, location, budget, nutrition goals, dietary preference)
 - Uses AI (DeepSeek API) to generate personalized meal plans
 - Displays meals with nutritional breakdown and estimated costs
@@ -183,7 +183,7 @@ Create a `.env` file in the backend directory:
 DATABASE_URL=sqlite:///./mealmind.db
 GEMINI_API_KEY=your_gemini_api_key_from_makersuite
 DEBUG=True
-APP_NAME=NutriMind
+APP_NAME=CaloRupee
 APP_VERSION=1.0.0
 ```
 

@@ -3,8 +3,31 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>NutriMind - Nutrition Blueprint Calculator</title>
+<title>Macro Calculator | CaloRupee</title>
 <meta name="description" content="Calculate your perfect daily calorie and protein targets using AI-driven precision based on your body metrics and fitness goals."/>
+<link rel="canonical" href="https://calorupee.me/calculator.html" />
+
+<!-- Geo-targeting for India -->
+<meta name="geo.region" content="IN" />
+<meta name="geo.placename" content="India" />
+<meta http-equiv="content-language" content="en-in" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://calorupee.me/calculator.html" />
+<meta property="og:title" content="Macro Calculator | CaloRupee" />
+<meta property="og:description" content="Calculate your perfect daily calorie and protein targets using AI-driven precision based on your body metrics and fitness goals." />
+<meta property="og:image" content="https://calorupee.me/assets/images/healthy_salad.png" />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content="https://calorupee.me/calculator.html" />
+<meta property="twitter:title" content="Macro Calculator | CaloRupee" />
+<meta property="twitter:description" content="Calculate your perfect daily calorie and protein targets using AI-driven precision based on your body metrics and fitness goals." />
+<meta property="twitter:image" content="https://calorupee.me/assets/images/healthy_salad.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="css/tailwind.min.css" />
 <link rel="stylesheet" href="css/shared.css" />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -71,7 +94,7 @@
 <!-- Shared Glassmorphism Nav -->
 <header id="sharedNav">
   <div class="nav-inner">
-    <a href="index.html" class="nav-logo">NutriMind</a>
+    <a href="index.html" class="nav-logo">CaloRupee</a>
     <nav class="nav-links">
       <a href="index.html#dashboard">Dashboard</a>
       <a href="calculator.html" class="active">Calculator</a>
@@ -99,7 +122,7 @@
     <!-- LEFT: Input Form -->
     <div class="lg:col-span-7 space-y-12">
       <header class="space-y-3">
-        <span class="text-primary font-headline text-sm font-bold uppercase tracking-widest block">NutriMind Calculator</span>
+        <span class="text-primary font-headline text-sm font-bold uppercase tracking-widest block">CaloRupee Calculator</span>
         <h1 class="text-5xl md:text-6xl font-headline font-extrabold text-on-surface tracking-tight leading-[1.1]">Design Your <br/><span class="text-primary">Nutrition Blueprint</span></h1>
         <p class="text-on-surface-variant text-lg max-w-xl">Enter your body metrics and fitness goal — we'll calculate your exact daily calorie and protein targets using the Mifflin-St Jeor equation.</p>
       </header>
@@ -348,7 +371,7 @@
 
           <!-- Food image -->
           <div class="rounded-lg overflow-hidden h-40 relative group">
-            <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="assets/images/healthy_salad.png" alt="Vibrant healthy salad bowl"/>
+            <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="assets/images/healthy_salad.png" alt="Vibrant healthy salad bowl" width="800" height="600" loading="lazy" />
             <div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 to-transparent flex items-end p-4">
               <p class="text-surface font-headline font-bold text-sm italic">"Fuel is the foundation of every masterpiece."</p>
             </div>
@@ -363,13 +386,13 @@
 <!-- Footer -->
 <footer class="w-full rounded-t-[3rem] mt-20 bg-[#ebf3e3] text-green-800">
   <div class="flex flex-col md:flex-row justify-between items-center w-full px-12 py-12 gap-8 max-w-screen-2xl mx-auto">
-    <div class="text-lg font-bold text-green-900 font-headline italic">NutriMind</div>
+    <div class="text-lg font-bold text-green-900 font-headline italic">CaloRupee</div>
     <div class="flex flex-wrap justify-center gap-8 font-label text-xs uppercase tracking-widest">
       <a class="text-green-700/60 hover:text-green-900 transition-all" href="index.html">Dashboard</a>
       <a class="text-green-700/60 hover:text-green-900 transition-all" href="planner.html">Planner</a>
       <a class="text-green-700/60 hover:text-green-900 transition-all" href="#">Privacy Policy</a>
     </div>
-    <p class="font-label text-[10px] uppercase tracking-[0.2em] text-green-700/60">© 2026 NutriMind. Cultivating wellness through AI.</p>
+    <p class="font-label text-[10px] uppercase tracking-[0.2em] text-green-700/60">© 2026 CaloRupee. Cultivating wellness through AI.</p>
   </div>
 </footer>
 
@@ -387,7 +410,7 @@
 
   // ──── Restore last calculator inputs from localStorage ────
   (function restoreLastInputs() {
-    const saved = JSON.parse(localStorage.getItem('nutrimind_calcInputs') || 'null');
+    const saved = JSON.parse(localStorage.getItem('calorupee_calcInputs') || 'null');
     if (!saved) return;
     if (saved.age) document.getElementById('inputAge').value = saved.age;
     if (saved.gender) document.getElementById('inputGender').value = saved.gender;
@@ -435,7 +458,7 @@
     document.getElementById('loadingPanel').classList.remove('hidden');
 
     // Persist inputs for next visit
-    localStorage.setItem('nutrimind_calcInputs', JSON.stringify({ age, gender, height, weight, activity, goal }));
+    localStorage.setItem('calorupee_calcInputs', JSON.stringify({ age, gender, height, weight, activity, goal }));
 
     try {
       const resp = await fetch(`${API_BASE}/api/calculator/requirements`, {
@@ -502,7 +525,7 @@
     // "Generate Meal Plan" — pass calorie and protein targets to the planner
     document.getElementById('plannerBtn').href = `planner.html?cal=${cals}&prot=${prot}`;
     // Persist results to localStorage so the calculator remembers last inputs
-    localStorage.setItem('nutrimind_lastCalcResult', JSON.stringify({ cals, prot }));
+    localStorage.setItem('calorupee_lastCalcResult', JSON.stringify({ cals, prot }));
 
     // Scroll results into view on mobile
     if (window.innerWidth < 1024) {

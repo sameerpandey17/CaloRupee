@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Primary SEO -->
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NutriMind — Sign In</title>
-  <meta name="description" content="Sign in to NutriMind and cultivate your personal nutrition journey." />
+  <title>Sign In | CaloRupee</title>
+  <meta name="description" content="Sign in to CaloRupee and cultivate your personal nutrition journey." />
+  <meta name="robots" content="noindex, nofollow" />
 
   <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -505,7 +507,7 @@
         <!-- Logo -->
         <div class="brand-logo">
           <div class="brand-icon">🌿</div>
-          <span class="brand-name">NutriMind</span>
+          <span class="brand-name">CaloRupee</span>
         </div>
 
         <!-- Headline -->
@@ -542,7 +544,7 @@
         <!-- Brand micro-badge -->
         <div class="form-brand">
           <div class="form-brand-icon">🌿</div>
-          <span class="form-brand-name">NutriMind</span>
+          <span class="form-brand-name">CaloRupee</span>
         </div>
 
         <!-- Header -->
@@ -609,7 +611,7 @@
 
           <button class="submit-btn" id="si-btn" type="submit">
             <div class="btn-inner">
-              <span id="si-text">Sign In to NutriMind</span>
+              <span id="si-text">Sign In to CaloRupee</span>
               <div class="spin-ring" id="si-spin"></div>
             </div>
           </button>
@@ -719,7 +721,7 @@
       document.getElementById(p+'-spin').style.display = on ? 'block' : 'none';
       document.getElementById(p+'-text').textContent = on
         ? (p==='si' ? 'Signing In…' : 'Creating Account…')
-        : (p==='si' ? 'Sign In to NutriMind' : 'Create My Account');
+        : (p==='si' ? 'Sign In to CaloRupee' : 'Create My Account');
     }
 
     /* ── Google OAuth ── */

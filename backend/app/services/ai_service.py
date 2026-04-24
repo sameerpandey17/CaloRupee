@@ -290,7 +290,7 @@ async def _call_openrouter_api(prompt: str) -> str:
     headers = {
         "Authorization": f"Bearer {settings.openrouter_api_key}",
         "HTTP-Referer": "https://nutri-mind-pi.vercel.app",
-        "X-Title": "NutriMind",
+        "X-Title": "CaloRupee",
         "Content-Type": "application/json"
     }
     payload = {
@@ -623,7 +623,7 @@ async def estimate_nutrition(food_query: str) -> dict:
                     headers={
                         "Authorization": f"Bearer {settings.openrouter_api_key}",
                         "HTTP-Referer": "https://nutri-mind-pi.vercel.app",
-                        "X-Title": "NutriMind",
+                        "X-Title": "CaloRupee",
                     },
                     json={
                         "model": "google/gemini-2.0-flash-001",

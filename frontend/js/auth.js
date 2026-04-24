@@ -1,5 +1,5 @@
 /**
- * NutriMind — Auth Module
+ * CaloRupee — Auth Module
  * Uses Supabase JS v2 for authentication.
  * Loaded by every page before anything else.
  */
@@ -89,11 +89,11 @@ async function requireAuth() {
 }
 
 // ─── User-scoped localStorage keys ──────────────────────────────────────────
-// Replaces raw 'nutrimind_state' with per-user keys so data is isolated.
+// Replaces raw 'calorupee_state' with per-user keys so data is isolated.
 async function getUserStorageKey(base) {
   const user = await getUser();
   const uid = user?.id || 'guest';
-  return `nutrimind_${uid}_${base}`;
+  return `calorupee_${uid}_${base}`;
 }
 
 // ─── Inject user info into navbar ────────────────────────────────────────────

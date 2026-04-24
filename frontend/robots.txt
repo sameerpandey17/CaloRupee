@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /admin/
+Disallow: /login.html
+Disallow: /my_meals.html
+Disallow: /user/
+Disallow: /settings
+Disallow: /dashboard/private
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+
+Sitemap: https://calorupee.me/sitemap.xml

@@ -1,5 +1,5 @@
 """
-NutriMind — Backend Auth Middleware
+CaloRupee — Backend Auth Middleware
 Verifies Supabase JWT tokens using PyJWT + Supabase JWT secret.
 No supabase Python client needed — avoids dependency conflicts.
 """

@@ -2,11 +2,56 @@
 <html class="light scroll-smooth" lang="en">
 
 <head>
+  <!-- Primary Meta Tags -->
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>NutriMind - Your Personal Nutrition Sanctuary</title>
-  <meta name="description"
-    content="NutriMind: AI-powered meal planning with real-time nutrition tracking. Set your goals, track your meals, and cultivate a healthier lifestyle." />
+  <title>CaloRupee | AI-Powered Nutrition & Meal Planning (India)</title>
+  <meta name="description" content="CaloRupee: AI-powered meal planning tailored for the Indian budget and palate. Set goals, track nutrition, and eat healthy within your budget." />
+  <link rel="canonical" href="https://calorupee.me/" />
+  
+  <!-- Geo-targeting for India -->
+  <meta name="geo.region" content="IN" />
+  <meta name="geo.placename" content="India" />
+  <meta http-equiv="content-language" content="en-in" />
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://calorupee.me/" />
+  <meta property="og:title" content="CaloRupee | Eat Healthy on a Budget" />
+  <meta property="og:description" content="Discover affordable, nutritious Indian meal plans powered by AI." />
+  <meta property="og:image" content="https://calorupee.me/assets/images/hero_campfire.png" />
+  
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://calorupee.me/" />
+  <meta property="twitter:title" content="CaloRupee | Eat Healthy on a Budget" />
+  <meta property="twitter:description" content="Discover affordable, nutritious Indian meal plans powered by AI." />
+  <meta property="twitter:image" content="https://calorupee.me/assets/images/hero_campfire.png" />
+
+  <!-- WebApplication Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CaloRupee",
+    "url": "https://calorupee.me/",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "INR"
+    },
+    "description": "An AI-driven meal planner that helps users in India find highly nutritious and budget-friendly recipes.",
+    "creator": {
+      "@type": "Organization",
+      "name": "CaloRupee"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Supabase JS v2 — must load before auth.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <!-- App config + auth -->
@@ -237,7 +282,7 @@
   <!-- Shared Glassmorphism Nav -->
   <header id="sharedNav">
     <div class="nav-inner">
-      <a href="index.html" class="nav-logo">NutriMind</a>
+      <a href="index.html" class="nav-logo">CaloRupee</a>
       <nav class="nav-links">
         <a href="index.html#dashboard" class="active">Dashboard</a>
         <a href="calculator.html">Calculator</a>
@@ -265,12 +310,12 @@
     <section class="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden" id="hero-viewport">
       <div class="absolute inset-0 z-0">
         <img alt="Two travellers around a campfire in a snowy mountain landscape" class="w-full h-full object-cover object-center"
-          src="assets/images/hero_campfire.png" />
+          src="assets/images/hero_campfire.png" width="1200" height="675" loading="eager" />
         <div class="absolute inset-0" style="background:linear-gradient(175deg,rgba(30,15,5,0.25) 0%,rgba(20,10,2,0.15) 40%,rgba(10,5,2,0.60) 100%);"></div>
       </div>
       <div class="relative z-10 text-center px-4 max-w-3xl w-full" id="hero-container">
         <div class="glass-hero p-8 sm:p-12 md:p-20 rounded-[2rem] md:rounded-[3rem] shadow-2xl mx-3 sm:mx-0">
-          <span class="text-amber-200 font-bold tracking-[0.28em] text-sm sm:text-base uppercase mb-4 sm:mb-6 block drop-shadow-sm">Welcome to NutriMind</span>
+          <span class="text-amber-200 font-bold tracking-[0.28em] text-sm sm:text-base uppercase mb-4 sm:mb-6 block drop-shadow-sm">Welcome to CaloRupee</span>
           <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tighter leading-[1.05] mb-5 sm:mb-7" style="text-shadow:0 3px 32px rgba(0,0,0,0.5);">Great Nutrition.<br class="hidden sm:block"/> Real Budget.</h1>
           <p class="text-base sm:text-xl text-amber-50/92 mb-7 sm:mb-10 max-w-xl mx-auto font-medium leading-relaxed" style="text-shadow:0 1px 8px rgba(0,0,0,0.4);">AI meal plans built around your city's prices, your fridge, and your macro goals &mdash; so you eat well without the stress of overspending.</p>
           <div class="flex flex-col sm:flex-row gap-3 justify-center">
@@ -298,7 +343,7 @@
           <h2 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-emerald-950 leading-[1.1]">Where AI <br /><span
               class="text-primary">Meets Nourishment</span></h2>
           <p class="text-base sm:text-xl text-on-surface-variant font-medium leading-relaxed">We believe in the harmony of smart data
-            and organic nourishment. NutriMind doesn't just track calories; it cultivates a sustainable lifestyle
+            and organic nourishment. CaloRupee doesn't just track calories; it cultivates a sustainable lifestyle
             designed for longevity.</p>
         </div>
         <div class="grid grid-cols-2 gap-3 md:gap-6">
@@ -642,14 +687,14 @@
   <!-- Footer -->
   <footer class="w-full mt-auto bg-white/30 backdrop-blur-xl border-t border-white/20 text-sm">
     <div class="flex flex-col md:flex-row justify-between items-center px-12 py-10 w-full max-w-screen-2xl mx-auto">
-      <div class="text-2xl font-black text-emerald-900 mb-6 md:mb-0 italic font-headline">NutriMind</div>
+      <div class="text-2xl font-black text-emerald-900 mb-6 md:mb-0 italic font-headline">CaloRupee</div>
       <div class="flex flex-wrap justify-center gap-10 text-emerald-900 font-bold mb-8 md:mb-0">
         <a class="hover:text-emerald-600 transition-colors" href="#">Privacy Policy</a>
         <a class="hover:text-emerald-600 transition-colors" href="#">Terms of Service</a>
         <a class="hover:text-emerald-600 transition-colors" href="planner.html">Plan Meals</a>
         <a class="hover:text-emerald-600 transition-colors" href="#">Contact</a>
       </div>
-      <div class="text-emerald-900 opacity-60 font-medium">© 2026 NutriMind. Cultivate Your Health.</div>
+      <div class="text-emerald-900 opacity-60 font-medium">© 2026 CaloRupee. Cultivate Your Health.</div>
     </div>
   </footer>
 
@@ -673,7 +718,7 @@
     let meals = []; // { id, name, kcal, protein, emoji, checked }
 
     function loadState() {
-      const saved = localStorage.getItem('nutrimind_state');
+      const saved = localStorage.getItem('calorupee_state');
       if (saved) {
         const s = JSON.parse(saved);
         goalCalories = s.goalCal || 2000;
@@ -686,7 +731,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('nutrimind_state', JSON.stringify({ goalCal: goalCalories, goalProt: goalProtein, meals }));
+      localStorage.setItem('calorupee_state', JSON.stringify({ goalCal: goalCalories, goalProt: goalProtein, meals }));
     }
 
     // ─── Goals set ───

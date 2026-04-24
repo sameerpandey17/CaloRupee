@@ -303,7 +303,7 @@ async function handleAcceptPlan() {
 
     try {
         // Sync to local storage for Dashboard
-        const KEY = 'nutrimind_state';
+        const KEY = 'calorupee_state';
         const saved = localStorage.getItem(KEY);
         const state = saved ? JSON.parse(saved) : { goalCal: 2000, goalProt: 150, meals: [] };
 
@@ -512,7 +512,7 @@ function showNotification(message, type = "success") {
  */
 function addMealToDashboard(id, name, kcal, protein, emoji, btn) {
     try {
-        const KEY = 'nutrimind_state';
+        const KEY = 'calorupee_state';
         const saved = localStorage.getItem(KEY);
         const state = saved ? JSON.parse(saved) : { goalCal: 2000, goalProt: 150, meals: [] };
 
@@ -545,11 +545,11 @@ function addMealToDashboard(id, name, kcal, protein, emoji, btn) {
 
 /**
  * saveToMyMeals
- * Writes a single meal into the nutrimind_my_meals localStorage repository.
+ * Writes a single meal into the calorupee_my_meals localStorage repository.
  */
 function saveToMyMeals(id, name, kcal, protein, carbs, fat, emoji, btn) {
     try {
-        const KEY = 'nutrimind_my_meals';
+        const KEY = 'calorupee_my_meals';
         const saved = localStorage.getItem(KEY);
         const myMeals = saved ? JSON.parse(saved) : [];
 

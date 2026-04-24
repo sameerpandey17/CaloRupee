@@ -187,7 +187,7 @@ async def delete_meal_plan(
 @limiter.limit("60/minute")
 async def health_check(request: Request):
     """Health check endpoint"""
-    return {"status": "ok", "message": "NutriMind backend is running"}
+    return {"status": "ok", "message": "CaloRupee backend is running"}
 
 
 @router.get("/defaults")

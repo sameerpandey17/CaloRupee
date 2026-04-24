@@ -1,5 +1,5 @@
 /* ============================================================
-   NutriMind — Shared UI helpers (hamburger, fridge, grocery)
+   CaloRupee — Shared UI helpers (hamburger, fridge, grocery)
    ============================================================ */
 
 /* ── Hamburger / mobile nav ───────────────────────────── */
@@ -134,7 +134,7 @@ function toggleGroceryItem(checkbox) {
 function downloadGroceryList() {
   var items = window._groceryList || [];
   if (!items.length) return;
-  var text = 'NutriMind Grocery List\n======================\n' +
+  var text = 'CaloRupee Grocery List\n======================\n' +
     items.map(function (i) { return '[ ] ' + i; }).join('\n');
   var blob = new Blob([text], { type: 'text/plain' });
   var a = document.createElement('a');
