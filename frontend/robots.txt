@@ -3,8 +3,8 @@ Allow: /
 
 Disallow: /api/
 Disallow: /admin/
-Disallow: /login.html
-Disallow: /my_meals.html
+Disallow: /login
+Disallow: /my-meals
 Disallow: /user/
 Disallow: /settings
 Disallow: /dashboard/private

@@ -50,7 +50,7 @@ async function signInWithGoogle() {
   const { error } = await getSupabase().auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${window.location.origin}/index.html`,
+      redirectTo: `${window.location.origin}/`,
       queryParams: { access_type: 'offline', prompt: 'consent' },
     },
   });
@@ -65,7 +65,7 @@ async function signInWithGoogle() {
 /** Send password reset email */
 async function resetPassword(email) {
   const { error } = await getSupabase().auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/frontend/login.html`,
+    redirectTo: `${window.location.origin}/login`,
   });
   return { error };
 }
@@ -121,7 +121,7 @@ async function injectNavUser() {
 getSupabase().auth.onAuthStateChange((event, session) => {
   if (event === 'SIGNED_OUT') {
     // Only redirect if not already on login page
-    if (!window.location.pathname.endsWith('login.html') && window.location.pathname !== '/login') {
+    if (window.location.pathname !== '/login') {
       window.location.href = '/login';
     }
   }
