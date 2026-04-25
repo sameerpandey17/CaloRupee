@@ -7,7 +7,8 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>CaloRupee | AI-Powered Nutrition & Meal Planning (India)</title>
   <meta name="description" content="CaloRupee: AI-powered meal planning tailored for the Indian budget and palate. Set goals, track nutrition, and eat healthy within your budget." />
-  <link rel="canonical" href="https://calorupee.me/" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://calorupee.me/app" />
   
   <!-- Geo-targeting for India -->
   <meta name="geo.region" content="IN" />
@@ -16,14 +17,14 @@
   
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://calorupee.me/" />
+  <meta property="og:url" content="https://calorupee.me/app" />
   <meta property="og:title" content="CaloRupee | Eat Healthy on a Budget" />
   <meta property="og:description" content="Discover affordable, nutritious Indian meal plans powered by AI." />
   <meta property="og:image" content="https://calorupee.me/assets/images/hero_campfire.png" />
   
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://calorupee.me/" />
+  <meta property="twitter:url" content="https://calorupee.me/app" />
   <meta property="twitter:title" content="CaloRupee | Eat Healthy on a Budget" />
   <meta property="twitter:description" content="Discover affordable, nutritious Indian meal plans powered by AI." />
   <meta property="twitter:image" content="https://calorupee.me/assets/images/hero_campfire.png" />
@@ -34,7 +35,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "CaloRupee",
-    "url": "https://calorupee.me/",
+    "url": "https://calorupee.me/app",
     "applicationCategory": "HealthApplication",
     "operatingSystem": "All",
     "offers": {
@@ -823,8 +824,13 @@
 
         aiResult = result;
         document.getElementById('aiResName').textContent = result.name;
-        document.getElementById('aiResNutr').textContent =
-          `${result.kcal} kcal · ${result.protein}g protein · ${result.carbs}g carbs · ${result.fat}g fat   ${result.source}`;
+        let nutrText = `${result.kcal} kcal · ${result.protein}g protein · ${result.carbs}g carbs · ${result.fat}g fat`;
+        if (result.fiber) nutrText += ` · ${result.fiber}g fiber`;
+        nutrText += `   ${result.source}`;
+        
+        if (result.notes) nutrText += `\nNote: ${result.notes}`;
+        
+        document.getElementById('aiResNutr').innerText = nutrText;
         previewEl.classList.remove('hidden');
 
       } catch(e) {
@@ -847,6 +853,14 @@
 
     function estimateNutrition(query) {
       const q = query.toLowerCase();
+      // Multiplier logic: handle "3x", "x3", "3 pieces", "3 servings"
+      let multiplier = 1;
+      const xMatch = q.match(/(\d+)\s*x|x\s*(\d+)/i);
+      const pieceMatch = q.match(/(\d+)\s*(?:piece|pcs|serving|bowl|cup|plate|packet|pack)/i);
+      
+      if (xMatch) multiplier = parseInt(xMatch[1] || xMatch[2]);
+      else if (pieceMatch) multiplier = parseInt(pieceMatch[1]);
+
       const table = [
         { k: ['maggi', 'instant noodle'],           kcal: 340, protein: 7,  carbs: 48, fat: 11 },
         { k: ['dal', 'lentil'],                      kcal: 180, protein: 12, carbs: 28, fat: 2  },
@@ -879,12 +893,27 @@
         { k: ['chai', 'coffee', 'tea'],              kcal: 40,  protein: 1,  carbs: 5,  fat: 1  },
         { k: ['juice', 'cold drink', 'cola'],        kcal: 112, protein: 0,  carbs: 28, fat: 0  },
       ];
+      
       for (const row of table) {
         if (row.k.some(kw => q.includes(kw))) {
-          return { name: query, kcal: row.kcal, protein: row.protein, carbs: row.carbs, fat: row.fat, serving: 'estimated' };
+          return { 
+            name: query, 
+            kcal: row.kcal * multiplier, 
+            protein: row.protein * multiplier, 
+            carbs: row.carbs * multiplier, 
+            fat: row.fat * multiplier, 
+            serving: multiplier > 1 ? `${multiplier} servings` : 'estimated' 
+          };
         }
       }
-      return { name: query, kcal: 200, protein: 8, carbs: 25, fat: 5, serving: 'estimated' };
+      return { 
+        name: query, 
+        kcal: 200 * multiplier, 
+        protein: 8 * multiplier, 
+        carbs: 25 * multiplier, 
+        fat: 5 * multiplier, 
+        serving: multiplier > 1 ? `${multiplier} servings` : 'estimated' 
+      };
     }
 
     function addMealFromInput() {

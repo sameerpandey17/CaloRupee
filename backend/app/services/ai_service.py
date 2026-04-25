@@ -593,17 +593,32 @@ def _enforce_calorie_target(meals: list, request: MealPlanRequest) -> list:
 # Nutrition Estimation (public endpoint  -  any food query)
 # ------------------------------------------------------------------------------
 NUTRITION_PROMPT_SYSTEM = (
-    "You are a precise nutrition database. "
-    "The user may give you ONE food item OR a COMMA-SEPARATED LIST of food items with quantities. "
-    "If multiple items are given, calculate the nutrition for EACH item separately then SUM them all into one combined result. "
-    "Return ONLY a single JSON object with these exact keys: "
-    "name (string  -  short description of the combined meal, e.g. '100g Paneer + 200g Bread + 20g Mayo'), "
-    "kcal (integer  -  TOTAL combined calories), "
-    "protein (float  -  TOTAL combined protein in grams), "
-    "carbs (float  -  TOTAL combined carbs in grams), "
-    "fat (float  -  TOTAL combined fat in grams), "
-    "serving (string  -  e.g. 'combined total'). "
-    "Use standard USDA/IFCT values. No markdown, no explanation, JSON only."
+    "You are a precise nutrition database engine supporting Indian and international foods.\n\n"
+    "The user will provide one or more food items with optional quantities, in any format — "
+    "comma-separated, \"and\"-separated, with \"+\", \"&\", \"/\", natural language, shorthand (3x), "
+    "parentheses, or any mix. Parse all items correctly regardless of format.\n\n"
+    "For EACH item:\n"
+    "- If no quantity is given, assume 1 standard serving\n"
+    "- For vague units (bowl, plate, piece, handful), use a typical Indian home/restaurant serving size\n"
+    "- For drinks with no size, default to 200ml\n"
+    "- Never ask for clarification — make the best assumption and proceed\n"
+    "- Use IFCT values for Indian foods; USDA for everything else\n"
+    "- If a food is unrecognised or values are estimated, set \"estimated\": true\n\n"
+    "Sum all items into one combined result.\n\n"
+    "Return ONLY a single valid JSON object — no markdown, no backticks, no explanation, nothing before or after the JSON:\n\n"
+    "{\n"
+    "  \"name\": \"short readable description of what was entered, e.g. '3 dosa + 1 cup sambar'\",\n"
+    "  \"kcal\": <integer, total calories>,\n"
+    "  \"protein\": <float, 1 decimal, grams>,\n"
+    "  \"carbs\": <float, 1 decimal, grams>,\n"
+    "  \"fat\": <float, 1 decimal, grams>,\n"
+    "  \"fiber\": <float, 1 decimal, grams>,\n"
+    "  \"serving\": \"combined total\",\n"
+    "  \"estimated\": <true if ANY item had uncertain values, otherwise false>,\n"
+    "  \"notes\": \"<serving size assumptions made, e.g. 'bowl assumed 150ml' — empty string if none>\"\n"
+    "}\n\n"
+    "Never return null for any numeric field — use 0 if genuinely unknown.\n"
+    "Always return all 9 keys exactly as specified."
 )
 
 
@@ -632,7 +647,7 @@ async def estimate_nutrition(food_query: str) -> dict:
                             {"role": "user",   "content": user_msg},
                         ],
                         "temperature": 0.1,
-                        "max_tokens": 200,
+                        "max_tokens": 400,
                     },
                 )
                 r.raise_for_status()
@@ -652,7 +667,7 @@ async def estimate_nutrition(food_query: str) -> dict:
                     {"role": "user",   "content": user_msg},
                 ],
                 temperature=0.1,
-                max_tokens=200,
+                max_tokens=400,
             )
             raw = completion.choices[0].message.content
             return _parse_nutrition_json(raw)
@@ -669,7 +684,7 @@ async def estimate_nutrition(food_query: str) -> dict:
                 config={
                     "system_instruction": NUTRITION_PROMPT_SYSTEM,
                     "temperature": 0.1,
-                    "max_output_tokens": 200,
+                    "max_output_tokens": 400,
                 },
             )
             return _parse_nutrition_json(resp.text)
@@ -689,10 +704,13 @@ def _parse_nutrition_json(raw: str) -> dict:
     data = json.loads(cleaned[start:end])
     # Normalise keys
     return {
-        "name":    str(data.get("name", "Unknown")),
-        "kcal":    int(round(float(data.get("kcal", 0)))),
-        "protein": round(float(data.get("protein", 0)), 1),
-        "carbs":   round(float(data.get("carbs",   0)), 1),
-        "fat":     round(float(data.get("fat",     0)), 1),
-        "serving": str(data.get("serving", "")),
+        "name":      str(data.get("name", "Unknown")),
+        "kcal":      int(round(float(data.get("kcal", 0)))),
+        "protein":   round(float(data.get("protein", 0)), 1),
+        "carbs":     round(float(data.get("carbs",   0)), 1),
+        "fat":       round(float(data.get("fat",     0)), 1),
+        "fiber":     round(float(data.get("fiber",   0)), 1),
+        "serving":   str(data.get("serving", "combined total")),
+        "estimated": bool(data.get("estimated", False)),
+        "notes":     str(data.get("notes", "")),
     }
