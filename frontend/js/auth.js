@@ -50,7 +50,9 @@ async function signInWithGoogle() {
   const { error } = await getSupabase().auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: `${window.location.origin}/app`,
+      redirectTo: window.location.origin.includes('localhost') 
+        ? `${window.location.origin}/index.html` 
+        : `${window.location.origin}/app`,
       queryParams: { access_type: 'offline', prompt: 'consent' },
     },
   });

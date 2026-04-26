@@ -734,7 +734,9 @@
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin + '/app',
+          redirectTo: window.location.origin.includes('localhost') 
+            ? `${window.location.origin}/index.html` 
+            : `${window.location.origin}/app`,
           queryParams: { access_type: 'offline', prompt: 'consent' },
         },
       });
@@ -767,7 +769,7 @@
         showError(friendly[error.message] || error.message);
         return;
       }
-      window.location.href = '/app';
+      window.location.href = window.location.origin.includes('localhost') ? '/index.html' : '/app';
     }
 
     /* ── Sign Up ── */
@@ -780,7 +782,7 @@
       });
       setLoading('su', false);
       if (error) { showError(error.message); return; }
-      if (data?.session) { window.location.href = '/app'; return; }
+      if (data?.session) { window.location.href = window.location.origin.includes('localhost') ? '/index.html' : '/app'; return; }
       showSuccess('Account created! ✉️ Check your email to confirm, then sign in.');
       switchTab('signin');
     }
