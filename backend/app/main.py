@@ -63,6 +63,7 @@ ALLOWED_ORIGINS = [
     "https://nutri-mind-pi.vercel.app",
     "https://calorupee.vercel.app",
     "https://calorupee.me",
+    "https://www.calorupee.me",
     "https://nutrimind-production-467f.up.railway.app",
     "https://nutrimind-production.up.railway.app",
 ]
