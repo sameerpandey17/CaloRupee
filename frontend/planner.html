@@ -274,8 +274,11 @@
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 24px;
-            padding: 48px 56px 52px;
+            padding: 32px 24px 36px;
             max-width: 620px;
+@media (min-width: 640px) {
+  .hero-glass-overlay { padding: 48px 56px 52px; }
+}
             width: 90%;
             text-align: center;
             box-shadow: 0 24px 80px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
@@ -535,7 +538,7 @@
 
         <!-- Main Container -->
         <section
-            class="relative z-10 w-full max-w-4xl glass-panel rounded-xl shadow-2xl p-8 md:p-14 border border-white/60 mb-8"
+            class="relative z-10 w-full max-w-4xl glass-panel rounded-xl shadow-2xl p-5 sm:p-8 md:p-14 border border-white/60 mb-8"
             id="newplan">
             <!-- Premium section header: Stitch-style -->
             <div class="section-header">
@@ -692,7 +695,7 @@
                 <!-- Section 3: Dietary Preference -->
                 <div class="space-y-4 pt-4 border-t border-outline-variant/20">
                     <h2 class="font-headline text-lg font-bold">Dietary Preference</h2>
-                    <div class="grid grid-cols-3 gap-4" id="dietaryOptions">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4" id="dietaryOptions">
                         <label
                             class="cursor-pointer group flex flex-col items-center justify-center p-4 rounded-xl border-2 border-transparent bg-surface-container-low/50 hover:bg-white hover:shadow-md transition-all has-[:checked]:border-primary has-[:checked]:bg-white has-[:checked]:shadow-lg"
                             tabindex="0">
@@ -758,7 +761,7 @@
 
         <!-- Result Section (Initially hidden) -->
         <section id="mealPlanSection" style="display: none;"
-            class="relative z-10 w-full max-w-5xl glass-panel rounded-xl shadow-2xl p-8 md:p-14 border border-white/60">
+            class="relative z-10 w-full max-w-5xl glass-panel rounded-xl shadow-2xl p-5 sm:p-8 md:p-14 border border-white/60">
             <div id="successMessage"
                 class="mb-4 p-4 rounded-lg bg-primary-container/30 text-primary-fixed border border-primary font-bold flex items-center gap-2">
                 <span class="material-symbols-outlined">check_circle</span>
@@ -817,8 +820,8 @@
 
     <!-- Footer -->
     <footer class="bg-emerald-50/50 w-full mt-auto" style="z-index: 10;">
-        <div class="flex flex-col md:flex-row justify-between items-center px-12 py-8 w-full max-w-screen-2xl mx-auto">
-            <div class="mb-6 md:mb-0">
+        <div class="flex flex-col md:flex-row justify-between items-center px-6 sm:px-12 py-8 w-full max-w-screen-2xl mx-auto">
+            <div class="mb-6 md:mb-0 text-center md:text-left">
                 <div class="text-lg font-bold text-emerald-800 font-headline">CaloRupee</div>
                 <p class="text-xs font-body text-emerald-900/60 mt-1">© 2026 CaloRupee. Cultivate Your Health.</p>
             </div>

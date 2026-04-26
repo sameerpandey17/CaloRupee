@@ -734,9 +734,7 @@
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin.includes('localhost') 
-            ? `${window.location.origin}/index.html` 
-            : `${window.location.origin}/app`,
+          redirectTo: `${window.location.origin}/index.html`,
           queryParams: { access_type: 'offline', prompt: 'consent' },
         },
       });
@@ -769,7 +767,7 @@
         showError(friendly[error.message] || error.message);
         return;
       }
-      window.location.href = window.location.origin.includes('localhost') ? '/index.html' : '/app';
+      window.location.href = 'index.html';
     }
 
     /* ── Sign Up ── */
@@ -782,7 +780,7 @@
       });
       setLoading('su', false);
       if (error) { showError(error.message); return; }
-      if (data?.session) { window.location.href = window.location.origin.includes('localhost') ? '/index.html' : '/app'; return; }
+      if (data?.session) { window.location.href = 'index.html'; return; }
       showSuccess('Verification email sent! ✉️ Please check your inbox to confirm your account.');
       // Keep them on the signup tab or switch to signin with a persistent message
       document.getElementById('signupForm').reset();

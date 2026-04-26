@@ -258,7 +258,13 @@
       #bottomNav a.active, #bottomNav a:hover { color: #006a2b; background: rgba(0,106,43,0.08); }
       #bottomNav .material-symbols-outlined { font-size: 22px; }
       body { padding-bottom: 64px; }
-    }</style>
+    }
+    @media (max-width: 767px) {
+      #addMealFab { bottom: 5.5rem !important; right: 1rem !important; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    }
+  </style>
 </head>
 
 <body class="organic-bg text-on-surface min-h-screen flex flex-col overflow-x-hidden">
@@ -289,7 +295,7 @@
   </header>
 
   <!-- ─── Main ─── -->
-  <main class="flex-grow max-w-screen-2xl mx-auto w-full px-8 pt-8 pb-24 relative z-10">
+  <main class="flex-grow max-w-screen-2xl mx-auto w-full px-4 sm:px-8 pt-6 sm:pt-8 pb-24 relative z-10">
 
     <!-- Hero / Page Header -->
     <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -324,16 +330,16 @@
           placeholder="Search your meals…" oninput="renderMyMeals()" />
       </div>
       <!-- Filter chips -->
-      <div class="flex flex-wrap gap-2" id="filterRow">
-        <button class="chip active" data-filter="all">All</button>
-        <button class="chip" data-filter="breakfast">Breakfast</button>
-        <button class="chip" data-filter="lunch">Lunch</button>
-        <button class="chip" data-filter="dinner">Dinner</button>
-        <button class="chip" data-filter="snack">Snacks</button>
-        <button class="chip" data-filter="veg">Veg</button>
-        <button class="chip" data-filter="nonveg">Non-Veg</button>
-        <button class="chip" data-filter="low-cal">Low Cal</button>
-        <button class="chip" data-filter="high-protein">High Protein</button>
+      <div class="flex flex-nowrap overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap gap-2 w-full no-scrollbar" id="filterRow">
+        <button class="chip active whitespace-nowrap" data-filter="all">All</button>
+        <button class="chip whitespace-nowrap" data-filter="breakfast">Breakfast</button>
+        <button class="chip whitespace-nowrap" data-filter="lunch">Lunch</button>
+        <button class="chip whitespace-nowrap" data-filter="dinner">Dinner</button>
+        <button class="chip whitespace-nowrap" data-filter="snack">Snacks</button>
+        <button class="chip whitespace-nowrap" data-filter="veg">Veg</button>
+        <button class="chip whitespace-nowrap" data-filter="nonveg">Non-Veg</button>
+        <button class="chip whitespace-nowrap" data-filter="low-cal">Low Cal</button>
+        <button class="chip whitespace-nowrap" data-filter="high-protein">High Protein</button>
       </div>
     </div>
 

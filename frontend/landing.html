@@ -100,39 +100,77 @@
   
   <div class="relative z-10 w-full flex-grow flex flex-col">
 <!-- BEGIN: Navigation -->
-<nav class="w-full flex justify-end items-center px-[60px] py-[20px]">
-<ul class="flex gap-8 font-judson text-cta-text font-bold text-[18px]">
-<li><a href="calculator.html"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Calculator</button></a></li>
-<li><a href="#features"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Features</button></a></li>
-<li><a href="#how-to-use"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">How To Use</button></a></li>
-<li><a href="login.html"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Sign Up</button></a></li>
-</ul>
+<nav class="w-full flex justify-between md:justify-end items-center px-6 md:px-[60px] py-[20px] relative z-50">
+  <!-- Mobile Logo (shown only on mobile nav) -->
+  <div class="md:hidden flex items-center gap-2">
+    <div class="w-8 h-8 bg-white/20 backdrop-blur-md border border-white/30 rounded-lg flex items-center justify-center text-sm">🌿</div>
+    <span class="font-kaushan text-xl text-logo-calo text-shadow-sm">CaloRupee</span>
+  </div>
+
+  <!-- Desktop Menu -->
+  <ul class="hidden md:flex gap-8 font-judson text-cta-text font-bold text-[18px]">
+    <li><a href="calculator.html"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Calculator</button></a></li>
+    <li><a href="#features"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Features</button></a></li>
+    <li><a href="#how-to-use"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">How To Use</button></a></li>
+    <li><a href="login.html"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Sign Up</button></a></li>
+  </ul>
+
+  <!-- Mobile Toggle -->
+  <button id="mobile-menu-toggle" class="md:hidden liquid-glass-btn p-3 rounded-xl focus:outline-none" aria-label="Toggle Menu">
+    <svg class="w-6 h-6 text-cta-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+  </button>
+
+  <!-- Mobile Menu Drawer -->
+  <div id="mobile-menu" class="fixed inset-0 bg-[#EAE6D7]/95 backdrop-blur-xl z-[100] transform translate-x-full transition-transform duration-500 ease-in-out md:hidden flex flex-col items-center justify-center gap-8">
+    <button id="mobile-menu-close" class="absolute top-6 right-6 liquid-glass-btn p-3 rounded-xl">
+      <svg class="w-6 h-6 text-cta-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+    <div class="mb-8 flex flex-col items-center gap-4">
+      <div class="w-16 h-16 bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl flex items-center justify-center text-3xl shadow-xl">🌿</div>
+      <span class="font-kaushan text-4xl text-logo-calo">CaloRupee</span>
+    </div>
+    <ul class="flex flex-col gap-6 font-judson text-cta-text font-bold text-[24px] text-center">
+      <li><a href="calculator.html" class="hover:text-logo-rupee transition-colors">Calculator</a></li>
+      <li><a href="#features" class="hover:text-logo-rupee transition-colors" onclick="closeMobileMenu()">Features</a></li>
+      <li><a href="#how-to-use" class="hover:text-logo-rupee transition-colors" onclick="closeMobileMenu()">How To Use</a></li>
+      <li><a href="login.html" class="hover:text-logo-rupee transition-colors">Sign Up</a></li>
+    </ul>
+    <div class="mt-8">
+      <a href="/app">
+        <button class="liquid-glass-btn rounded-[50px] px-10 py-4 font-judson text-xl text-cta-text font-bold shadow-2xl">Start Tracking Free</button>
+      </a>
+    </div>
+  </div>
 </nav>
 <!-- END: Navigation -->
 <!-- BEGIN: Main Content -->
-<main class="flex-grow flex items-center justify-start pl-[60px] pb-[100px]">
-<div class="max-w-[750px] flex flex-col items-start text-left">
+<main class="flex-grow flex items-center justify-center md:justify-start px-6 md:pl-[60px] pb-[60px] md:pb-[100px]">
+<div class="max-w-[750px] flex flex-col items-center md:items-start text-center md:text-left">
 <!-- Logo Area -->
 <div class="relative mb-6">
 <!-- Main Logo -->
-<h1 class="relative font-kaushan text-[130px] leading-none whitespace-nowrap drop-shadow-[8px_8px_0px_rgba(0,0,0,0.3)] -ml-4 -mt-[200px]">
+<h1 class="relative font-kaushan text-[60px] sm:text-[90px] md:text-[130px] leading-none whitespace-nowrap drop-shadow-[8px_8px_0px_rgba(0,0,0,0.3)] -ml-0 md:-ml-4 mt-0 md:-mt-[200px]">
   <span class="text-logo-calo">CALO</span><span class="text-logo-rupee">RUPEE</span>
 </h1>
 
 </div>
 <!-- Tagline -->
-<p class="font-judson text-[23px] text-center text-tagline leading-[1.7] max-w-[650px] mb-8 drop-shadow-[2px_2px_4px_rgba(0,0,0,0.3)] font-bold -mt -[80px]">
+<p class="font-judson text-[18px] md:text-[23px] text-center md:text-left text-tagline leading-[1.7] max-w-[650px] mb-8 drop-shadow-[2px_2px_4px_rgba(0,0,0,0.3)] font-bold mt-0 md:-mt-[80px]">
           The first nutrition platform that measures your meals in both macros and rupees. Because hitting your fitness goal shouldn't break the bank.
         </p>
 <!-- CTA Buttons -->
-<div class="flex gap-6 mt-[10px] w-full justify-center max-w-[650px]">
-  <a href="/app">
-    <button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 font-judson text-[16px] text-cta-text font-bold cursor-pointer hover:scale-[1.05] transition-transform">
+<div class="flex flex-col sm:flex-row gap-4 sm:gap-6 mt-[10px] w-full justify-center md:justify-start max-w-[650px]">
+  <a href="/app" class="w-full sm:w-auto">
+    <button class="w-full sm:w-auto liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 font-judson text-[16px] text-cta-text font-bold cursor-pointer hover:scale-[1.05] transition-transform">
       Start Tracking Free
     </button>
   </a>
-  <a href="/my-meals">
-    <button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 font-judson text-[16px] text-cta-text font-bold cursor-pointer hover:scale-[1.05] transition-transform">
+  <a href="/my-meals" class="w-full sm:w-auto">
+    <button class="w-full sm:w-auto liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 font-judson text-[16px] text-cta-text font-bold cursor-pointer hover:scale-[1.05] transition-transform">
       View Meal Plans
     </button>
   </a>
@@ -145,10 +183,10 @@
 <!-- END: Hero Section -->
 
 <!-- BEGIN: Features Section (Bento Grid) -->
-<section id="features" class="relative w-full py-24 px-[70px] bg-gradient-to-b from-[#f4f1e8] via-[#e8e2d2] to-[#f4f1e8]">
+<section id="features" class="relative w-full py-16 md:py-24 px-6 md:px-[70px] bg-gradient-to-b from-[#f4f1e8] via-[#e8e2d2] to-[#f4f1e8]">
   <div class="max-w-[1400px] mx-auto">
     <div class="text-center mb-16 opacity-0 translate-y-10 transition-all duration-1000 ease-out scroll-anim">
-      <h2 class="font-kaushan text-[70px] text-logo-rupee drop-shadow-[8px_4px_0px_rgba(0,0,0,0.15)] leading-none mb-6">Why CaloRupee?</h2>
+      <h2 class="font-kaushan text-[40px] sm:text-[50px] md:text-[70px] text-logo-rupee drop-shadow-[8px_4px_0px_rgba(0,0,0,0.15)] leading-none mb-6">Why CaloRupee?</h2>
       <p class="font-judson text-[26px] max-w-[800px] mx-auto opacity-90 mb-4 drop-shadow-[2px_1px_2px_rgba(0,0,0,0.05)]">
         Did you know? Over <span class="font-bold text-logo-calo">70%</span> of gym-goers and athletes in India are students or young professionals on a strict daily budget.
       </p>
@@ -237,10 +275,10 @@
 </section>
 
 <!-- BEGIN: How To Use Section -->
-<section id="how-to-use" class="relative w-full py-24 px-[70px]">
+<section id="how-to-use" class="relative w-full py-16 md:py-24 px-6 md:px-[70px]">
   <div class="max-w-[1400px] mx-auto">
     <div class="text-center mb-16 opacity-0 translate-y-10 transition-all duration-1000 ease-out scroll-anim">
-      <h2 class="font-kaushan text-[70px] text-logo-rupee drop-shadow-[8px_4px_0px_rgba(0,0,0,0.15)] leading-none mb-4">How it Works</h2>
+      <h2 class="font-kaushan text-[45px] sm:text-[55px] md:text-[70px] text-logo-rupee drop-shadow-[8px_4px_0px_rgba(0,0,0,0.15)] leading-none mb-4">How it Works</h2>
     </div>    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center relative mt-10">
       <!-- Decorative dashed line connecting steps -->
       <div class="hidden md:block absolute top-[48px] left-[15%] right-[15%] h-[2px] border-t-2 border-dashed border-[#2A4A1A]/20 -z-10"></div>
@@ -287,6 +325,27 @@
     }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
     document.querySelectorAll('.scroll-anim').forEach(el => observer.observe(el));
+
+    // --- Mobile Menu Toggle ---
+    const menuToggle = document.getElementById('mobile-menu-toggle');
+    const menuClose = document.getElementById('mobile-menu-close');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    window.closeMobileMenu = () => {
+      mobileMenu.classList.add('translate-x-full');
+    };
+
+    if (menuToggle && mobileMenu) {
+      menuToggle.addEventListener('click', () => {
+        mobileMenu.classList.remove('translate-x-full');
+      });
+    }
+
+    if (menuClose && mobileMenu) {
+      menuClose.addEventListener('click', () => {
+        closeMobileMenu();
+      });
+    }
 
     // --- Auth Hash Handler ---
     // If the user lands here with a Supabase access token in the URL hash,
