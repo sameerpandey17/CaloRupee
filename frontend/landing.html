@@ -287,6 +287,16 @@
     }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
     document.querySelectorAll('.scroll-anim').forEach(el => observer.observe(el));
+
+    // --- Auth Hash Handler ---
+    // If the user lands here with a Supabase access token in the URL hash,
+    // they just logged in. We should move them to the app immediately
+    // to clean the URL and start their session.
+    if (window.location.hash && window.location.hash.includes('access_token=')) {
+      const target = window.location.origin.includes('localhost') ? '/index.html' : '/app';
+      // Append the hash so index.html can finish the login, then it will clean itself
+      window.location.href = target + window.location.hash;
+    }
   });
 </script>
 
