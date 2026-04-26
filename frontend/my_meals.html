@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <!-- Primary SEO -->
@@ -389,7 +389,7 @@
           <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-1 block">Meal Name *</label>
           <input id="mName" class="panel-input" type="text" placeholder="e.g. Paneer Butter Masala" maxlength="80" />
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
           <div>
             <label class="text-[10px] font-black text-amber-600 uppercase tracking-widest mb-1 block">Calories</label>
             <input id="mKcal" class="panel-input" type="number" min="0" max="9999" placeholder="kcal" />
@@ -405,6 +405,10 @@
           <div>
             <label class="text-[10px] font-black text-violet-600 uppercase tracking-widest mb-1 block">Fat</label>
             <input id="mFat" class="panel-input" type="number" min="0" max="999" placeholder="g" />
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-tertiary uppercase tracking-widest mb-1 block">Cost (₹)</label>
+            <input id="mCost" class="panel-input" type="number" min="0" max="9999" placeholder="₹" />
           </div>
         </div>
         <p id="manualErr" class="text-error text-xs font-bold mb-3 hidden">Please enter a meal name and at least calories.</p>
@@ -622,7 +626,7 @@
           <div class="p-5 flex flex-col flex-grow">
             <div class="flex items-start justify-between gap-2 mb-1">
               <h3 class="font-headline font-extrabold text-base text-on-surface leading-tight">${escHtml(meal.name)}</h3>
-              ${meal.cost ? `<span class="shrink-0 bg-primary text-on-primary text-xs font-black px-2.5 py-1 rounded-full">&#8377;${meal.cost}</span>` : ""}
+              ${meal.cost ? `<span class="shrink-0 bg-primary text-on-primary text-base font-black w-12 h-12 rounded-full shadow-xl shadow-primary/30 flex items-center justify-center border-2 border-white/20">&#8377;${meal.cost}</span>` : ""}
             </div>
             ${meal.ingredients ? `<p class="text-[11px] text-on-surface-variant mb-3 leading-relaxed line-clamp-2"><span class="font-bold text-primary/80">Ingredients:</span> ${escHtml(meal.ingredients)}</p>` : '<div class="mb-3"></div>'}
             <!-- Macros -->
@@ -658,7 +662,7 @@
               <!-- Add to Dashboard -->
               <button
                 id="dash-btn-${meal.id}"
-                onclick="addMealToDashboard(${meal.id}, '${escAttr(meal.name)}', ${meal.kcal||0}, ${meal.protein||0}, '${meal.emoji||'🍽️'}', this)"
+                onclick="addMealToDashboard(${meal.id}, '${escAttr(meal.name)}', ${meal.kcal||0}, ${meal.protein||0}, '${meal.emoji||'🍽️'}', '${meal.diet||'veg'}', ${meal.cost||0}, this)"
                 class="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-bold transition-all border
                   ${onDash
                     ? 'bg-primary-container/40 text-primary-dim border-primary/20 cursor-default opacity-70'
@@ -695,7 +699,7 @@
     }
 
     /* ═══ Add to Dashboard ═══ */
-    function addMealToDashboard(id, name, kcal, protein, emoji, btn) {
+    function addMealToDashboard(id, name, kcal, protein, emoji, diet, cost, btn) {
       try {
         const state = JSON.parse(localStorage.getItem(DASH_KEY)||'{"goalCal":2000,"goalProt":150,"meals":[]}');
         if (!state.meals) state.meals = [];
@@ -703,7 +707,7 @@
           showToast('⚠️ Already on your dashboard today');
           return;
         }
-        state.meals.push({ id: Date.now(), name, kcal, protein, emoji, checked: false });
+        state.meals.push({ id: Date.now(), name, kcal, protein, emoji, diet, cost, checked: false });
         localStorage.setItem(DASH_KEY, JSON.stringify(state));
 
         /* Update button state */
@@ -819,7 +823,7 @@
     function openAddMealPanel() {
       document.getElementById('addMealOverlay').classList.add('open');
       document.body.style.overflow = 'hidden';
-      ['mName','mKcal','mProt','mCarbs','mFat'].forEach(id => { document.getElementById(id).value = ''; });
+      ['mName','mKcal','mProt','mCarbs','mFat','mCost'].forEach(id => { document.getElementById(id).value = ''; });
       ['manualErr','aiPreview','aiErr'].forEach(id => document.getElementById(id).classList.add('hidden'));
       aiLookupResult = null;
       enableAiSave(false);
@@ -872,10 +876,11 @@
       var prot = parseInt(document.getElementById('mProt').value) || 0;
       var carbs = parseInt(document.getElementById('mCarbs').value) || 0;
       var fat  = parseInt(document.getElementById('mFat').value) || 0;
+      var cost = parseInt(document.getElementById('mCost').value) || 0;
       var errEl = document.getElementById('manualErr');
       if (!name || kcal === 0) { errEl.classList.remove('hidden'); return; }
       errEl.classList.add('hidden');
-      persistMeal({ name:name, kcal:kcal, protein:prot, carbs:carbs, fat:fat, emoji:pickEmoji(name) });
+      persistMeal({ name:name, kcal:kcal, protein:prot, carbs:carbs, fat:fat, cost:cost, emoji:pickEmoji(name) });
     }
     window.saveManualMeal = saveManualMeal;
 
@@ -950,7 +955,7 @@
 
     function persistMeal(m) {
       var meals = JSON.parse(localStorage.getItem(KEY) || '[]');
-      meals.push({ id:Date.now(), name:m.name, kcal:m.kcal, protein:m.protein||0, carbs:m.carbs||0, fat:m.fat||0, emoji:m.emoji||'\u{1F37D}\uFE0F', savedAt:Date.now() });
+      meals.push({ id:Date.now(), name:m.name, kcal:m.kcal, protein:m.protein||0, carbs:m.carbs||0, fat:m.fat||0, cost:m.cost||0, emoji:m.emoji||'\u{1F37D}\uFE0F', savedAt:Date.now() });
       localStorage.setItem(KEY, JSON.stringify(meals));
       closeAddMealPanel();
       renderMyMeals();

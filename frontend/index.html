@@ -404,30 +404,28 @@
     <section class="glass-static p-6 rounded-[2rem] shadow-xl flex flex-wrap items-center justify-between gap-6">
       <div class="flex flex-wrap items-center gap-8 grow">
         <div class="flex flex-col gap-1.5 grow sm:grow-0">
-          <label class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-wider px-1">Calories
-            Goal</label>
+          <label class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-wider px-1">Calories Goal</label>
           <div class="relative">
-            <input id="goalCalories"
-              class="bg-white/80 border-none rounded-lg border-b-2 border-surface-dim focus:border-primary focus:ring-0 w-full sm:w-44 font-body text-lg font-semibold py-2.5 pl-4 pr-14 transition-all outline-none shadow-sm"
-              type="number" value="2000" min="500" max="6000" />
-            <span
-              class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-sm font-medium">kcal</span>
+            <input id="goalCalories" class="bg-white/80 border-none rounded-lg border-b-2 border-surface-dim focus:border-primary focus:ring-0 w-full sm:w-44 font-body text-lg font-semibold py-2.5 pl-4 pr-14 transition-all outline-none shadow-sm" type="number" value="2000" min="500" max="6000" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-sm font-medium">kcal</span>
           </div>
         </div>
         <div class="flex flex-col gap-1.5 grow sm:grow-0">
-          <label class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-wider px-1">Protein
-            Goal</label>
+          <label class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-wider px-1">Protein Goal</label>
           <div class="relative">
-            <input id="goalProtein"
-              class="bg-white/80 border-none rounded-lg border-b-2 border-surface-dim focus:border-primary focus:ring-0 w-full sm:w-44 font-body text-lg font-semibold py-2.5 pl-4 pr-10 transition-all outline-none shadow-sm"
-              type="number" value="150" min="20" max="400" />
-            <span
-              class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-sm font-medium">g</span>
+            <input id="goalProtein" class="bg-white/80 border-none rounded-lg border-b-2 border-surface-dim focus:border-primary focus:ring-0 w-full sm:w-44 font-body text-lg font-semibold py-2.5 pl-4 pr-10 transition-all outline-none shadow-sm" type="number" value="150" min="20" max="400" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-sm font-medium">g</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1.5 grow sm:grow-0">
+          <label class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-wider px-1">Daily Budget</label>
+          <div class="relative">
+            <input id="goalBudget" class="bg-white/80 border-none rounded-lg border-b-2 border-surface-dim focus:border-primary focus:ring-0 w-full sm:w-44 font-body text-lg font-semibold py-2.5 pl-4 pr-10 transition-all outline-none shadow-sm" type="number" value="100" min="10" max="2000" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/60 text-sm font-medium">₹</span>
           </div>
         </div>
       </div>
-      <button id="setGoalsBtn"
-        class="bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold py-3.5 px-10 rounded-full hover:scale-105 transition-transform duration-200 active:opacity-80 shadow-lg flex items-center gap-2">
+      <button id="setGoalsBtn" class="bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold py-3.5 px-10 rounded-full hover:scale-105 transition-transform duration-200 active:opacity-80 shadow-lg flex items-center gap-2">
         <span class="material-symbols-outlined text-xl">check_circle</span>
         Set Goals
       </button>
@@ -553,37 +551,61 @@
         <div class="glass-static rounded-[2.5rem] p-10 shadow-xl">
           <div class="flex justify-between items-center mb-8">
             <div>
-              <span
-                class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-widest block mb-1">Protein
-                Progress</span>
+              <span class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-widest block mb-1">Protein Progress</span>
               <h3 class="font-extrabold text-xl font-headline tracking-tight">Daily Intake</h3>
             </div>
-            <span id="protein-badge"
-              class="bg-secondary text-on-secondary px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest">TRACKING</span>
+            <span id="protein-badge" class="bg-secondary text-on-secondary px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest">TRACKING</span>
           </div>
           <div class="space-y-6">
             <div>
               <div class="flex justify-between text-sm mb-3">
                 <span class="font-bold text-on-surface-variant">Daily Progress</span>
-                <span class="font-black text-primary"><span id="protConsumed">0</span>g / <span
-                    id="protGoalDisplay">150</span>g</span>
+                <span class="font-black text-primary"><span id="protConsumed">0</span>g / <span id="protGoalDisplay">150</span>g</span>
               </div>
               <div class="h-5 bg-white/40 rounded-full overflow-hidden p-1">
-                <div id="prot-bar"
-                  class="h-full bg-gradient-to-r from-primary to-primary-container rounded-full shadow-inner transition-all duration-700"
-                  style="width: 0%"></div>
+                <div id="prot-bar" class="h-full bg-gradient-to-r from-primary to-primary-container rounded-full shadow-inner transition-all duration-700" style="width: 0%"></div>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-4 pt-2">
               <div class="bg-white/30 backdrop-blur-md p-5 rounded-[1.5rem] text-center shadow-sm">
-                <span
-                  class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Consumed</span>
+                <span class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Consumed</span>
                 <span class="block font-black text-xl" id="protConsumedLarge">0g</span>
               </div>
               <div class="bg-white/30 backdrop-blur-md p-5 rounded-[1.5rem] text-center shadow-sm">
-                <span
-                  class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Remaining</span>
+                <span class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Remaining</span>
                 <span class="block font-black text-xl" id="protRemaining">150g</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Tracker Card -->
+        <div class="glass-static rounded-[2.5rem] p-10 shadow-xl">
+          <div class="flex justify-between items-center mb-8">
+            <div>
+              <span class="text-xs font-bold font-headline text-on-surface-variant uppercase tracking-widest block mb-1">Budget Tracker</span>
+              <h3 class="font-extrabold text-xl font-headline tracking-tight">Daily Spend</h3>
+            </div>
+            <span id="budget-badge" class="bg-tertiary text-on-tertiary px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest">ON TRACK</span>
+          </div>
+          <div class="space-y-6">
+            <div>
+              <div class="flex justify-between text-sm mb-3">
+                <span class="font-bold text-on-surface-variant">Spent / Budget</span>
+                <span class="font-black text-tertiary">₹<span id="budgetSpent">0</span> / ₹<span id="budgetGoalDisplay">100</span></span>
+              </div>
+              <div class="h-5 bg-white/40 rounded-full overflow-hidden p-1">
+                <div id="budget-bar" class="h-full bg-gradient-to-r from-tertiary to-tertiary-container rounded-full shadow-inner transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 pt-2">
+              <div class="bg-white/30 backdrop-blur-md p-5 rounded-[1.5rem] text-center shadow-sm">
+                <span class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Spent</span>
+                <span class="block font-black text-xl" id="budgetSpentLarge">₹0</span>
+              </div>
+              <div class="bg-white/30 backdrop-blur-md p-5 rounded-[1.5rem] text-center shadow-sm">
+                <span class="block text-xs text-on-surface-variant font-bold uppercase tracking-widest mb-1">Left</span>
+                <span class="block font-black text-xl" id="budgetRemaining">₹100</span>
               </div>
             </div>
           </div>
@@ -721,8 +743,8 @@
     });
 
     // ─── Goals & Stats State ───
-    let goalCalories = 2000, goalProtein = 150;
-    let meals = []; // { id, name, kcal, protein, emoji, checked }
+    let goalCalories = 2000, goalProtein = 150, goalBudget = 100;
+    let meals = [];
 
     function loadState() {
       const saved = localStorage.getItem('calorupee_state');
@@ -730,26 +752,29 @@
         const s = JSON.parse(saved);
         goalCalories = s.goalCal || 2000;
         goalProtein = s.goalProt || 150;
+        goalBudget = s.goalBudget || 100;
         meals = s.meals || [];
         document.getElementById('goalCalories').value = goalCalories;
         document.getElementById('goalProtein').value = goalProtein;
+        document.getElementById('goalBudget').value = goalBudget;
       }
       renderAll();
     }
 
     function saveState() {
-      localStorage.setItem('calorupee_state', JSON.stringify({ goalCal: goalCalories, goalProt: goalProtein, meals }));
+      localStorage.setItem('calorupee_state', JSON.stringify({ goalCal: goalCalories, goalProt: goalProtein, goalBudget, meals }));
     }
 
     // ─── Goals set ───
     document.getElementById('setGoalsBtn').addEventListener('click', () => {
       goalCalories = parseInt(document.getElementById('goalCalories').value) || 2000;
       goalProtein = parseInt(document.getElementById('goalProtein').value) || 150;
+      goalBudget = parseInt(document.getElementById('goalBudget').value) || 100;
       saveState();
       renderStats();
-      // Pulse animation on stats
       document.getElementById('cal-ring').style.transition = 'stroke-dashoffset 1s ease';
       document.getElementById('prot-bar').style.transition = 'width 1s ease';
+      document.getElementById('budget-bar').style.transition = 'width 1s ease';
     });
 
     // ─── Add meal button ───
@@ -925,16 +950,16 @@
     function addMealFromInput() {
       const raw = document.getElementById('addMealName').value.trim();
       if (!raw) return;
-      // Try to parse "name, 350 kcal, 30g protein" style or just use name
-      let name = raw, kcal = 0, protein = 0, emoji = '🍽️';
+      let name = raw, kcal = 0, protein = 0, cost = 0;
       const kcalMatch = raw.match(/(\d+)\s*kcal/i);
       const protMatch = raw.match(/(\d+)\s*g?\s*protein/i);
+      const costMatch = raw.match(/₹(\d+)|rs?\.?\s*(\d+)/i);
       if (kcalMatch) kcal = parseInt(kcalMatch[1]);
       if (protMatch) protein = parseInt(protMatch[1]);
-      name = raw.replace(/,?\s*\d+\s*kcal/i, '').replace(/,?\s*\d+\s*g?\s*protein/i, '').trim();
+      if (costMatch) cost = parseInt(costMatch[1] || costMatch[2]);
+      name = raw.replace(/,?\s*\d+\s*kcal/i, '').replace(/,?\s*\d+\s*g?\s*protein/i, '').replace(/,?\s*(?:₹|rs?\.?)\s*\d+/i, '').trim();
       const emojis = ['🍽️', '🥗', '🍳', '🥩', '🍜', '🍲', '🥘', '🌮', '🥙', '🧆', '🍛'];
-      emoji = emojis[Math.floor(Math.random() * emojis.length)];
-      addMeal(name, kcal, protein, emoji);
+      addMeal(name, kcal, protein, emojis[Math.floor(Math.random() * emojis.length)], null, null, cost);
       document.getElementById('addMealName').value = '';
     }
 
@@ -943,8 +968,8 @@
       document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function addMeal(name, kcal, protein, emoji) {
-      meals.push({ id: Date.now(), name, kcal, protein, emoji, checked: false });
+    function addMeal(name, kcal, protein, emoji, diet, _unused, cost) {
+      meals.push({ id: Date.now(), name, kcal, protein, emoji, diet: diet || null, cost: cost || 0, checked: false });
       saveState();
       renderAll();
     }
@@ -972,8 +997,14 @@
         </div>
         <span class="text-2xl flex-shrink-0">${meal.emoji}</span>
         <div class="flex-grow min-w-0">
-          <div class="meal-name font-black text-base text-emerald-950 truncate">${meal.name}</div>
-          <div class="meal-nums text-xs font-body text-on-surface-variant mt-0.5">${meal.kcal > 0 ? meal.kcal + ' kcal' : '? kcal'} · ${meal.protein > 0 ? meal.protein + 'g protein' : '? protein'}</div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${meal.diet === 'nonveg' ? 'bg-error' : 'bg-primary'} ${meal.diet === 'nonveg' ? 'shadow-[0_0_8px_rgba(176,37,0,0.4)]' : 'shadow-[0_0_8px_rgba(0,106,43,0.4)]'}"></span>
+            <div class="meal-name font-black text-base text-emerald-950 truncate">${meal.name}</div>
+          </div>
+          <div class="meal-nums text-xs font-body text-on-surface-variant mt-0.5">
+            ${meal.kcal > 0 ? meal.kcal + ' kcal' : '? kcal'} · ${meal.protein > 0 ? meal.protein + 'g protein' : '? protein'}
+            ${meal.cost ? ` · <span class="font-bold text-primary">₹${meal.cost}</span>` : ''}
+          </div>
         </div>
         <button onclick="removeMeal(${meal.id})" class="text-on-surface-variant/40 hover:text-red-400 transition-colors ml-2 flex-shrink-0">
           <span class="material-symbols-outlined text-lg">close</span>
@@ -1000,8 +1031,10 @@
       const consumed = meals.filter(m => m.checked);
       const totalCal = consumed.reduce((s, m) => s + (m.kcal || 0), 0);
       const totalProt = consumed.reduce((s, m) => s + (m.protein || 0), 0);
+      const totalCost = consumed.reduce((s, m) => s + (m.cost || 0), 0);
       const calPct = Math.min(totalCal / goalCalories, 1);
       const protPct = Math.min(totalProt / goalProtein, 1);
+      const budgetPct = Math.min(totalCost / goalBudget, 1);
       const circumference = 251.2;
 
       document.getElementById('calConsumed').textContent = totalCal.toLocaleString();
@@ -1015,10 +1048,20 @@
       document.getElementById('protRemaining').textContent = Math.max(0, goalProtein - totalProt) + 'g';
       document.getElementById('prot-bar').style.width = (protPct * 100) + '%';
 
-      // Update badge text
-      const badge = document.getElementById('protein-badge');
-      if (protPct >= 1) { badge.textContent = 'GOAL MET ✓'; badge.className = badge.className.replace('bg-secondary', 'bg-primary'); }
-      else { badge.textContent = 'TRACKING'; }
+      const protBadge = document.getElementById('protein-badge');
+      if (protPct >= 1) { protBadge.textContent = 'GOAL MET ✓'; protBadge.className = protBadge.className.replace('bg-secondary', 'bg-primary'); }
+      else { protBadge.textContent = 'TRACKING'; }
+
+      // Budget
+      document.getElementById('budgetSpent').textContent = totalCost;
+      document.getElementById('budgetGoalDisplay').textContent = goalBudget;
+      document.getElementById('budgetSpentLarge').textContent = '₹' + totalCost;
+      document.getElementById('budgetRemaining').textContent = '₹' + Math.max(0, goalBudget - totalCost);
+      document.getElementById('budget-bar').style.width = (budgetPct * 100) + '%';
+      const budgetBadge = document.getElementById('budget-badge');
+      if (budgetPct >= 1) { budgetBadge.textContent = 'OVER BUDGET'; budgetBadge.style.background = 'var(--color-error)'; budgetBadge.style.color = 'var(--color-on-error)'; }
+      else if (budgetPct >= 0.8) { budgetBadge.textContent = 'NEAR LIMIT'; }
+      else { budgetBadge.textContent = 'ON TRACK'; budgetBadge.style.background = ''; budgetBadge.style.color = ''; }
     }
 
     // ─── Auto-apply goals from calculator URL params ───

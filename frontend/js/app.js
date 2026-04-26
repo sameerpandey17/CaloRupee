@@ -242,14 +242,14 @@ function displayMealPlan(mealPlan) {
                 <div class="mt-4 flex flex-wrap justify-center xl:justify-start gap-2">
                     <button
                         type="button"
-                        onclick="addMealToDashboard(${mealId}, '${(meal.name || 'Meal').replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${meal.nutrition?.calories || 0}, ${meal.nutrition?.protein || 0}, '${emoji}', this)"
+                        onclick="addMealToDashboard(${mealId}, '${(meal.name || 'Meal').replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${meal.nutrition?.calories || 0}, ${meal.nutrition?.protein || 0}, '${emoji}', '${meal.diet || 'veg'}', ${meal.estimated_cost || 0}, this)"
                         class="add-to-dash-btn flex items-center gap-2 px-4 py-2 rounded-full bg-primary-container/40 text-primary font-bold text-xs hover:bg-primary hover:text-on-primary transition-all border border-primary/20 hover:scale-105">
                         <span class="material-symbols-outlined text-sm">add_circle</span>
                         Dashboard
                     </button>
                     <button
                         type="button"
-                        onclick="saveToMyMeals(${mealId}, '${(meal.name || 'Meal').replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${meal.nutrition?.calories || 0}, ${meal.nutrition?.protein || 0}, ${meal.nutrition?.carbs || 0}, ${meal.nutrition?.fat || 0}, '${emoji}', this)"
+                        onclick="saveToMyMeals(${mealId}, '${(meal.name || 'Meal').replace(/'/g, "\\'").replace(/"/g, "&quot;")}', ${meal.nutrition?.calories || 0}, ${meal.nutrition?.protein || 0}, ${meal.nutrition?.carbs || 0}, ${meal.nutrition?.fat || 0}, '${emoji}', '${meal.diet || 'veg'}', ${meal.estimated_cost || 0}, this)"
                         class="flex items-center gap-2 px-4 py-2 rounded-full bg-secondary-container/40 text-secondary font-bold text-xs hover:bg-secondary hover:text-on-secondary transition-all border border-secondary/20 hover:scale-105">
                         <span class="material-symbols-outlined text-sm">bookmark</span>
                         Save to My Meals
@@ -324,6 +324,8 @@ async function handleAcceptPlan() {
                     kcal: meal.nutrition?.calories || 0,
                     protein: meal.nutrition?.protein || 0,
                     emoji: emojis[mealType?.toLowerCase()] || '🍽️',
+                    diet: meal.diet || 'veg',
+                    cost: meal.estimated_cost || 0,
                     checked: false
                 });
                 newMealsAdded++;
@@ -510,7 +512,7 @@ function showNotification(message, type = "success") {
  * @param {string} emoji    - emoji icon
  * @param {HTMLElement} btn - the button element (to change its state)
  */
-function addMealToDashboard(id, name, kcal, protein, emoji, btn) {
+function addMealToDashboard(id, name, kcal, protein, emoji, diet, cost, btn) {
     try {
         const KEY = 'calorupee_state';
         const saved = localStorage.getItem(KEY);
@@ -527,7 +529,7 @@ function addMealToDashboard(id, name, kcal, protein, emoji, btn) {
             return;
         }
 
-        state.meals.push({ id: Date.now(), name, kcal, protein, emoji, checked: false });
+        state.meals.push({ id: Date.now(), name, kcal, protein, emoji, diet, cost, checked: false });
         localStorage.setItem(KEY, JSON.stringify(state));
 
         // Update button to show success state
@@ -547,7 +549,7 @@ function addMealToDashboard(id, name, kcal, protein, emoji, btn) {
  * saveToMyMeals
  * Writes a single meal into the calorupee_my_meals localStorage repository.
  */
-function saveToMyMeals(id, name, kcal, protein, carbs, fat, emoji, btn) {
+function saveToMyMeals(id, name, kcal, protein, carbs, fat, emoji, diet, cost, btn) {
     try {
         const KEY = 'calorupee_my_meals';
         const saved = localStorage.getItem(KEY);
@@ -562,7 +564,7 @@ function saveToMyMeals(id, name, kcal, protein, carbs, fat, emoji, btn) {
             return;
         }
 
-        myMeals.push({ id: Date.now(), name, kcal, protein, carbs, fat, emoji });
+        myMeals.push({ id: Date.now(), name, kcal, protein, carbs, fat, emoji, diet: diet || 'veg', cost: cost || 0 });
         localStorage.setItem(KEY, JSON.stringify(myMeals));
 
         btn.innerHTML = '<span class="material-symbols-outlined text-sm">bookmark_added</span> Saved to Vault ✓';
