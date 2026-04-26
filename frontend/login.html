@@ -659,9 +659,9 @@
         <!-- Footer note -->
         <p style="text-align:center; color:rgba(87,94,82,0.45); font-size:12px; margin-top:28px; line-height:1.6;">
           By continuing you agree to our
-          <a href="#" style="color:var(--primary); text-decoration:none; font-weight:600;">Privacy Policy</a>
+          <a href="privacy.html" style="color:var(--primary); text-decoration:none; font-weight:600;">Privacy Policy</a>
           &amp;
-          <a href="#" style="color:var(--primary); text-decoration:none; font-weight:600;">Terms</a>
+          <a href="terms.html" style="color:var(--primary); text-decoration:none; font-weight:600;">Terms</a>
         </p>
 
       </div>
@@ -801,8 +801,9 @@
     /* ── Auto-redirect if already logged in ── */
     (async () => {
       const { data: { session } } = await getSB().auth.getSession();
-      if (session) window.location.href = '/app';
+      if (session) window.location.href = 'index.html';
     })();
   </script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
