@@ -62,8 +62,8 @@ ALLOWED_ORIGINS = [
     # Vercel deployments (all variants)
     "https://nutri-mind-pi.vercel.app",
     "https://calorupee.vercel.app",
-    "https://calorupee-production-467f.up.railway.app",
-    "https://calorupee-production.up.railway.app",
+    "https://nutrimind-production-467f.up.railway.app",
+    "https://nutrimind-production.up.railway.app",
 ]
 
 # Allow any *.vercel.app subdomain (covers preview deploys)
