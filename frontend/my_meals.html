@@ -326,12 +326,14 @@
       <!-- Filter chips -->
       <div class="flex flex-wrap gap-2" id="filterRow">
         <button class="chip active" data-filter="all">All</button>
-        <button class="chip" data-filter="breakfast">🌅 Breakfast</button>
-        <button class="chip" data-filter="lunch">🍽️ Lunch</button>
-        <button class="chip" data-filter="dinner">🌙 Dinner</button>
-        <button class="chip" data-filter="snack">🍿 Snacks</button>
-        <button class="chip" data-filter="low-cal">🔥 Low Cal</button>
-        <button class="chip" data-filter="high-protein">💪 High Protein</button>
+        <button class="chip" data-filter="breakfast">Breakfast</button>
+        <button class="chip" data-filter="lunch">Lunch</button>
+        <button class="chip" data-filter="dinner">Dinner</button>
+        <button class="chip" data-filter="snack">Snacks</button>
+        <button class="chip" data-filter="veg">Veg</button>
+        <button class="chip" data-filter="nonveg">Non-Veg</button>
+        <button class="chip" data-filter="low-cal">Low Cal</button>
+        <button class="chip" data-filter="high-protein">High Protein</button>
       </div>
     </div>
 
@@ -486,7 +488,7 @@
     let renameTargetId = null;
 
     /* ═══ Seed ═══ */
-    const SEED_VERSION = 2; // bump this to force-refresh default meals
+    const SEED_VERSION = 3; // bump this to force-refresh default meals
     function seedIfEmpty() {
       const savedVersion = parseInt(localStorage.getItem(KEY + '_ver') || '0');
       if (!localStorage.getItem(KEY) || savedVersion < SEED_VERSION) {
@@ -494,57 +496,57 @@
         const now = Date.now();
         localStorage.setItem(KEY, JSON.stringify([
           // ─── BREAKFAST (10) ───
-          { id:101, type:'breakfast', name:'Poha with Peanuts',       ingredients:'Flattened rice, Peanuts, Onion, Green chillies, Curry leaves, Mustard seeds, Turmeric', cost:30, kcal:250, protein:6,  carbs:42, fat:7,  emoji:'🍛', savedAt: now - 86400000*10 },
-          { id:102, type:'breakfast', name:'Masala Oats',              ingredients:'Oats, Tomato, Onion, Green chillies, Carrot, Cumin seeds, Coriander', cost:25, kcal:200, protein:7,  carbs:34, fat:4,  emoji:'🥣', savedAt: now - 86400000*9 },
-          { id:103, type:'breakfast', name:'Egg Bhurji with Toast',   ingredients:'Eggs (2), Onion, Tomato, Green chillies, Butter, Whole-wheat bread (2 slices)', cost:40, kcal:320, protein:18, carbs:28, fat:13, emoji:'🍳', savedAt: now - 86400000*8 },
-          { id:104, type:'breakfast', name:'Besan Chilla',             ingredients:'Gram flour, Onion, Tomato, Coriander, Green chillies, Ajwain, Oil', cost:20, kcal:180, protein:10, carbs:22, fat:5,  emoji:'🫓', savedAt: now - 86400000*7 },
-          { id:105, type:'breakfast', name:'Banana Peanut Smoothie',  ingredients:'Banana, Peanut butter, Milk, Honey, Cinnamon', cost:35, kcal:310, protein:12, carbs:45, fat:9,  emoji:'🍌', savedAt: now - 86400000*6 },
-          { id:106, type:'breakfast', name:'Upma',                    ingredients:'Semolina, Onion, Green chillies, Mustard seeds, Curry leaves, Ghee, Cashews', cost:20, kcal:220, protein:5,  carbs:38, fat:6,  emoji:'🥘', savedAt: now - 86400000*5 },
-          { id:107, type:'breakfast', name:'Idli Sambar (4 pcs)',      ingredients:'Idli (4), Sambar, Coconut chutney, Curry leaves', cost:30, kcal:280, protein:8,  carbs:54, fat:3,  emoji:'🫙', savedAt: now - 86400000*4 },
-          { id:108, type:'breakfast', name:'Aloo Paratha with Curd',  ingredients:'Whole-wheat flour, Potato, Onion, Coriander, Green chillies, Ghee, Curd', cost:40, kcal:380, protein:9,  carbs:60, fat:11, emoji:'🫔', savedAt: now - 86400000*3 },
-          { id:109, type:'breakfast', name:'Moong Dal Chilla',        ingredients:'Yellow moong dal, Spinach, Ginger, Garlic, Cumin, Oil', cost:25, kcal:190, protein:12, carbs:25, fat:4,  emoji:'🥞', savedAt: now - 86400000*2 },
-          { id:110, type:'breakfast', name:'Sprouts Salad',           ingredients:'Moong sprouts, Tomato, Onion, Lemon juice, Chaat masala, Cucumber, Coriander', cost:20, kcal:130, protein:9,  carbs:20, fat:1,  emoji:'🌱', savedAt: now - 86400000 },
+          { id:101, type:'breakfast', diet:'veg', name:'Poha with Peanuts',       ingredients:'Flattened rice, Peanuts, Onion, Green chillies, Curry leaves, Mustard seeds, Turmeric', cost:30, kcal:250, protein:6,  carbs:42, fat:7,  emoji:'🍛', savedAt: now - 86400000*10 },
+          { id:102, type:'breakfast', diet:'veg', name:'Masala Oats',              ingredients:'Oats, Tomato, Onion, Green chillies, Carrot, Cumin seeds, Coriander', cost:25, kcal:200, protein:7,  carbs:34, fat:4,  emoji:'🥣', savedAt: now - 86400000*9 },
+          { id:103, type:'breakfast', diet:'nonveg', name:'Egg Bhurji with Toast',   ingredients:'Eggs (2), Onion, Tomato, Green chillies, Butter, Whole-wheat bread (2 slices)', cost:40, kcal:320, protein:18, carbs:28, fat:13, emoji:'🍳', savedAt: now - 86400000*8 },
+          { id:104, type:'breakfast', diet:'veg', name:'Besan Chilla',             ingredients:'Gram flour, Onion, Tomato, Coriander, Green chillies, Ajwain, Oil', cost:20, kcal:180, protein:10, carbs:22, fat:5,  emoji:'🫓', savedAt: now - 86400000*7 },
+          { id:105, type:'breakfast', diet:'veg', name:'Banana Peanut Smoothie',  ingredients:'Banana, Peanut butter, Milk, Honey, Cinnamon', cost:35, kcal:310, protein:12, carbs:45, fat:9,  emoji:'🍌', savedAt: now - 86400000*6 },
+          { id:106, type:'breakfast', diet:'veg', name:'Upma',                    ingredients:'Semolina, Onion, Green chillies, Mustard seeds, Curry leaves, Ghee, Cashews', cost:20, kcal:220, protein:5,  carbs:38, fat:6,  emoji:'🥘', savedAt: now - 86400000*5 },
+          { id:107, type:'breakfast', diet:'veg', name:'Idli Sambar (4 pcs)',      ingredients:'Idli (4), Sambar, Coconut chutney, Curry leaves', cost:30, kcal:280, protein:8,  carbs:54, fat:3,  emoji:'🫙', savedAt: now - 86400000*4 },
+          { id:108, type:'breakfast', diet:'veg', name:'Aloo Paratha with Curd',  ingredients:'Whole-wheat flour, Potato, Onion, Coriander, Green chillies, Ghee, Curd', cost:40, kcal:380, protein:9,  carbs:60, fat:11, emoji:'🫔', savedAt: now - 86400000*3 },
+          { id:109, type:'breakfast', diet:'veg', name:'Moong Dal Chilla',        ingredients:'Yellow moong dal, Spinach, Ginger, Garlic, Cumin, Oil', cost:25, kcal:190, protein:12, carbs:25, fat:4,  emoji:'🥞', savedAt: now - 86400000*2 },
+          { id:110, type:'breakfast', diet:'veg', name:'Sprouts Salad',           ingredients:'Moong sprouts, Tomato, Onion, Lemon juice, Chaat masala, Cucumber, Coriander', cost:20, kcal:130, protein:9,  carbs:20, fat:1,  emoji:'🌱', savedAt: now - 86400000 },
 
           // ─── LUNCH (10) ───
-          { id:201, type:'lunch', name:'Dal Rice',                    ingredients:'Toor dal, Basmati rice, Tomato, Onion, Garlic, Ghee, Turmeric, Cumin', cost:35, kcal:380, protein:14, carbs:70, fat:6,  emoji:'🍚', savedAt: now - 86400000*10 },
-          { id:202, type:'lunch', name:'Rajma Chawal',                ingredients:'Kidney beans, Basmati rice, Tomato, Onion, Garlic, Ginger, Cream, Spices', cost:45, kcal:420, protein:18, carbs:72, fat:8,  emoji:'🫘', savedAt: now - 86400000*9 },
-          { id:203, type:'lunch', name:'Chicken Curry with Rice',     ingredients:'Chicken breast, Tomato, Onion, Garlic, Ginger, Yogurt, Rice, Spices', cost:90, kcal:480, protein:38, carbs:48, fat:13, emoji:'🍗', savedAt: now - 86400000*8 },
-          { id:204, type:'lunch', name:'Paneer Butter Masala + Roti', ingredients:'Paneer, Butter, Cream, Tomato puree, Cashew paste, Whole-wheat roti (2)', cost:80, kcal:520, protein:22, carbs:48, fat:25, emoji:'🧀', savedAt: now - 86400000*7 },
-          { id:205, type:'lunch', name:'Chole Bhature',               ingredients:'Chickpeas, Bhature (maida), Onion, Tomato, Tamarind, Spices, Oil', cost:50, kcal:560, protein:16, carbs:82, fat:18, emoji:'🫔', savedAt: now - 86400000*6 },
-          { id:206, type:'lunch', name:'Khichdi',                     ingredients:'Moong dal, Rice, Tomato, Ginger, Ghee, Turmeric, Cumin seeds', cost:25, kcal:310, protein:12, carbs:55, fat:6,  emoji:'🍲', savedAt: now - 86400000*5 },
-          { id:207, type:'lunch', name:'Egg Curry with Rice',         ingredients:'Eggs (3), Tomato, Onion, Coconut milk, Garlic, Ginger, Rice, Spices', cost:55, kcal:430, protein:22, carbs:50, fat:16, emoji:'🥚', savedAt: now - 86400000*4 },
-          { id:208, type:'lunch', name:'Vegetable Biryani',           ingredients:'Basmati rice, Mixed vegetables, Saffron, Caramelised onion, Ghee, Mint, Yogurt, Spices', cost:60, kcal:450, protein:9,  carbs:80, fat:10, emoji:'🍛', savedAt: now - 86400000*3 },
-          { id:209, type:'lunch', name:'Tuna Salad Wrap',             ingredients:'Canned tuna, Whole-wheat tortilla, Lettuce, Tomato, Mayonnaise, Lemon juice', cost:70, kcal:360, protein:28, carbs:32, fat:12, emoji:'🌯', savedAt: now - 86400000*2 },
-          { id:210, type:'lunch', name:'Palak Paneer with Roti',      ingredients:'Spinach, Paneer, Onion, Tomato, Garlic, Cream, Whole-wheat roti (2)', cost:70, kcal:420, protein:20, carbs:38, fat:20, emoji:'🥬', savedAt: now - 86400000 },
+          { id:201, type:'lunch', diet:'veg', name:'Dal Rice',                    ingredients:'Toor dal, Basmati rice, Tomato, Onion, Garlic, Ghee, Turmeric, Cumin', cost:35, kcal:380, protein:14, carbs:70, fat:6,  emoji:'🍚', savedAt: now - 86400000*10 },
+          { id:202, type:'lunch', diet:'veg', name:'Rajma Chawal',                ingredients:'Kidney beans, Basmati rice, Tomato, Onion, Garlic, Ginger, Cream, Spices', cost:45, kcal:420, protein:18, carbs:72, fat:8,  emoji:'🫘', savedAt: now - 86400000*9 },
+          { id:203, type:'lunch', diet:'nonveg', name:'Chicken Curry with Rice',     ingredients:'Chicken breast, Tomato, Onion, Garlic, Ginger, Yogurt, Rice, Spices', cost:90, kcal:480, protein:38, carbs:48, fat:13, emoji:'🍗', savedAt: now - 86400000*8 },
+          { id:204, type:'lunch', diet:'veg', name:'Paneer Butter Masala + Roti', ingredients:'Paneer, Butter, Cream, Tomato puree, Cashew paste, Whole-wheat roti (2)', cost:80, kcal:520, protein:22, carbs:48, fat:25, emoji:'🧀', savedAt: now - 86400000*7 },
+          { id:205, type:'lunch', diet:'veg', name:'Chole Bhature',               ingredients:'Chickpeas, Bhature (maida), Onion, Tomato, Tamarind, Spices, Oil', cost:50, kcal:560, protein:16, carbs:82, fat:18, emoji:'🫔', savedAt: now - 86400000*6 },
+          { id:206, type:'lunch', diet:'veg', name:'Khichdi',                     ingredients:'Moong dal, Rice, Tomato, Ginger, Ghee, Turmeric, Cumin seeds', cost:25, kcal:310, protein:12, carbs:55, fat:6,  emoji:'🍲', savedAt: now - 86400000*5 },
+          { id:207, type:'lunch', diet:'nonveg', name:'Egg Curry with Rice',         ingredients:'Eggs (3), Tomato, Onion, Coconut milk, Garlic, Ginger, Rice, Spices', cost:55, kcal:430, protein:22, carbs:50, fat:16, emoji:'🥚', savedAt: now - 86400000*4 },
+          { id:208, type:'lunch', diet:'veg', name:'Vegetable Biryani',           ingredients:'Basmati rice, Mixed vegetables, Saffron, Caramelised onion, Ghee, Mint, Yogurt, Spices', cost:60, kcal:450, protein:9,  carbs:80, fat:10, emoji:'🍛', savedAt: now - 86400000*3 },
+          { id:209, type:'lunch', diet:'nonveg', name:'Tuna Salad Wrap',             ingredients:'Canned tuna, Whole-wheat tortilla, Lettuce, Tomato, Mayonnaise, Lemon juice', cost:70, kcal:360, protein:28, carbs:32, fat:12, emoji:'🌯', savedAt: now - 86400000*2 },
+          { id:210, type:'lunch', diet:'veg', name:'Palak Paneer with Roti',      ingredients:'Spinach, Paneer, Onion, Tomato, Garlic, Cream, Whole-wheat roti (2)', cost:70, kcal:420, protein:20, carbs:38, fat:20, emoji:'🥬', savedAt: now - 86400000 },
 
           // ─── DINNER (10) ───
-          { id:301, type:'dinner', name:'Grilled Chicken with Veggies', ingredients:'Chicken breast, Broccoli, Capsicum, Onion, Olive oil, Lemon, Garlic, Mixed herbs', cost:100, kcal:350, protein:42, carbs:15, fat:12, emoji:'🍖', savedAt: now - 86400000*10 },
-          { id:302, type:'dinner', name:'Moong Dal Soup',               ingredients:'Moong dal, Tomato, Ginger, Garlic, Cumin, Lemon, Coriander', cost:25, kcal:180, protein:12, carbs:28, fat:2,  emoji:'🍵', savedAt: now - 86400000*9 },
-          { id:303, type:'dinner', name:'Paneer Tikka',                 ingredients:'Paneer, Bell peppers, Onion, Yogurt, Chaat masala, Lemon, Oil, Spices', cost:80, kcal:310, protein:18, carbs:10, fat:22, emoji:'🧆', savedAt: now - 86400000*8 },
-          { id:304, type:'dinner', name:'Tofu Stir Fry with Rice',      ingredients:'Tofu, Capsicum, Broccoli, Soy sauce, Garlic, Sesame oil, Rice, Spring onion', cost:70, kcal:340, protein:16, carbs:45, fat:10, emoji:'🥢', savedAt: now - 86400000*7 },
-          { id:305, type:'dinner', name:'Fish Curry with Rice',          ingredients:'Rohu fish, Coconut milk, Tomato, Onion, Garlic, Ginger, Rice, Mustard seeds', cost:85, kcal:400, protein:30, carbs:44, fat:12, emoji:'🐟', savedAt: now - 86400000*6 },
-          { id:306, type:'dinner', name:'Dal Tadka with Paratha',       ingredients:'Toor dal, Ghee, Garlic, Dry red chillies, Asafoetida, Whole-wheat paratha (2)', cost:40, kcal:430, protein:16, carbs:68, fat:12, emoji:'🥙', savedAt: now - 86400000*5 },
-          { id:307, type:'dinner', name:'Chicken Keema with Peas',      ingredients:'Minced chicken, Green peas, Tomato, Onion, Ginger-garlic paste, Spices, Oil', cost:90, kcal:380, protein:34, carbs:18, fat:18, emoji:'🍛', savedAt: now - 86400000*4 },
-          { id:308, type:'dinner', name:'Egg Fried Rice',               ingredients:'Eggs (2), Basmati rice, Soy sauce, Spring onion, Carrot, Capsicum, Garlic, Sesame oil', cost:40, kcal:390, protein:16, carbs:60, fat:10, emoji:'🍳', savedAt: now - 86400000*3 },
-          { id:309, type:'dinner', name:'Masoor Dal + Jeera Rice',      ingredients:'Red lentils, Basmati rice, Tomato, Cumin, Garlic, Ghee, Turmeric', cost:30, kcal:360, protein:15, carbs:64, fat:5,  emoji:'🍚', savedAt: now - 86400000*2 },
-          { id:310, type:'dinner', name:'Vegetable Soup',               ingredients:'Carrot, Broccoli, Spinach, Beans, Tomato, Garlic, Vegetable stock, Pepper', cost:30, kcal:120, protein:5,  carbs:20, fat:2,  emoji:'🥣', savedAt: now - 86400000 },
+          { id:301, type:'dinner', diet:'nonveg', name:'Grilled Chicken with Veggies', ingredients:'Chicken breast, Broccoli, Capsicum, Onion, Olive oil, Lemon, Garlic, Mixed herbs', cost:100, kcal:350, protein:42, carbs:15, fat:12, emoji:'🍖', savedAt: now - 86400000*10 },
+          { id:302, type:'dinner', diet:'veg', name:'Moong Dal Soup',               ingredients:'Moong dal, Tomato, Ginger, Garlic, Cumin, Lemon, Coriander', cost:25, kcal:180, protein:12, carbs:28, fat:2,  emoji:'🍵', savedAt: now - 86400000*9 },
+          { id:303, type:'dinner', diet:'veg', name:'Paneer Tikka',                 ingredients:'Paneer, Bell peppers, Onion, Yogurt, Chaat masala, Lemon, Oil, Spices', cost:80, kcal:310, protein:18, carbs:10, fat:22, emoji:'🧆', savedAt: now - 86400000*8 },
+          { id:304, type:'dinner', diet:'veg', name:'Tofu Stir Fry with Rice',      ingredients:'Tofu, Capsicum, Broccoli, Soy sauce, Garlic, Sesame oil, Rice, Spring onion', cost:70, kcal:340, protein:16, carbs:45, fat:10, emoji:'🥢', savedAt: now - 86400000*7 },
+          { id:305, type:'dinner', diet:'nonveg', name:'Fish Curry with Rice',          ingredients:'Rohu fish, Coconut milk, Tomato, Onion, Garlic, Ginger, Rice, Mustard seeds', cost:85, kcal:400, protein:30, carbs:44, fat:12, emoji:'🐟', savedAt: now - 86400000*6 },
+          { id:306, type:'dinner', diet:'veg', name:'Dal Tadka with Paratha',       ingredients:'Toor dal, Ghee, Garlic, Dry red chillies, Asafoetida, Whole-wheat paratha (2)', cost:40, kcal:430, protein:16, carbs:68, fat:12, emoji:'🥙', savedAt: now - 86400000*5 },
+          { id:307, type:'dinner', diet:'nonveg', name:'Chicken Keema with Peas',      ingredients:'Minced chicken, Green peas, Tomato, Onion, Ginger-garlic paste, Spices, Oil', cost:90, kcal:380, protein:34, carbs:18, fat:18, emoji:'🍛', savedAt: now - 86400000*4 },
+          { id:308, type:'dinner', diet:'nonveg', name:'Egg Fried Rice',               ingredients:'Eggs (2), Basmati rice, Soy sauce, Spring onion, Carrot, Capsicum, Garlic, Sesame oil', cost:40, kcal:390, protein:16, carbs:60, fat:10, emoji:'🍳', savedAt: now - 86400000*3 },
+          { id:309, type:'dinner', diet:'veg', name:'Masoor Dal + Jeera Rice',      ingredients:'Red lentils, Basmati rice, Tomato, Cumin, Garlic, Ghee, Turmeric', cost:30, kcal:360, protein:15, carbs:64, fat:5,  emoji:'🍚', savedAt: now - 86400000*2 },
+          { id:310, type:'dinner', diet:'veg', name:'Vegetable Soup',               ingredients:'Carrot, Broccoli, Spinach, Beans, Tomato, Garlic, Vegetable stock, Pepper', cost:30, kcal:120, protein:5,  carbs:20, fat:2,  emoji:'🥣', savedAt: now - 86400000 },
 
           // ─── SNACKS (15) ───
-          { id:401, type:'snack', name:'Roasted Makhana',              ingredients:'Fox nuts (makhana), Ghee, Rock salt, Cumin powder, Chilli powder', cost:25, kcal:120, protein:4,  carbs:20, fat:3,  emoji:'🍿', savedAt: now - 86400000*14 },
-          { id:402, type:'snack', name:'Banana with Peanut Butter',    ingredients:'Banana (1), Peanut butter (2 tbsp)', cost:20, kcal:220, protein:7,  carbs:32, fat:9,  emoji:'🍌', savedAt: now - 86400000*13 },
-          { id:403, type:'snack', name:'Boiled Eggs (2)',              ingredients:'Eggs (2), Black salt, Pepper', cost:20, kcal:155, protein:13, carbs:1,  fat:11, emoji:'🥚', savedAt: now - 86400000*12 },
-          { id:404, type:'snack', name:'Masala Chana',                 ingredients:'Boiled chickpeas, Onion, Tomato, Lemon, Chaat masala, Coriander', cost:15, kcal:145, protein:8,  carbs:22, fat:2,  emoji:'🫘', savedAt: now - 86400000*11 },
-          { id:405, type:'snack', name:'Greek Yogurt with Honey',      ingredients:'Greek yogurt (150g), Honey, Mixed seeds', cost:40, kcal:160, protein:14, carbs:18, fat:3,  emoji:'🍯', savedAt: now - 86400000*10 },
-          { id:406, type:'snack', name:'Peanut Chikki',                ingredients:'Peanuts, Jaggery', cost:10, kcal:180, protein:6,  carbs:20, fat:9,  emoji:'🍬', savedAt: now - 86400000*9 },
-          { id:407, type:'snack', name:'Fruit Chaat',                  ingredients:'Apple, Banana, Pomegranate, Orange, Chaat masala, Lemon juice', cost:30, kcal:130, protein:2,  carbs:30, fat:0,  emoji:'🍎', savedAt: now - 86400000*8 },
-          { id:408, type:'snack', name:'Mixed Nuts (30g)',             ingredients:'Almonds, Walnuts, Cashews, Pistachios', cost:30, kcal:185, protein:5,  carbs:7,  fat:16, emoji:'🥜', savedAt: now - 86400000*7 },
-          { id:409, type:'snack', name:'Bhel Puri',                    ingredients:'Puffed rice, Tomato, Onion, Tamarind chutney, Green chutney, Sev, Chaat masala', cost:20, kcal:180, protein:4,  carbs:34, fat:4,  emoji:'🥗', savedAt: now - 86400000*6 },
-          { id:410, type:'snack', name:'Paneer Cubes with Chaat Masala', ingredients:'Raw paneer (100g), Chaat masala, Lemon juice, Black pepper', cost:40, kcal:265, protein:18, carbs:3,  fat:20, emoji:'🧀', savedAt: now - 86400000*5 },
-          { id:411, type:'snack', name:'Protein Shake (Whey)',         ingredients:'Whey protein (1 scoop), Milk (250ml), Banana (half)', cost:60, kcal:270, protein:28, carbs:28, fat:4,  emoji:'🥛', savedAt: now - 86400000*4 },
-          { id:412, type:'snack', name:'Sweet Potato Chaat',           ingredients:'Boiled sweet potato, Lemon juice, Chaat masala, Coriander, Onion', cost:20, kcal:150, protein:3,  carbs:32, fat:0,  emoji:'🍠', savedAt: now - 86400000*3 },
-          { id:413, type:'snack', name:'Cucumber & Hummus',            ingredients:'Cucumber (1), Hummus (3 tbsp), Lemon, Paprika', cost:35, kcal:120, protein:5,  carbs:12, fat:6,  emoji:'🥒', savedAt: now - 86400000*2 },
-          { id:414, type:'snack', name:'Popcorn (Salted)',             ingredients:'Corn kernels, Oil, Salt', cost:15, kcal:100, protein:3,  carbs:18, fat:2,  emoji:'🍿', savedAt: now - 86400000 },
-          { id:415, type:'snack', name:'Coconut Water',                ingredients:'Fresh coconut water (1 coconut)', cost:20, kcal:46, protein:2, carbs:9, fat:0, emoji:'🥥', savedAt: now - 3600000 },
+          { id:401, type:'snack', diet:'veg', name:'Roasted Makhana',              ingredients:'Fox nuts (makhana), Ghee, Rock salt, Cumin powder, Chilli powder', cost:25, kcal:120, protein:4,  carbs:20, fat:3,  emoji:'🍿', savedAt: now - 86400000*14 },
+          { id:402, type:'snack', diet:'veg', name:'Banana with Peanut Butter',    ingredients:'Banana (1), Peanut butter (2 tbsp)', cost:20, kcal:220, protein:7,  carbs:32, fat:9,  emoji:'🍌', savedAt: now - 86400000*13 },
+          { id:403, type:'snack', diet:'nonveg', name:'Boiled Eggs (2)',              ingredients:'Eggs (2), Black salt, Pepper', cost:20, kcal:155, protein:13, carbs:1,  fat:11, emoji:'🥚', savedAt: now - 86400000*12 },
+          { id:404, type:'snack', diet:'veg', name:'Masala Chana',                 ingredients:'Boiled chickpeas, Onion, Tomato, Lemon, Chaat masala, Coriander', cost:15, kcal:145, protein:8,  carbs:22, fat:2,  emoji:'🫘', savedAt: now - 86400000*11 },
+          { id:405, type:'snack', diet:'veg', name:'Greek Yogurt with Honey',      ingredients:'Greek yogurt (150g), Honey, Mixed seeds', cost:40, kcal:160, protein:14, carbs:18, fat:3,  emoji:'🍯', savedAt: now - 86400000*10 },
+          { id:406, type:'snack', diet:'veg', name:'Peanut Chikki',                ingredients:'Peanuts, Jaggery', cost:10, kcal:180, protein:6,  carbs:20, fat:9,  emoji:'🍬', savedAt: now - 86400000*9 },
+          { id:407, type:'snack', diet:'veg', name:'Fruit Chaat',                  ingredients:'Apple, Banana, Pomegranate, Orange, Chaat masala, Lemon juice', cost:30, kcal:130, protein:2,  carbs:30, fat:0,  emoji:'🍎', savedAt: now - 86400000*8 },
+          { id:408, type:'snack', diet:'veg', name:'Mixed Nuts (30g)',             ingredients:'Almonds, Walnuts, Cashews, Pistachios', cost:30, kcal:185, protein:5,  carbs:7,  fat:16, emoji:'🥜', savedAt: now - 86400000*7 },
+          { id:409, type:'snack', diet:'veg', name:'Bhel Puri',                    ingredients:'Puffed rice, Tomato, Onion, Tamarind chutney, Green chutney, Sev, Chaat masala', cost:20, kcal:180, protein:4,  carbs:34, fat:4,  emoji:'🥗', savedAt: now - 86400000*6 },
+          { id:410, type:'snack', diet:'veg', name:'Paneer Cubes with Chaat Masala', ingredients:'Raw paneer (100g), Chaat masala, Lemon juice, Black pepper', cost:40, kcal:265, protein:18, carbs:3,  fat:20, emoji:'🧀', savedAt: now - 86400000*5 },
+          { id:411, type:'snack', diet:'veg', name:'Protein Shake (Whey)',         ingredients:'Whey protein (1 scoop), Milk (250ml), Banana (half)', cost:60, kcal:270, protein:28, carbs:28, fat:4,  emoji:'🥛', savedAt: now - 86400000*4 },
+          { id:412, type:'snack', diet:'veg', name:'Sweet Potato Chaat',           ingredients:'Boiled sweet potato, Lemon juice, Chaat masala, Coriander, Onion', cost:20, kcal:150, protein:3,  carbs:32, fat:0,  emoji:'🍠', savedAt: now - 86400000*3 },
+          { id:413, type:'snack', diet:'veg', name:'Cucumber & Hummus',            ingredients:'Cucumber (1), Hummus (3 tbsp), Lemon, Paprika', cost:35, kcal:120, protein:5,  carbs:12, fat:6,  emoji:'🥒', savedAt: now - 86400000*2 },
+          { id:414, type:'snack', diet:'veg', name:'Popcorn (Salted)',             ingredients:'Corn kernels, Oil, Salt', cost:15, kcal:100, protein:3,  carbs:18, fat:2,  emoji:'🍿', savedAt: now - 86400000 },
+          { id:415, type:'snack', diet:'veg', name:'Coconut Water',                ingredients:'Fresh coconut water (1 coconut)', cost:20, kcal:46, protein:2, carbs:9, fat:0, emoji:'🥥', savedAt: now - 3600000 },
         ]));
       }
     }
@@ -577,6 +579,8 @@
       if (currentFilter === 'lunch')        filtered = filtered.filter(m => m.type === 'lunch');
       if (currentFilter === 'dinner')       filtered = filtered.filter(m => m.type === 'dinner');
       if (currentFilter === 'snack')        filtered = filtered.filter(m => m.type === 'snack');
+      if (currentFilter === 'veg')          filtered = filtered.filter(m => m.diet === 'veg');
+      if (currentFilter === 'nonveg')       filtered = filtered.filter(m => m.diet === 'nonveg');
       if (currentFilter === 'low-cal')      filtered = filtered.filter(m => (m.kcal||0) < 250);
       if (currentFilter === 'high-protein') filtered = filtered.filter(m => (m.protein||0) >= 20);
 
@@ -600,19 +604,21 @@
         const barW = Math.min(100, Math.round(((meal.kcal||0)/800)*100));
         const onDash = isOnDashboard(meal.name);
 
-        const typeLabels = { breakfast:'🌅 Breakfast', lunch:'🍽️ Lunch', dinner:'🌙 Dinner', snack:'🍿 Snack' };
+        const typeLabels = { breakfast:'Breakfast', lunch:'Lunch', dinner:'Dinner', snack:'Snack' };
         const typeColors = { breakfast:'bg-amber-100 text-amber-700', lunch:'bg-emerald-100 text-emerald-700', dinner:'bg-indigo-100 text-indigo-700', snack:'bg-rose-100 text-rose-700' };
         const typeLabel = typeLabels[meal.type] || '';
         const typeBadgeCls = typeColors[meal.type] || 'bg-surface-container text-on-surface-variant';
+        const dietBadge = meal.diet === 'nonveg'
+          ? `<span class="absolute bottom-3 left-3 flex items-center gap-1 bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">&#9632; Non-Veg</span>`
+          : `<span class="absolute bottom-3 left-3 flex items-center gap-1 bg-green-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">&#9632; Veg</span>`;
         const card = document.createElement('div');
         card.className = `meal-card glass rounded-[1.5rem] overflow-hidden flex flex-col`;
         card.innerHTML = `
           <!-- Image area -->
           <div class="h-36 ${hueBg} flex items-center justify-center relative overflow-hidden">
-            <span class="text-8xl opacity-10 absolute scale-150 blur-sm select-none">${meal.emoji||'🍽️'}</span>
-            <span class="card-emoji text-5xl relative z-10 drop-shadow-lg select-none">${meal.emoji||'🍽️'}</span>
             <span class="absolute top-3 left-3 ${typeBadgeCls} text-[10px] font-black px-2.5 py-1 rounded-full">${typeLabel}</span>
             <span class="absolute top-3 right-3 bg-white/60 backdrop-blur-sm text-xs font-black text-on-surface px-2.5 py-1 rounded-full">${meal.kcal||0} kcal</span>
+            ${dietBadge}
             ${meal.cost ? `<span class="absolute bottom-3 right-3 bg-primary/90 text-on-primary text-[10px] font-black px-2.5 py-1 rounded-full">₹${meal.cost}</span>` : ''}
           </div>
           <!-- Body -->
