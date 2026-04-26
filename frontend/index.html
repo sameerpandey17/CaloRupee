@@ -594,8 +594,8 @@
                 <span class="font-bold text-on-surface-variant">Spent / Budget</span>
                 <span class="font-black text-tertiary">₹<span id="budgetSpent">0</span> / ₹<span id="budgetGoalDisplay">100</span></span>
               </div>
-              <div class="h-5 bg-white/40 rounded-full overflow-hidden p-1">
-                <div id="budget-bar" class="h-full bg-gradient-to-r from-tertiary to-tertiary-container rounded-full shadow-inner transition-all duration-700" style="width: 0%"></div>
+              <div class="h-5 bg-black/5 rounded-full overflow-hidden p-1 shadow-inner border border-white/20">
+                <div id="budget-bar" class="h-full bg-gradient-to-r from-primary to-primary-container rounded-full shadow-inner transition-all duration-700" style="width: 0%"></div>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-4 pt-2">
@@ -623,54 +623,10 @@
             Plan Now <span class="material-symbols-outlined">arrow_forward</span>
           </a>
         </div>
-        <div class="space-y-8">
-          <div class="flex items-center gap-8 group cursor-pointer"
-            onclick="addDefaultMeal('Autumn Harvest Bowl', 420, 28, '🍲')">
-            <div
-              class="w-24 h-24 rounded-3xl overflow-hidden shadow-lg flex-shrink-0 transition-transform group-hover:scale-105 duration-300 bg-primary-container/30 flex items-center justify-center text-4xl">
-              🍲</div>
-            <div class="flex-grow">
-              <div class="flex justify-between items-start">
-                <div>
-                  <h4 class="font-black text-xl text-emerald-950">Autumn Harvest Bowl</h4>
-                  <p class="text-on-surface-variant font-medium mt-1">Quinoa, Roasted Squash, Kale, Tahini</p>
-                </div>
-                <span class="text-primary font-black text-xl">420 kcal</span>
-              </div>
-              <div class="flex gap-2 mt-3">
-                <span
-                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">VEGAN</span>
-                <span
-                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">HI-FIBER</span>
-                <span
-                  class="px-3 py-1 bg-primary-container/30 text-[10px] font-bold rounded-lg uppercase tracking-wider text-primary">+
-                  Add to Today</span>
-              </div>
-            </div>
-          </div>
-          <div class="flex items-center gap-8 group cursor-pointer"
-            onclick="addDefaultMeal('Morning Green Glow', 185, 12, '🥗')">
-            <div
-              class="w-24 h-24 rounded-3xl overflow-hidden shadow-lg flex-shrink-0 transition-transform group-hover:scale-105 duration-300 bg-primary-container/30 flex items-center justify-center text-4xl">
-              🥗</div>
-            <div class="flex-grow">
-              <div class="flex justify-between items-start">
-                <div>
-                  <h4 class="font-black text-xl text-emerald-950">Morning Green Glow</h4>
-                  <p class="text-on-surface-variant font-medium mt-1">Spinach, Green Apple, Ginger, Lemon</p>
-                </div>
-                <span class="text-primary font-black text-xl">185 kcal</span>
-              </div>
-              <div class="flex gap-2 mt-3">
-                <span
-                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">DETOX</span>
-                <span
-                  class="px-3 py-1 bg-white/40 text-[10px] font-bold rounded-lg uppercase tracking-wider">NO-SUGAR</span>
-                <span
-                  class="px-3 py-1 bg-primary-container/30 text-[10px] font-bold rounded-lg uppercase tracking-wider text-primary">+
-                  Add to Today</span>
-              </div>
-            </div>
+        <div class="space-y-8" id="recentNourishmentContainer">
+          <!-- Populated by JS -->
+          <div class="flex items-center justify-center py-12 opacity-50">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         </div>
       </div>
@@ -742,6 +698,60 @@
       } else { heroContainer.style.opacity = 0; }
     });
 
+    // ─── Culinary Library Seed & Random Recommendations ───
+    const MY_MEALS_KEY = 'calorupee_my_meals';
+
+    function seedMyMealsIfEmpty() {
+      if (!localStorage.getItem(MY_MEALS_KEY)) {
+        const now = Date.now();
+        const seed = [
+          { id: 1, name: "Paneer Tikka Bowl", kcal: 380, protein: 22, emoji: "🥘", ingredients: "Grilled Paneer, Peppers, Spiced Rice, Mint Chutney", diet: "veg", cost: 120 },
+          { id: 2, name: "Egg & Avocado Toast", kcal: 310, protein: 14, emoji: "🍳", ingredients: "Sourdough, Avocado, Poached Egg, Chili Flakes", diet: "nonveg", cost: 80 },
+          { id: 3, name: "Lentil Dal & Quinoa", kcal: 340, protein: 16, emoji: "🍲", ingredients: "Yellow Dal, Quinoa, Spinach, Lemon Tadka", diet: "veg", cost: 60 },
+          { id: 4, name: "Chicken Souvlaki", kcal: 420, protein: 32, emoji: "🍢", ingredients: "Grilled Chicken, Greek Salad, Tzatziki", diet: "nonveg", cost: 150 },
+          { id: 5, name: "Tofu Stir-Fry", kcal: 290, protein: 18, emoji: "🥢", ingredients: "Smoked Tofu, Broccoli, Snap Peas, Ginger Soy", diet: "veg", cost: 90 }
+        ];
+        localStorage.setItem(MY_MEALS_KEY, JSON.stringify(seed));
+      }
+    }
+
+    function renderRecentNourishment() {
+      const container = document.getElementById('recentNourishmentContainer');
+      const savedMeals = JSON.parse(localStorage.getItem(MY_MEALS_KEY) || '[]');
+      
+      if (savedMeals.length === 0) {
+        container.innerHTML = '<p class="text-on-surface-variant italic py-4">Save some meals to see recommendations here!</p>';
+        return;
+      }
+
+      // Pick 2 unique random meals
+      const shuffled = [...savedMeals].sort(() => 0.5 - Math.random());
+      const selected = shuffled.slice(0, 2);
+
+      container.innerHTML = selected.map(meal => `
+        <div class="flex items-center gap-6 sm:gap-8 group cursor-pointer" 
+             onclick="addDefaultMeal('${meal.name.replace(/'/g, "\\'")}', ${meal.kcal}, ${meal.protein}, '${meal.emoji}', '${meal.diet}', null, ${meal.cost || 0})">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden shadow-lg flex-shrink-0 transition-all group-hover:scale-105 group-hover:shadow-primary/20 duration-300 bg-primary-container/20 flex items-center justify-center text-3xl sm:text-4xl border border-white/40">
+            ${meal.emoji}
+          </div>
+          <div class="flex-grow min-w-0">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <h4 class="font-black text-lg sm:text-xl text-emerald-950 truncate">${meal.name}</h4>
+                <p class="text-on-surface-variant font-medium text-xs sm:text-sm mt-1 truncate">${meal.ingredients || 'A delicious and healthy choice'}</p>
+              </div>
+              <span class="text-primary font-black text-lg sm:text-xl whitespace-nowrap">${meal.kcal} kcal</span>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <span class="px-2 sm:px-3 py-1 bg-white/40 text-[9px] sm:text-[10px] font-bold rounded-lg uppercase tracking-wider">${meal.diet === 'veg' ? 'VEGETARIAN' : 'PROTEIN+'}</span>
+              <span class="px-2 sm:px-3 py-1 bg-white/40 text-[9px] sm:text-[10px] font-bold rounded-lg uppercase tracking-wider">₹${meal.cost || 0}</span>
+              <span class="px-2 sm:px-3 py-1 bg-primary-container/30 text-[9px] sm:text-[10px] font-bold rounded-lg uppercase tracking-wider text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">+ Add to Today</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     // ─── Goals & Stats State ───
     let goalCalories = 2000, goalProtein = 150, goalBudget = 100;
     let meals = [];
@@ -758,6 +768,8 @@
         document.getElementById('goalProtein').value = goalProtein;
         document.getElementById('goalBudget').value = goalBudget;
       }
+      seedMyMealsIfEmpty();
+      renderRecentNourishment();
       renderAll();
     }
 
@@ -963,8 +975,8 @@
       document.getElementById('addMealName').value = '';
     }
 
-    function addDefaultMeal(name, kcal, protein, emoji) {
-      addMeal(name, kcal, protein, emoji);
+    function addDefaultMeal(name, kcal, protein, emoji, diet, _unused, cost) {
+      addMeal(name, kcal, protein, emoji, diet, null, cost);
       document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
     }
 
