@@ -50,7 +50,8 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SecurityHeadersMiddleware)
 
 # ── CORS ───────────────────────────────────────────────────────────────────────
-# In dev: allow localhost. In prod: only your Vercel domain.
+import re as _re
+
 ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://localhost:5500",
@@ -58,27 +59,31 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "http://localhost:8080",
     "http://127.0.0.1:8080",
+    # Vercel deployments (all variants)
     "https://nutri-mind-pi.vercel.app",
-    "https://calorupee-production-467f.up.railway.app", # Allow self-reference
-    "https://calorupee-production.up.railway.app",      # Generic railway domain
+    "https://calorupee.vercel.app",
+    "https://calorupee-production-467f.up.railway.app",
+    "https://calorupee-production.up.railway.app",
 ]
 
-# Add production Vercel URL from env var (set this in Railway)
-vercel_url = os.environ.get("VERCEL_URL")
-if vercel_url:
-    # Handle both raw domain and https:// prefixed
-    clean_url = vercel_url if vercel_url.startswith("http") else f"https://{vercel_url}"
-    if clean_url not in ALLOWED_ORIGINS:
-        ALLOWED_ORIGINS.append(clean_url)
+# Allow any *.vercel.app subdomain (covers preview deploys)
+VERCEL_PATTERN = _re.compile(r"^https://[a-zA-Z0-9\-]+\.vercel\.app$")
 
-frontend_url = os.environ.get("FRONTEND_URL")
-if frontend_url:
-    if frontend_url not in ALLOWED_ORIGINS:
-        ALLOWED_ORIGINS.append(frontend_url)
+def _is_allowed(origin: str) -> bool:
+    return origin in ALLOWED_ORIGINS or bool(VERCEL_PATTERN.match(origin))
+
+# Add env-var overrides (set VERCEL_URL / FRONTEND_URL in Railway dashboard)
+for _env_key in ("VERCEL_URL", "FRONTEND_URL"):
+    _val = os.environ.get(_env_key)
+    if _val:
+        _clean = _val if _val.startswith("http") else f"https://{_val}"
+        if _clean not in ALLOWED_ORIGINS:
+            ALLOWED_ORIGINS.append(_clean)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS, # NEVER use ["*"] with allow_credentials=True
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"^https://[a-zA-Z0-9\-]+\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -106,7 +111,7 @@ async def global_exception_handler(request: Request, exc: Exception):
     response = JSONResponse(status_code=500, content=response_content)
     
     # Manually add CORS headers if the origin is trusted
-    if origin in ALLOWED_ORIGINS:
+    if origin and _is_allowed(origin):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Allow-Methods"] = "*"
@@ -122,7 +127,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
         status_code=exc.status_code,
         content={"detail": exc.detail}
     )
-    if origin in ALLOWED_ORIGINS:
+    if origin and _is_allowed(origin):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Allow-Methods"] = "*"
