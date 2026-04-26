@@ -1,527 +1,249 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CaloRupee | AI Nutrition & Meal Planning for India</title>
-  <meta name="description" content="India's first AI-powered nutrition planner. Track calories, get personalized macro targets, and generate budget-friendly Indian meal plans instantly." />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://calorupee.me/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://calorupee.me/" />
-  <meta property="og:title" content="CaloRupee | AI Nutrition & Meal Planning for India" />
-  <meta property="og:description" content="India's first AI-powered nutrition planner built for your budget and palate." />
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet" />
-
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:        #080f09;
-      --surface:   #0f1c11;
-      --primary:   #006a2b;
-      --primary-l: #22c55e;
-      --accent:    #f97316;
-      --accent-h:  #fb923c;
-      --text:      #f0fdf4;
-      --muted:     #86efac;
-      --glass-bg:  rgba(255,255,255,0.04);
-      --glass-bd:  rgba(255,255,255,0.09);
+<html lang="en" class="scroll-smooth"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CaloRupee - Nutrition Platform</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Judson:ital,wght@0,400;0,700;1,400&amp;family=Kaushan+Script&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="typography">
+    .font-judson { font-family: 'Judson', serif; }
+    .font-kaushan { font-family: 'Kaushan Script', cursive; }
+  </style>
+<style data-purpose="custom-utilities">
+    .liquid-glass-btn {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.0) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(0,0,0,0.1), inset 0 1px 3px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 3px 0 rgba(0, 0, 0, 0.05);
+      transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Be Vietnam Pro', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-    }
-
-    h1,h2,h3,h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
-
-    /* ── NAVBAR ────────────────────────────────────── */
-    nav {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 48px); max-width: 1200px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 24px;
-      background: rgba(8,15,9,0.7);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--glass-bd);
-      border-radius: 16px;
-      z-index: 100;
-    }
-
-    .nav-logo {
-      display: flex; align-items: center; gap: 10px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.2rem; font-weight: 800; color: var(--text);
-      text-decoration: none;
-    }
-
-    .nav-logo svg { width: 28px; height: 28px; }
-
-    .nav-links { display: flex; gap: 32px; list-style: none; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color .2s; }
-    .nav-links a:hover { color: var(--text); }
-
-    .btn-nav {
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 10px;
-      padding: 10px 22px; font-size: 0.9rem; font-weight: 700;
-      cursor: pointer; transition: background .2s, transform .15s;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      text-decoration: none;
-    }
-    .btn-nav:hover { background: var(--accent-h); transform: translateY(-1px); }
-
-    /* ── HERO ──────────────────────────────────────── */
-    #hero {
-      min-height: 100vh;
-      display: flex; align-items: center;
-      padding: 120px 24px 80px;
-      position: relative; overflow: hidden;
-    }
-
-    .hero-glow {
-      position: absolute; bottom: -200px; left: -200px;
-      width: 700px; height: 700px;
-      background: radial-gradient(circle, rgba(0,106,43,0.35) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero-glow-right {
-      position: absolute; top: -100px; right: -100px;
-      width: 500px; height: 500px;
-      background: radial-gradient(circle, rgba(34,197,94,0.1) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero-inner {
-      max-width: 1200px; margin: 0 auto; width: 100%;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
-    }
-
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25);
-      border-radius: 100px; padding: 6px 16px;
-      font-size: 0.8rem; font-weight: 600; color: var(--primary-l);
-      margin-bottom: 24px;
-    }
-
-    .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--primary-l); display: inline-block; animation: pulse 2s infinite; }
-
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-
-    .hero-h1 {
-      font-size: clamp(3rem, 6vw, 5.5rem);
-      font-weight: 900; line-height: 1.05; letter-spacing: -2px;
-      margin-bottom: 24px;
-    }
-
-    .hero-h1 .line2 {
-      background: linear-gradient(135deg, var(--primary-l), #86efac);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-
-    .hero-sub {
-      font-size: 1.15rem; color: var(--muted); line-height: 1.7;
-      max-width: 480px; margin-bottom: 36px;
-    }
-
-    .btn-cta {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: var(--accent); color: #fff;
-      border: none; border-radius: 14px;
-      padding: 16px 32px; font-size: 1rem; font-weight: 700;
-      cursor: pointer; transition: all .2s;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      text-decoration: none;
-      box-shadow: 0 8px 32px rgba(249,115,22,0.35);
-    }
-    .btn-cta:hover { background: var(--accent-h); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(249,115,22,0.45); }
-
-    .btn-cta svg { width: 18px; height: 18px; }
-
-    .hero-trust {
-      margin-top: 20px; color: var(--muted); font-size: 0.85rem;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .hero-trust::before { content:''; width: 20px; height: 1px; background: var(--muted); }
-
-    /* ── 3D ZONE ───────────────────────────────────── */
-    .hero-3d-zone {
-      position: relative;
-      width: 100%; aspect-ratio: 1;
-      max-width: 520px; margin: 0 auto;
-      border-radius: 28px;
-      border: 2px dashed rgba(34,197,94,0.3);
-      background: rgba(0,106,43,0.06);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      gap: 12px;
-      /* 3D ELEMENT WILL BE PLACED HERE */
-    }
-
-    .zone-label {
-      font-size: 0.8rem; font-weight: 600; color: rgba(134,239,172,0.4);
-      text-transform: uppercase; letter-spacing: 2px;
-    }
-
-    .zone-icon {
-      width: 64px; height: 64px; opacity: 0.2;
-    }
-
-    .zone-tag {
-      position: absolute; top: 16px; right: 16px;
-      background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2);
-      border-radius: 8px; padding: 4px 10px;
-      font-size: 0.72rem; color: var(--primary-l); font-weight: 600;
-    }
-
-    /* ── FEATURES ──────────────────────────────────── */
-    #features {
-      padding: 100px 24px;
-      background: linear-gradient(180deg, transparent, rgba(0,106,43,0.05), transparent);
-    }
-
-    .section-title {
-      text-align: center; margin-bottom: 16px;
-      font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800;
-    }
-
-    .section-sub {
-      text-align: center; color: var(--muted);
-      font-size: 1rem; margin-bottom: 60px;
-    }
-
-    .features-grid {
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
-    }
-
-    .feat-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-bd);
-      border-radius: 20px; padding: 32px;
-      transition: transform .25s, border-color .25s;
-      cursor: default;
-    }
-    .feat-card:hover { transform: translateY(-6px); border-color: rgba(34,197,94,0.3); }
-
-    .feat-icon {
-      width: 52px; height: 52px; border-radius: 14px;
-      background: rgba(0,106,43,0.2); border: 1px solid rgba(34,197,94,0.2);
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 20px;
-    }
-    .feat-icon svg { width: 26px; height: 26px; stroke: var(--primary-l); }
-
-    .feat-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
-    .feat-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
-
-    /* ── STATS ─────────────────────────────────────── */
-    #stats {
-      padding: 80px 24px;
-      background: rgba(0,106,43,0.06);
-      border-top: 1px solid var(--glass-bd);
-      border-bottom: 1px solid var(--glass-bd);
-    }
-
-    .stats-grid {
-      max-width: 900px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(3,1fr);
-      gap: 32px; text-align: center;
-    }
-
-    .stat-num {
-      font-size: clamp(2.5rem, 5vw, 4rem);
-      font-weight: 900; color: var(--primary-l);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      line-height: 1;
-    }
-
-    .stat-label { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
-
-    /* ── TESTIMONIALS ──────────────────────────────── */
-    #testimonials { padding: 100px 24px; }
-
-    .testi-grid {
-      max-width: 900px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
-    }
-
-    .testi-card {
-      background: var(--glass-bg); border: 1px solid var(--glass-bd);
-      border-radius: 20px; padding: 28px;
-    }
-
-    .stars { color: #fbbf24; font-size: 1rem; letter-spacing: 2px; margin-bottom: 14px; }
-
-    .testi-card blockquote {
-      font-size: 0.95rem; color: var(--text); line-height: 1.7;
-      font-style: italic; margin-bottom: 20px;
-    }
-
-    .testi-author { display: flex; align-items: center; gap: 12px; }
-
-    .avatar {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--primary-l));
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 0.9rem; font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
-    .author-info strong { display: block; font-size: 0.9rem; font-weight: 700; }
-    .author-info span { font-size: 0.8rem; color: var(--muted); }
-
-    /* ── FINAL CTA ─────────────────────────────────── */
-    #cta {
-      padding: 120px 24px;
-      text-align: center;
-      background: radial-gradient(ellipse at center, rgba(0,106,43,0.15) 0%, transparent 70%);
-    }
-
-    #cta h2 { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 900; margin-bottom: 16px; }
-    #cta p { color: var(--muted); font-size: 1rem; margin-bottom: 40px; }
-
-    /* ── FOOTER ────────────────────────────────────── */
-    footer {
-      border-top: 1px solid var(--glass-bd);
-      padding: 40px 24px;
-      display: flex; justify-content: space-between; align-items: center;
-      max-width: 1200px; margin: 0 auto;
-    }
-
-    .footer-logo {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800; font-size: 1.1rem; color: var(--text);
-      text-decoration: none;
-    }
-
-    footer small { color: var(--muted); font-size: 0.82rem; }
-
-    /* ── SCROLL REVEAL ─────────────────────────────── */
-    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-
-    /* ── MOBILE ────────────────────────────────────── */
-    @media (max-width: 768px) {
-      nav { width: calc(100% - 32px); }
-      .nav-links { display: none; }
-      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
-      .hero-3d-zone { max-width: 340px; aspect-ratio: 1; }
-      .features-grid { grid-template-columns: 1fr; }
-      .stats-grid { grid-template-columns: 1fr; gap: 24px; }
-      .testi-grid { grid-template-columns: 1fr; }
-      footer { flex-direction: column; gap: 12px; text-align: center; }
+    .liquid-glass-btn:hover {
+      background: linear-gradient(225deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.0) 100%);
+      transform: translateY(-2px);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 40px 0 rgba(0,0,0,0.15), inset 0 -1px 3px 0 rgba(255, 255, 255, 0.3), inset 0 1px 3px 0 rgba(0, 0, 0, 0.05);
     }
   </style>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'nav-btn': '#2A4A1A',
+            'logo-calo': '#2A350D',
+            'logo-rupee': '#6E0F2D',
+            'tagline': '#3a3a2e',
+            'cta-text': '#2c2c2c'
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body>
-
-<!-- ── NAVBAR ─────────────────────────────────────────── -->
-<nav>
-  <a class="nav-logo" href="#">
-    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="14" cy="14" r="13" fill="rgba(0,106,43,0.3)" stroke="#22c55e" stroke-width="1.5"/>
-      <path d="M9 18 C9 12 14 8 19 10 C16 10 13 13 14 18" stroke="#22c55e" stroke-width="2" stroke-linecap="round" fill="rgba(34,197,94,0.15)"/>
-      <path d="M14 18 C14 14 17 11 20 12" stroke="#86efac" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-    CaloRupee
-  </a>
-  <ul class="nav-links">
-    <li><a href="#features">Features</a></li>
-    <li><a href="#stats">About</a></li>
-    <li><a href="#testimonials">Reviews</a></li>
-  </ul>
-  <a class="btn-nav" href="/login">Get Started Free</a>
+<body class="antialiased m-0 p-0 min-h-screen w-full overflow-x-hidden bg-[#EAE6D7] text-[#2c2c2c]">
+<!-- BEGIN: Hero Section -->
+<section class="relative w-full min-h-screen flex flex-col">
+  <!-- Hero Background -->
+  <div class="absolute inset-0 z-0 bg-[length:100%_100%] bg-no-repeat bg-top" style="background-image: url('./lucid-origin_a_cinematic_photo_of_Overhead_flat_lay_editorial_photography_scattered_fresh_gre-0.jpg');"></div>
+  <!-- Fade transition -->
+  <div class="absolute bottom-0 w-full h-40 bg-gradient-to-t from-[#EAE6D7] to-transparent z-0"></div>
+  
+  <div class="relative z-10 w-full flex-grow flex flex-col">
+<!-- BEGIN: Navigation -->
+<nav class="w-full flex justify-end items-center px-[60px] py-[20px]">
+<ul class="flex gap-8 font-judson text-cta-text font-bold text-[18px]">
+<li><a href="calculator.html"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Calculator</button></a></li>
+<li><a href="#features"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Features</button></a></li>
+<li><a href="#how-to-use"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">How To Use</button></a></li>
+<li><a href="login.html"><button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 cursor-pointer hover:scale-[1.05] transition-transform">Sign Up</button></a></li>
+</ul>
 </nav>
+<!-- END: Navigation -->
+<!-- BEGIN: Main Content -->
+<main class="flex-grow flex items-center justify-start pl-[60px] pb-[100px]">
+<div class="max-w-[750px] flex flex-col items-start text-left">
+<!-- Logo Area -->
+<div class="relative mb-6">
+<!-- Main Logo -->
+<h1 class="relative font-kaushan text-[130px] leading-none whitespace-nowrap drop-shadow-[8px_8px_0px_rgba(0,0,0,0.3)] -ml-4 -mt-[200px]">
+  <span class="text-logo-calo">CALO</span><span class="text-logo-rupee">RUPEE</span>
+</h1>
 
-<!-- ── HERO ───────────────────────────────────────────── -->
-<section id="hero">
-  <div class="hero-glow"></div>
-  <div class="hero-glow-right"></div>
-  <div class="hero-inner">
+</div>
+<!-- Tagline -->
+<p class="font-judson text-[23px] text-center text-tagline leading-[1.7] max-w-[650px] mb-8 drop-shadow-[2px_2px_4px_rgba(0,0,0,0.3)] font-bold -mt -[80px]">
+          The first nutrition platform that measures your meals in both macros and rupees. Because hitting your fitness goal shouldn't break the bank.
+        </p>
+<!-- CTA Buttons -->
+<div class="flex gap-6 mt-[10px] w-full justify-center max-w-[650px]">
+<button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 font-judson text-[16px] text-cta-text font-bold cursor-pointer hover:scale-[1.05] transition-transform">
+            Start Tracking Free
+          </button>
+<button class="liquid-glass-btn drop-shadow-[16px_9px_12px_rgba(0,0,0,0.4)] rounded-[50px] px-8 py-3 font-judson text-[16px] text-cta-text font-bold cursor-pointer hover:scale-[1.05] transition-transform">
+            View Meal Plans
+          </button>
+</div>
+</div>
+</main>
+<!-- END: Main Content -->
+  </div>
+</section>
+<!-- END: Hero Section -->
 
-    <!-- Left: Copy -->
-    <div class="hero-copy">
-      <div class="hero-badge">
-        <span></span>
-        AI-Powered · Made for India
-      </div>
-      <h1 class="hero-h1">
-        Eat Smart.<br/>
-        <span class="line2">Save More.</span>
-      </h1>
-      <p class="hero-sub">
-        India's first AI nutrition planner built for your budget and your palate.
-        Track meals, hit your macros, and plan your week — all in seconds.
+<!-- BEGIN: Features Section (Bento Grid) -->
+<section id="features" class="relative w-full py-24 px-[70px] bg-gradient-to-b from-[#f4f1e8] via-[#e8e2d2] to-[#f4f1e8]">
+  <div class="max-w-[1400px] mx-auto">
+    <div class="text-center mb-16 opacity-0 translate-y-10 transition-all duration-1000 ease-out scroll-anim">
+      <h2 class="font-kaushan text-[70px] text-logo-rupee drop-shadow-[8px_4px_0px_rgba(0,0,0,0.15)] leading-none mb-6">Why CaloRupee?</h2>
+      <p class="font-judson text-[26px] max-w-[800px] mx-auto opacity-90 mb-4 drop-shadow-[2px_1px_2px_rgba(0,0,0,0.05)]">
+        Did you know? Over <span class="font-bold text-logo-calo">70%</span> of gym-goers and athletes in India are students or young professionals on a strict daily budget.
       </p>
-      <a class="btn-cta" href="/login">
-        Start Free — No Credit Card
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-          <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
-      </a>
-      <p class="hero-trust">10,000+ Indians already tracking their meals</p>
+      <p class="font-judson text-[22px] max-w-[600px] mx-auto opacity-80">
+        We provide the ultimate guidance to achieve your best-in-class nutrition without breaking the bank.
+      </p>
     </div>
 
-    <!-- Right: 3D Zone -->
-    <div class="hero-3d-zone" id="hero-3d-zone">
-      <div class="zone-tag">3D Zone</div>
-      <!-- THREE.JS 3D ELEMENT WILL BE MOUNTED HERE -->
-      <svg class="zone-icon" viewBox="0 0 64 64" fill="none" stroke="#22c55e" stroke-width="1.5">
-        <path d="M32 8 L56 22 L56 42 L32 56 L8 42 L8 22 Z"/>
-        <path d="M32 8 L32 56M8 22 L56 22M8 42 L56 42M56 22 L32 8 L8 22M8 42 L32 56 L56 42"/>
-      </svg>
-      <span class="zone-label">[3D Element Here]</span>
-    </div>
-
-  </div>
-</section>
-
-<!-- ── FEATURES ───────────────────────────────────────── -->
-<section id="features">
-  <h2 class="section-title reveal">Everything you need to eat well</h2>
-  <p class="section-sub reveal">Three tools. One goal. Your healthiest year yet.</p>
-
-  <div class="features-grid">
-    <!-- Card 1 -->
-    <div class="feat-card reveal">
-      <div class="feat-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
-        </svg>
-      </div>
-      <h3>AI Food Lookup</h3>
-      <p>Type any Indian meal in plain language — "2 dosa with sambar" — and get instant, accurate nutrition data using IFCT values.</p>
-    </div>
-    <!-- Card 2 -->
-    <div class="feat-card reveal">
-      <div class="feat-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3"/>
-          <rect x="9" y="3" width="6" height="4" rx="1" ry="1"/><path d="M9 12h6M9 16h4"/>
-        </svg>
-      </div>
-      <h3>Macro Calculator</h3>
-      <p>Enter your age, height, weight and goal. Get your exact daily calorie, protein, carbs and fat targets in 10 seconds.</p>
-    </div>
-    <!-- Card 3 -->
-    <div class="feat-card reveal">
-      <div class="feat-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      </div>
-      <h3>AI Meal Planner</h3>
-      <p>Generate a full week of budget-friendly Indian meals — breakfast, lunch, dinner and snacks — tailored to your exact macros.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ── STATS ──────────────────────────────────────────── -->
-<section id="stats">
-  <div class="stats-grid">
-    <div class="reveal">
-      <div class="stat-num" data-target="10000">0</div>
-      <div class="stat-label">Indians using CaloRupee</div>
-    </div>
-    <div class="reveal">
-      <div class="stat-num" data-target="500000">0</div>
-      <div class="stat-label">Meals tracked & planned</div>
-    </div>
-    <div class="reveal">
-      <div class="stat-num" data-target="98">0</div>
-      <div class="stat-label">% AI accuracy on Indian foods</div>
-    </div>
-  </div>
-</section>
-
-<!-- ── TESTIMONIALS ───────────────────────────────────── -->
-<section id="testimonials">
-  <h2 class="section-title reveal">Loved by Indians who eat smart</h2>
-  <p class="section-sub reveal">Real people, real results.</p>
-
-  <div class="testi-grid">
-    <div class="testi-card reveal">
-      <div class="stars">★★★★★</div>
-      <blockquote>"I lost 6kg in 2 months eating dal, roti and sabzi. CaloRupee's AI planner made it so easy — I never felt like I was dieting."</blockquote>
-      <div class="testi-author">
-        <div class="avatar">PS</div>
-        <div class="author-info">
-          <strong>Priya Sharma</strong>
-          <span>Bangalore · Lost 6kg</span>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Feature 1: Large Card -->
+      <div class="md:col-span-2 rounded-[40px] flex flex-col justify-between min-h-[400px] opacity-0 translate-y-10 transition-all duration-1000 ease-out delay-100 scroll-anim shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] border border-white/30 relative overflow-hidden group hover:scale-[1.02] bg-black transform-gpu [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
+        <!-- BG Image -->
+        <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.05]" style="background-image: url('./lucid-origin_a_cinematic_photo_of_Overhead_flat_lay_editorial_photography_scattered_fresh_gre-0.jpg');"></div>
+        <!-- Overlay -->
+        <div class="absolute inset-0 z-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent backdrop-blur-[2px]"></div>
+        
+        <div class="p-12 relative z-10 flex flex-col h-full justify-between">
+          <div class="absolute -right-10 -top-10 opacity-[0.07] group-hover:scale-110 transition-transform duration-700">
+            <svg width="250" height="250" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+          </div>
+          <div class="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md border border-white/30 drop-shadow-sm">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          </div>
+          <div class="mt-auto">
+            <h3 class="font-kaushan text-[48px] text-white mb-4 leading-tight drop-shadow-md">AI Meal Planning</h3>
+            <p class="font-judson text-[22px] max-w-[450px] text-white/90 drop-shadow-sm">Generate personalized meal plans in seconds based on your macro targets and exact budget constraints.</p>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="testi-card reveal">
-      <div class="stars">★★★★★</div>
-      <blockquote>"As a student on a tight budget, this app is a lifesaver. I hit my protein targets eating idli and chole. The AI lookup is insanely accurate."</blockquote>
-      <div class="testi-author">
-        <div class="avatar">AM</div>
-        <div class="author-info">
-          <strong>Arjun Mehta</strong>
-          <span>Delhi · Gained 4kg muscle</span>
+      
+      <!-- Feature 2: Small Card -->
+      <div class="rounded-[40px] flex flex-col justify-between min-h-[400px] opacity-0 translate-y-10 transition-all duration-1000 ease-out delay-200 scroll-anim shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] border border-white/30 relative overflow-hidden group hover:scale-[1.02] bg-black transform-gpu [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
+        <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.05]" style="background-image: url('./ella-olsson-oPBjWBCcAEo-unsplash.jpg');"></div>
+        <div class="absolute inset-0 z-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent backdrop-blur-[2px]"></div>
+        <div class="p-12 relative z-10 flex flex-col h-full justify-between">
+          <div class="absolute -right-8 -top-8 opacity-[0.07] group-hover:scale-110 transition-transform duration-700">
+            <svg width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md border border-white/30 drop-shadow-sm">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="mt-auto">
+            <h3 class="font-kaushan text-[40px] text-white mb-4 leading-tight drop-shadow-md">Dual Tracking</h3>
+            <p class="font-judson text-[20px] text-white/90 drop-shadow-sm">Measure every meal in both macros (g) and rupees (₹).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 3: Small Card -->
+      <div class="rounded-[40px] flex flex-col justify-between min-h-[400px] opacity-0 translate-y-10 transition-all duration-1000 ease-out delay-300 scroll-anim shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] border border-white/30 relative overflow-hidden group hover:scale-[1.02] bg-black transform-gpu [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
+        <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.05]" style="background-image: url('./j-balla-photography-IMBXcFSpn8g-unsplash.jpg');"></div>
+        <div class="absolute inset-0 z-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent backdrop-blur-[2px]"></div>
+        <div class="p-12 relative z-10 flex flex-col h-full justify-between">
+          <div class="absolute -right-8 -top-8 opacity-[0.07] group-hover:scale-110 transition-transform duration-700">
+            <svg width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="text-white"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          </div>
+          <div class="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md border border-white/30 drop-shadow-sm">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          </div>
+          <div class="mt-auto">
+            <h3 class="font-kaushan text-[40px] text-white mb-4 leading-tight drop-shadow-md">Smart Grocery</h3>
+            <p class="font-judson text-[20px] text-white/90 drop-shadow-sm">Auto-generate shopping lists optimized for cost efficiency.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 4: Large Card -->
+      <div class="md:col-span-2 rounded-[40px] flex flex-col justify-between min-h-[400px] opacity-0 translate-y-10 transition-all duration-1000 ease-out delay-400 scroll-anim shadow-[0_20px_40px_-15px_rgba(0,0,0,0.3)] border border-white/30 relative overflow-hidden group hover:scale-[1.02] bg-black transform-gpu [-webkit-mask-image:-webkit-radial-gradient(white,black)]">
+        <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-[1.05]" style="background-image: url('./jannis-brandt-8manzosDSGM-unsplash.jpg');"></div>
+        <div class="absolute inset-0 z-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent backdrop-blur-[2px]"></div>
+        <div class="p-12 relative z-10 flex flex-col h-full justify-between">
+          <div class="absolute -right-10 -top-10 opacity-[0.07] group-hover:scale-110 transition-transform duration-700">
+            <svg width="250" height="250" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="text-white"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+          <div class="bg-white/20 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md border border-white/30 drop-shadow-sm">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </div>
+          <div class="mt-auto">
+            <h3 class="font-kaushan text-[48px] text-white mb-4 leading-tight drop-shadow-md">Dynamic Dashboard</h3>
+            <p class="font-judson text-[22px] max-w-[450px] text-white/90 drop-shadow-sm">Visualize your nutrition and financial progress side-by-side with beautiful, interactive charts.</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ── FINAL CTA ──────────────────────────────────────── -->
-<section id="cta">
-  <h2 class="reveal">Ready to eat healthy<br/>on a budget?</h2>
-  <p class="reveal">Takes 30 seconds to set up. No credit card required.</p>
-  <a class="btn-cta reveal" href="/login">
-    Get Started Free — It's Free
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-      <path d="M5 12h14M12 5l7 7-7 7"/>
-    </svg>
-  </a>
+<!-- BEGIN: How To Use Section -->
+<section id="how-to-use" class="relative w-full py-24 px-[70px]">
+  <div class="max-w-[1400px] mx-auto">
+    <div class="text-center mb-16 opacity-0 translate-y-10 transition-all duration-1000 ease-out scroll-anim">
+      <h2 class="font-kaushan text-[70px] text-logo-rupee drop-shadow-[8px_4px_0px_rgba(0,0,0,0.15)] leading-none mb-4">How it Works</h2>
+    </div>    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center relative mt-10">
+      <!-- Decorative dashed line connecting steps -->
+      <div class="hidden md:block absolute top-[48px] left-[15%] right-[15%] h-[2px] border-t-2 border-dashed border-[#2A4A1A]/20 -z-10"></div>
+      
+      <!-- Step 1 -->
+      <div class="flex flex-col items-center opacity-0 translate-y-10 transition-all duration-1000 ease-out delay-100 scroll-anim group hover:-translate-y-2">
+        <div class="w-24 h-24 rounded-full liquid-glass-btn flex items-center justify-center font-kaushan text-[48px] text-logo-rupee mb-8 drop-shadow-[8px_8px_8px_rgba(0,0,0,0.15)] border-2 border-white/50 group-hover:scale-110 transition-transform duration-500">1</div>
+        <h4 class="font-judson font-bold text-[28px] mb-3 text-logo-calo drop-shadow-[4px_2px_4px_rgba(0,0,0,0.05)]">Set Your Targets</h4>
+        <p class="font-judson text-[20px] opacity-80 max-w-[250px]">Input your fitness goals and monthly budget constraints.</p>
+      </div>
+      
+      <!-- Step 2 -->
+      <div class="flex flex-col items-center opacity-0 translate-y-10 transition-all duration-1000 ease-out delay-200 scroll-anim group hover:-translate-y-2">
+        <div class="w-24 h-24 rounded-full liquid-glass-btn flex items-center justify-center font-kaushan text-[48px] text-logo-rupee mb-8 drop-shadow-[8px_8px_8px_rgba(0,0,0,0.15)] border-2 border-white/50 group-hover:scale-110 transition-transform duration-500">2</div>
+        <h4 class="font-judson font-bold text-[28px] mb-3 text-logo-calo drop-shadow-[4px_2px_4px_rgba(0,0,0,0.05)]">Get AI Plans</h4>
+        <p class="font-judson text-[20px] opacity-80 max-w-[250px]">Receive personalized, cost-effective daily meal plans.</p>
+      </div>
+      
+      <!-- Step 3 -->
+      <div class="flex flex-col items-center opacity-0 translate-y-10 transition-all duration-1000 ease-out delay-300 scroll-anim group hover:-translate-y-2">
+        <div class="w-24 h-24 rounded-full liquid-glass-btn flex items-center justify-center font-kaushan text-[48px] text-logo-rupee mb-8 drop-shadow-[8px_8px_8px_rgba(0,0,0,0.15)] border-2 border-white/50 group-hover:scale-110 transition-transform duration-500">3</div>
+        <h4 class="font-judson font-bold text-[28px] mb-3 text-logo-calo drop-shadow-[4px_2px_4px_rgba(0,0,0,0.05)]">Shop & Eat</h4>
+        <p class="font-judson text-[20px] opacity-80 max-w-[250px]">Use smart grocery lists to shop and log your meals easily.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
-<!-- ── FOOTER ─────────────────────────────────────────── -->
-<footer>
-  <a class="footer-logo" href="#">🌿 CaloRupee</a>
-  <small>Eat Smart. Save More. &copy; 2026 CaloRupee. All rights reserved.</small>
+<!-- Footer -->
+<footer class="w-full py-8 text-center font-judson border-t border-black/10">
+  <p>&copy; 2026 CaloRupee. Eat Smart. Save More.</p>
 </footer>
 
 <script>
-  // Scroll reveal
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  // Scroll Animation using Intersection Observer
+  document.addEventListener('DOMContentLoaded', () => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove('opacity-0', 'translate-y-10');
+          entry.target.classList.add('opacity-100', 'translate-y-0');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-  // Animated counters
-  function animateCounter(el) {
-    const target = +el.dataset.target;
-    const duration = 2000;
-    const start = performance.now();
-    const fmt = n => n >= 1000 ? (n >= 100000 ? (n/1000).toFixed(0)+'K+' : n.toLocaleString('en-IN')+'+') : n+'%';
-    function step(now) {
-      const p = Math.min((now - start) / duration, 1);
-      const ease = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(Math.floor(ease * target));
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  const statObserver = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target); statObserver.unobserve(e.target); } });
-  }, { threshold: 0.5 });
-  document.querySelectorAll('.stat-num').forEach(el => statObserver.observe(el));
+    document.querySelectorAll('.scroll-anim').forEach(el => observer.observe(el));
+  });
 </script>
+
 </body>
 </html>

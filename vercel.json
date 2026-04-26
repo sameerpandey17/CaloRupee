@@ -3,7 +3,7 @@
     { "source": "/js/(.*)",     "destination": "/frontend/js/$1" },
     { "source": "/css/(.*)",    "destination": "/frontend/css/$1" },
     { "source": "/assets/(.*)", "destination": "/frontend/assets/$1" },
-    { "source": "/",            "destination": "/frontend/index.html" },
+    { "source": "/",            "destination": "/frontend/landing.html" },
     { "source": "/login",       "destination": "/frontend/login.html" },
     { "source": "/app",         "destination": "/frontend/index.html" },
     { "source": "/planner",     "destination": "/frontend/planner.html" },
