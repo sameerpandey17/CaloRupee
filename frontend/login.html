@@ -783,7 +783,9 @@
       setLoading('su', false);
       if (error) { showError(error.message); return; }
       if (data?.session) { window.location.href = window.location.origin.includes('localhost') ? '/index.html' : '/app'; return; }
-      showSuccess('Account created! ✉️ Check your email to confirm, then sign in.');
+      showSuccess('Verification email sent! ✉️ Please check your inbox to confirm your account.');
+      // Keep them on the signup tab or switch to signin with a persistent message
+      document.getElementById('signupForm').reset();
       switchTab('signin');
     }
 
