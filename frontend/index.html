@@ -491,6 +491,15 @@
                 <span class="material-symbols-outlined text-base">search</span>Look up
               </button>
             </div>
+            <!-- Optional price row -->
+            <div class="flex items-center gap-2 px-1">
+              <span class="material-symbols-outlined text-sm text-on-surface-variant">currency_rupee</span>
+              <input id="aiMealPrice"
+                class="w-32 bg-white/70 rounded-full py-1.5 px-4 text-sm border-2 border-transparent focus:border-primary outline-none transition-all"
+                placeholder="Price (optional)"
+                type="number" min="0" step="0.5" />
+              <span class="text-xs text-on-surface-variant/70">Leave blank to skip budget tracking</span>
+            </div>
             <!-- AI result preview -->
             <div id="aiResultPreview" class="hidden rounded-xl bg-primary-container/20 border border-primary/20 p-3 flex items-center justify-between gap-3">
               <div>
@@ -872,9 +881,9 @@
         let nutrText = `${result.kcal} kcal · ${result.protein}g protein · ${result.carbs}g carbs · ${result.fat}g fat`;
         if (result.fiber) nutrText += ` · ${result.fiber}g fiber`;
         nutrText += `   ${result.source}`;
-        
         if (result.notes) nutrText += `\nNote: ${result.notes}`;
-        
+        const priceVal = parseFloat(document.getElementById('aiMealPrice').value);
+        if (!isNaN(priceVal) && priceVal > 0) nutrText += ` · ₹${priceVal}`;
         document.getElementById('aiResNutr').innerText = nutrText;
         previewEl.classList.remove('hidden');
 
@@ -890,8 +899,11 @@
     document.getElementById('aiAddBtn').addEventListener('click', () => {
       if (!aiResult) return;
       const emojis = ['🍽️', '🥗', '🍳', '🥩', '🍜', '🍲', '🥘', '🌮', '🥙', '🍛'];
-      addMeal(aiResult.name, aiResult.kcal, aiResult.protein, emojis[Math.floor(Math.random()*emojis.length)]);
+      const priceInput = parseFloat(document.getElementById('aiMealPrice').value);
+      const cost = (!isNaN(priceInput) && priceInput > 0) ? priceInput : 0;
+      addMeal(aiResult.name, aiResult.kcal, aiResult.protein, emojis[Math.floor(Math.random()*emojis.length)], null, null, cost);
       document.getElementById('aiMealQuery').value = '';
+      document.getElementById('aiMealPrice').value = '';
       document.getElementById('aiResultPreview').classList.add('hidden');
       aiResult = null;
     });
