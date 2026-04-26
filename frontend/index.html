@@ -728,11 +728,13 @@
       const shuffled = [...savedMeals].sort(() => 0.5 - Math.random());
       const selected = shuffled.slice(0, 2);
 
-      container.innerHTML = selected.map(meal => `
+      container.innerHTML = selected.map(meal => {
+        const emoji = meal.emoji || '🍽️';
+        return `
         <div class="flex items-center gap-6 sm:gap-8 group cursor-pointer" 
-             onclick="addDefaultMeal('${meal.name.replace(/'/g, "\\'")}', ${meal.kcal}, ${meal.protein}, '${meal.emoji}', '${meal.diet}', null, ${meal.cost || 0})">
+             onclick="addDefaultMeal('${meal.name.replace(/'/g, "\\'")}', ${meal.kcal}, ${meal.protein}, '${emoji}', '${meal.diet}', null, ${meal.cost || 0})">
           <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden shadow-lg flex-shrink-0 transition-all group-hover:scale-105 group-hover:shadow-primary/20 duration-300 bg-primary-container/20 flex items-center justify-center text-3xl sm:text-4xl border border-white/40">
-            ${meal.emoji}
+            ${emoji}
           </div>
           <div class="flex-grow min-w-0">
             <div class="flex justify-between items-start gap-2">
@@ -749,7 +751,7 @@
             </div>
           </div>
         </div>
-      `).join('');
+      `; }).join('');
     }
 
     // ─── Goals & Stats State ───
