@@ -124,6 +124,8 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
     target_prot = request.nutrition_goals.protein
     print(f"\n{'='*50}\nGENERATING PLAN\nTarget: {target_kcal} kcal | {target_prot}g protein\nBudget: Rs.{request.budget}\n{'='*50}")
 
+    provider_errors = {}
+
     # 1. Try OpenRouter with Qwen3-235B (Primary  -  best instruction following)
     if settings.openrouter_api_key:
         try:
@@ -137,6 +139,7 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
                 return plan
         except Exception as e:
             print(f"[AI] OpenRouter/Qwen error: {e}")
+            provider_errors["OpenRouter"] = str(e)
 
     # 2. Try Groq / Llama (Fallback 1)
     if settings.groq_api_key:
@@ -151,6 +154,7 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
                 return plan
         except Exception as e:
             print(f"[AI] Groq error: {e}")
+            provider_errors["Groq"] = str(e)
 
     # 3. Gemini (last resort)
     if settings.gemini_api_key:
@@ -165,8 +169,9 @@ async def generate_meal_plan(request: MealPlanRequest) -> MealPlanResponse:
                 return plan
         except Exception as e:
             print(f"[AI] Gemini error: {e}")
+            provider_errors["Gemini"] = str(e)
 
-    error_msg = "All AI providers failed. Please check your API keys in Railway."
+    error_msg = "All AI providers failed. " + " | ".join(f"{k}: {v}" for k, v in provider_errors.items())
     print(f"[AI] FATAL: {error_msg}")
     raise HTTPException(status_code=503, detail=error_msg)
 
@@ -237,9 +242,9 @@ async def _call_gemini_api(prompt: str) -> str:
 
     # Gemini 2.5 Flash has built-in thinking  -  much better at calorie math
     MODELS_TO_TRY = [
-        "gemini-2.5-flash-preview-04-17",  # Best free: thinking model
+        "gemini-2.5-flash",                # Best free: thinking model
         "gemini-2.0-flash",                # Fast fallback
-        "gemini-1.5-flash",                # Last resort
+        "gemini-1.5-flash-latest",         # Last resort
     ]
 
     last_error = None
@@ -628,6 +633,7 @@ async def estimate_nutrition(food_query: str) -> dict:
     Tries OpenRouter -> Groq -> Gemini. Returns a dict or raises ValueError.
     """
     user_msg = f"Nutrition for: {food_query}"
+    provider_errors = {}
 
     # --- OpenRouter ---
     if settings.openrouter_api_key:
@@ -655,6 +661,7 @@ async def estimate_nutrition(food_query: str) -> dict:
                 return _parse_nutrition_json(raw)
         except Exception as e:
             print(f"OpenRouter nutrition error: {e}")
+            provider_errors["OpenRouter"] = str(e)
 
     # --- Groq ---
     if settings.groq_api_key:
@@ -673,6 +680,7 @@ async def estimate_nutrition(food_query: str) -> dict:
             return _parse_nutrition_json(raw)
         except Exception as e:
             print(f"Groq nutrition error: {e}")
+            provider_errors["Groq"] = str(e)
 
     # --- Gemini ---
     if settings.gemini_api_key:
@@ -690,8 +698,10 @@ async def estimate_nutrition(food_query: str) -> dict:
             return _parse_nutrition_json(resp.text)
         except Exception as e:
             print(f" Gemini nutrition error: {e}")
+            provider_errors["Gemini"] = str(e)
 
-    raise ValueError("All AI providers failed for nutrition lookup")
+    error_msg = "All AI providers failed for nutrition lookup. " + " | ".join(f"{k}: {v}" for k, v in provider_errors.items())
+    raise ValueError(error_msg)
 
 
 def _parse_nutrition_json(raw: str) -> dict:
