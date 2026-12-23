@@ -40,9 +40,10 @@ async def get_current_user(
     jwt_secret = raw_secret.strip('"').strip("'")
 
     if not jwt_secret:
-        import warnings
-        warnings.warn("SUPABASE_JWT_SECRET empty — skipping verification (DEV).")
-        return AuthenticatedUser(user_id="dev-user", email="dev@local.com")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Server configuration error: JWT secret not set.",
+        )
 
     try:
         # Check token header
